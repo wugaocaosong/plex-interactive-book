@@ -22179,46 +22179,28 @@
   "unit/monty/start": {
     "blocks": [
       {
-        "id": "blk-13ac39ed7fa9437d",
-        "fingerprint": "0733f36502737410807e8f7d59849e50046a376df6849202d29ff97bf354befd",
-        "heading": "三扇舱门：直觉可靠吗？",
+        "id": "blk-89385428cf5ca338",
+        "fingerprint": "66343a5e6831f90ca8d4585dd479565a135330ebd6e689f458941302775eaffe",
+        "heading": "先玩三轮，再揭开规律",
         "previous": ""
       },
       {
-        "id": "blk-1a5963a442ed318f",
-        "fingerprint": "419188cc8894f9e39ac788ac2cdceb0278a32886d1c90f51e4ffdb598ec00a2c",
-        "heading": "三扇舱门：直觉可靠吗？",
-        "previous": "blk-13ac39ed7fa9437d"
+        "id": "blk-a6f5c4a19740d1c3",
+        "fingerprint": "9da626b57fb80d2e975f6bf13c7f43ef246c9137f3d77398f5706e89a0b5b8f9",
+        "heading": "先玩三轮，再揭开规律",
+        "previous": "blk-89385428cf5ca338"
       },
       {
-        "id": "blk-e6bc0d15f2e0d88a",
-        "fingerprint": "528f0839bbba897f993e00679a5bcd9d1cce2eaed4312ebdd4ce3c93a2b63d0f",
-        "heading": "三扇舱门：直觉可靠吗？",
-        "previous": "blk-1a5963a442ed318f"
+        "id": "blk-edc63f93aecffa70",
+        "fingerprint": "2efd44512d46e2934eaf642c3c85ea7221bf2ba8e8fa923a933f2cb7430b1f7a",
+        "heading": "先玩三轮，再揭开规律",
+        "previous": "blk-a6f5c4a19740d1c3"
       },
       {
-        "id": "blk-bbebaf4a59ca195c",
-        "fingerprint": "9daaa2677716e8ed057aaa922a5a3f5bee3560bac193a228c7723d10ac3851c1",
-        "heading": "你将能做到",
-        "previous": "blk-e6bc0d15f2e0d88a"
-      },
-      {
-        "id": "blk-96449c722dd9f24d",
-        "fingerprint": "2a4304dfe97970284f262f2497b46b7cfb2002590d5414b5195807ceb101afcd",
-        "heading": "你将能做到",
-        "previous": "blk-bbebaf4a59ca195c"
-      },
-      {
-        "id": "blk-9d5ae2c733468e86",
-        "fingerprint": "2898630744e74bfd4e376b7853597832d23995f6498082e21ecdf8123107bf3a",
-        "heading": "你将能做到",
-        "previous": "blk-96449c722dd9f24d"
-      },
-      {
-        "id": "blk-3da73f4438148e99",
-        "fingerprint": "9cab2ca90ee7409853f6c8f9fad745121370dea2e2c3325c3bcebcd7e7b2dd88",
-        "heading": "你将能做到",
-        "previous": "blk-9d5ae2c733468e86"
+        "id": "blk-917e7d966e17bcd4",
+        "fingerprint": "2e3ec5be3e59ab925702d1dfcd1331df21cdf949ef87094e2a05678a8c1be765",
+        "heading": "先玩三轮，再揭开规律",
+        "previous": "blk-edc63f93aecffa70"
       }
     ],
     "aliases": {
@@ -22234,28 +22216,34 @@
   "unit/monty/rules": {
     "blocks": [
       {
-        "id": "blk-a78d4f751877feac",
-        "fingerprint": "eca265d126e3e6fc45722eb9dbe51058ccf5701aa9c5aed94665d023679e86b7",
-        "heading": "小E的开门约定",
+        "id": "blk-bb91b2806cfabc51",
+        "fingerprint": "a531396b57c2c63db625ece0d34a533ce803bcf03d2cbe4b7aca9ad9e81c3766",
+        "heading": "三扇门后：两只山羊，一辆豪车",
         "previous": ""
       },
       {
-        "id": "blk-950e9b03998607ab",
-        "fingerprint": "1a9c9279ef4e5857c1d24fc64651cdcde6e866a91e5a601e8a0fd4f9803bb160",
-        "heading": "小E的开门约定",
-        "previous": "blk-a78d4f751877feac"
+        "id": "blk-9af47a8700d14535",
+        "fingerprint": "2f49d25888c89674a20b84f1530b88a1b9f62ac811ccf6707c4c20181becfde5",
+        "heading": "三扇门后：两只山羊，一辆豪车",
+        "previous": "blk-bb91b2806cfabc51"
       },
       {
-        "id": "blk-ba3e6fb379c341a5",
-        "fingerprint": "6592ed77825eeb402cbf6b87c95359a5654dd99476dc1d2cf2d4deb87e38d9ac",
-        "heading": "小E的开门约定",
-        "previous": "blk-950e9b03998607ab"
+        "id": "blk-95a42dd9938a8678",
+        "fingerprint": "96de33cc3e3628b1cbb94270f232082c466598a2fc5eed0856844c508ce8b1fe",
+        "heading": "三扇门后：两只山羊，一辆豪车",
+        "previous": "blk-9af47a8700d14535"
       },
       {
-        "id": "blk-b18eed1de14c1a81",
-        "fingerprint": "a31a4f33c9fc21d5a854a5a298ac29ba0d49dc28e7aac62a0e4c488e4c3dd569",
-        "heading": "小E的开门约定",
-        "previous": "blk-ba3e6fb379c341a5"
+        "id": "blk-ac80a81fa11fc3a1",
+        "fingerprint": "fa270d401d9fa4a28dc138d8a61ad7515e90d90629448e24f5dc7d669d7b674a",
+        "heading": "三扇门后：两只山羊，一辆豪车",
+        "previous": "blk-95a42dd9938a8678"
+      },
+      {
+        "id": "blk-f513dadcca7a69b7",
+        "fingerprint": "942450c52a357ddaa2614611b43932c08ace9eaec78509f9558d9c668d20b1d9",
+        "heading": "三扇门后：两只山羊，一辆豪车",
+        "previous": "blk-ac80a81fa11fc3a1"
       }
     ],
     "aliases": {
@@ -22987,7 +22975,7 @@
       },
       {
         "id": "blk-lab-graph-008",
-        "fingerprint": "0bd9659fcd457cbde5d799dd0b494c56974356710339dea4f1e5fa2bdc3aabc3",
+        "fingerprint": "f3a20bd429f26196df9f0dfd220727e1910119697d63e637998d973b0fcc7eec",
         "heading": "二、跟着做：三步把图建起来",
         "previous": "blk-lab-graph-007"
       },
@@ -22999,7 +22987,7 @@
       },
       {
         "id": "blk-lab-graph-010",
-        "fingerprint": "eea7dee36491b16d758e56f625912dd65901cd3ceea0308ead85be89e30e947b",
+        "fingerprint": "d979e1570aa5cdab1680a9550691602b45032249a51a6d5769c19ebf3c06b245",
         "heading": "二、跟着做：三步把图建起来",
         "previous": "blk-lab-graph-009"
       },
@@ -23047,7 +23035,7 @@
       },
       {
         "id": "blk-lab-graph-018",
-        "fingerprint": "2087ee2292920a5a0420e30b5255ec4d8981786f2e443313994e959e1882705a",
+        "fingerprint": "224f0fc6452943ce4c48384271ba35d616ec53f10ab435126c0579d763a03d48",
         "heading": "二、自己做：不看代码，把两张表写出来",
         "previous": "blk-lab-graph-017"
       },
@@ -23095,7 +23083,7 @@
       },
       {
         "id": "blk-lab-graph-026",
-        "fingerprint": "8aa83890ad323306e79a993f53b719904f07a682a0597d28119133b4985b5ab5",
+        "fingerprint": "4bc8f0549e5284ebd196d04aa4ddff3ac54d7e7d2203b2ce5c46d16ee757141e",
         "heading": "二、再难一点：航线会变",
         "previous": "blk-lab-graph-025"
       },
@@ -23217,7 +23205,7 @@
       },
       {
         "id": "blk-lab-traversal-008",
-        "fingerprint": "c711d79f21fa668f102fd6b8f94de831fbf8eb51de43346c30d619302b4a8caf",
+        "fingerprint": "915cc497c6c1a8574467955b4a7cc52ffcf253cefd46c2f54fd9f0fcb6d26dee",
         "heading": "二、跟着做：让水波从总站荡开",
         "previous": "blk-lab-traversal-007"
       },
@@ -23265,7 +23253,7 @@
       },
       {
         "id": "blk-lab-traversal-016",
-        "fingerprint": "0c1da58112b6b4707ae3addaa5cc7f8b005b445c09f7caba0b2f2d6a4f5362d1",
+        "fingerprint": "cd5337b89a3b92f6f5bb44fa9e9486a3a65020398f1decd383e2af7483782651",
         "heading": "二、自己做：不只给距离，还要给路线",
         "previous": "blk-lab-traversal-015"
       },
@@ -23307,7 +23295,7 @@
       },
       {
         "id": "blk-lab-traversal-023",
-        "fingerprint": "382b63d9f5b71b74a6c29847041da9a94ad28781b683295bdc0755e1e594dc98",
+        "fingerprint": "67f7aa89c020f6189ffea171646e7af14706921259ca38d555861e7829b1a652",
         "heading": "二、再难一点：当「跳数」不够用",
         "previous": "blk-lab-traversal-022"
       },
@@ -23423,13 +23411,13 @@
       },
       {
         "id": "blk-lab-sort-search-008",
-        "fingerprint": "b6027f18d95cfa4e1d2ddad16d1ac4d3cd50c2b54b5050fc29027dca5c819c28",
+        "fingerprint": "8421bf31a12ac1a118b91019c16fa851a73447ef185addae36fb15bae6c00233",
         "heading": "二、跟着做：先排牌，再抽牌",
         "previous": "blk-lab-sort-search-007"
       },
       {
         "id": "blk-lab-sort-search-009",
-        "fingerprint": "d39c858f7497f458982bead26c131e1b96c4679749f68787c0b2a9211308eaa1",
+        "fingerprint": "7d212716ac798a5ea7fd4c33caa4778baa9caa015bb76f059a32a72786daa2de",
         "heading": "二、跟着做：先排牌，再抽牌",
         "previous": "blk-lab-sort-search-008"
       },
@@ -23477,7 +23465,7 @@
       },
       {
         "id": "blk-lab-sort-search-017",
-        "fingerprint": "4d68c62c731980e5b57d0c503cfda78daad09b0d81cb6433c48cce136be55f38",
+        "fingerprint": "73863b97ccd981e402642b6e54668bb98e39bca055f5ad30fbf90dd61c2fcd3e",
         "heading": "二、自己做：数一数它到底动了多少次",
         "previous": "blk-lab-sort-search-016"
       },
@@ -23519,7 +23507,7 @@
       },
       {
         "id": "blk-lab-sort-search-024",
-        "fingerprint": "05b5a96fa95603d62e5afd989eee8a9a440f3f66b8c305f1c8008aabf0227d12",
+        "fingerprint": "706a1c48343ed8cbd3881a2a5d69c926e58255ac7e099fa31a556dd68e45e88d",
         "heading": "二、再难一点：同一种活，两种干法",
         "previous": "blk-lab-sort-search-023"
       },
@@ -23631,7 +23619,7 @@
       },
       {
         "id": "blk-lab-dispatch-007",
-        "fingerprint": "ab20da55593b68880a0b0cdfe839f05bf7a426d4f09d5ed06975e3651831e14c",
+        "fingerprint": "8fcd98110ec66c3e5a35f32d201939ba1188fbb121e7586b7fa85bbd36e92edf",
         "heading": "二、跟着做：把三个结果拼成一句话",
         "previous": "blk-lab-dispatch-006"
       },
@@ -23679,7 +23667,7 @@
       },
       {
         "id": "blk-lab-dispatch-015",
-        "fingerprint": "fa3d5b1cfaf93d38cbf21b5187acaeb86b17454cd497a66d698a1e7f6c5bce28",
+        "fingerprint": "d0689c6b0179a35d283af74db49448f757acea9285e299420f5b04712f0ceac4",
         "heading": "二、自己做：不看代码，把决策写出来",
         "previous": "blk-lab-dispatch-014"
       },
@@ -23721,7 +23709,7 @@
       },
       {
         "id": "blk-lab-dispatch-022",
-        "fingerprint": "d9845992d0f1c70e3d2111a356d9e5ade52b91990cdc6eed692acf6264f0e713",
+        "fingerprint": "264fc287f83ca9ebf7e3203f2242cb67939082623319543ad7e91a47e1a6c2f5",
         "heading": "二、再难一点：一个人，一次只能带 20 份",
         "previous": "blk-lab-dispatch-021"
       },
@@ -23817,7 +23805,7 @@
       },
       {
         "id": "blk-lab-report-005",
-        "fingerprint": "f4aa4f78cbcc1e3eee9ecd0813c6d9c36a47d018c6a7faf29f1941cbbe5b9403",
+        "fingerprint": "b2e74b22fcf60a72e6467b6c4638e80ca334a181f2980919a796641e2edd275b",
         "heading": "一、预期完整输出",
         "previous": "blk-lab-report-004"
       },

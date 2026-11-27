@@ -290,17 +290,21 @@ if __name__=='__main__':
         stats['codeVariants']+=sum(len(e['variants']) for e in examples)
         stats['fullFileDisplays']+=sum(v['extraction'].startswith('file') for e in examples for v in e['variants'])
         stats['animationGroups']+=len(animations);stats['animationFrames']+=sum(map(len,animations))
-    for id in ['cover','title','copyright','dedication','editor-preface']: add_editorial(id)
+    for id in ['cover','title','dedication','editor-preface']: add_editorial(id)
     for item in nav:
         if item[0].startswith(('chapter_hello_algo/','chapter_preface/')): add_source(item)
-    add_editorial('contents')
     lessons=runpy.run_path(str(ROOT/'content/learning/monty_lesson.py'))['LESSONS']
     for page_index,(slug,title,mode,body) in enumerate(runpy.run_path(str(ROOT/'content/learning/monty.py'))['PAGES']):
         markup=markdown.markdown(body,extensions=['extra'])
         lesson=lessons[page_index]
         following=f'<button data-action="next-lesson" data-next="unit/monty/{lessons[page_index+1][0]}">下一教学环节 →</button>' if page_index+1<len(lessons) else ''
-        markup+=f'<div class="activity-invitation"><span>本页目标：{html.escape(lesson[3])}</span><button data-action="unit" data-unit-mode="{lesson[2]}">{html.escape(lesson[4])}</button><button data-action="blackboard">打开小黑板</button>{following}</div>'
+        cta_class=' class="monty-prize-cta"' if slug=='rules' else ''
+        if slug=='rules':
+            markup+='<div class="activity-invitation monty-rules-cta"><button class="monty-prize-cta" data-action="unit" data-unit-mode="story">前往赢豪车</button></div>'
+        else:
+            markup+=f'<div class="activity-invitation"><span>本页目标：{html.escape(lesson[3])}</span><button{cta_class} data-action="unit" data-unit-mode="{lesson[2]}">{html.escape(lesson[4])}</button><button data-action="blackboard">打开小黑板</button>{following}</div>'
         publish(page_record('unit/monty/'+slug,title,'unit','三扇舱门 · 45 分钟'),markup)
+    add_editorial('contents')
     lab_pages=list(route_lab.pages())
     for item in nav:
         if item[0]=='chapter_divide_and_conquer/index.md':

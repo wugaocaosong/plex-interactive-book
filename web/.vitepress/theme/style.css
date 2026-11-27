@@ -7,7 +7,39 @@
 /* Narrow grab margins leave text selection and interactive content untouched. */
 .book-host:before{content:"";position:absolute;inset:0 auto 0 0;width:24px;z-index:105;cursor:grab;touch-action:none}
 .book-host:after{left:auto;right:0;width:24px;margin:0;background:linear-gradient(90deg,transparent,#6c5a3910);z-index:105;pointer-events:auto;cursor:grab;touch-action:none}
+/* Subtle page-block edges give the open spread the weight of a real book. */
+.book-leaf:first-child{box-shadow:inset 5px 0 0 #d6dbe0,inset 8px 0 0 #f8f9fa,inset 10px 0 0 #c7cdd2,inset 13px 0 0 #f5f6f7,inset 16px 0 0 #d5dade,-5px 0 9px #07111f18}
+.book-leaf:last-child{box-shadow:inset -5px 0 0 #d6dbe0,inset -8px 0 0 #f8f9fa,inset -10px 0 0 #c7cdd2,inset -13px 0 0 #f5f6f7,inset -16px 0 0 #d5dade,5px 0 9px #07111f18}
+.edge-prev{left:-64px}
+.edge-next{right:-64px}
 .cover-book{cursor:grab;touch-action:pan-y}
 .cover-book.is-dragging,.book-host.is-dragging,.book-host.is-dragging:before,.book-host.is-dragging:after{cursor:grabbing;user-select:none;transition:none}
 .drag-hint{position:absolute;bottom:0;margin:0;color:#92998c;font-size:10px;letter-spacing:.06em;pointer-events:none}
 @media(max-width:1023px){.book-host:after{display:block}.drag-hint{bottom:2px;font-size:9px}}
+
+/* Monty Hall is staged on top of the real open book; the book tips back instead of disappearing. */
+.monty-active>.section-heading,.monty-active>.page-navigation{opacity:0;pointer-events:none;transition:opacity .3s}
+.book-holder.monty-book-source-hidden{visibility:hidden!important}
+.monty-book-landing-canvas{position:fixed;inset:0;z-index:630;width:100vw;height:100dvh;pointer-events:none}
+.monty-experience{position:fixed;inset:0;z-index:640;overflow:auto;background:transparent}
+.monty-experience:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.9;background-image:radial-gradient(1.5px 1.5px at 12% 17%,#e7faff 99%,transparent),radial-gradient(1px 1px at 34% 68%,#9ed8f7 99%,transparent),radial-gradient(2px 2px at 74% 23%,#fff0d0 99%,transparent),radial-gradient(1.5px 1.5px at 89% 78%,#c1e9ff 99%,transparent),radial-gradient(1px 1px at 51% 43%,#8dc2eb 99%,transparent),radial-gradient(2px 2px at 22% 81%,#d7edff 99%,transparent);background-size:350px 310px,420px 370px,510px 430px,370px 415px,580px 520px,660px 470px;animation:monty-star-glimmer 6s ease-in-out infinite alternate}
+.monty-experience:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(circle 20px at 50% 50%,#fff2d4 0%,#df9a92 30%,#8f637d 65%,#33465e 88%,transparent 100%),radial-gradient(circle 15px at 50% 50%,#eff8e2 0%,#94bac2 32%,#478798 66%,#213b61 90%,transparent 100%),radial-gradient(circle 12px at 50% 50%,#fff0c5 0%,#dfb47d 35%,#986b7d 70%,#2b415d 92%,transparent 100%);background-size:42px 42px,32px 32px,25px 25px;background-position:13% 17%,84% 16%,9% 73%;background-repeat:no-repeat;opacity:.88;filter:drop-shadow(0 0 5px #9fcfe066);animation:monty-planet-drift 10s ease-in-out infinite alternate}
+@keyframes monty-star-glimmer{from{opacity:.72}to{opacity:1}}
+@keyframes monty-planet-drift{0%{background-position:13% 17%,84% 16%,9% 73%}50%{background-position:13.7% 18%,83.4% 15.2%,9.5% 72.3%}100%{background-position:12.8% 16.4%,84.6% 17%,8.6% 73.7%}}
+.monty-experience>.unit-panel{position:relative;z-index:1;min-height:100dvh}
+.reader.monty-stage-active .reader-toolbar{position:relative;z-index:650}
+.reader.monty-stage-active :is(.reader-rail,.bottom-navigation){z-index:650}
+.reader .monty-experience .unit-panel .space-scene{margin-top:clamp(100px,17vh,185px)}
+.reader .monty-experience .unit-panel .scene-caption{display:none}
+.reader .monty-experience .unit-panel .guide,.reader .monty-experience .unit-panel .door-choice strong{display:none}
+.reader .monty-experience .unit-panel .door-note:empty{display:none}
+.reader .monty-experience .unit-panel .door-note:not(:empty){width:max-content;max-width:100%;min-height:0;margin:8px auto 0;padding:2px 8px;border-radius:999px;background:#10283ad9}
+.monty-experience .story-status{width:max-content;max-width:min(90vw,600px);margin:12px auto;padding:6px 14px;border:1px solid #5c9aad88;border-radius:999px;background:#10283ad9;color:#d7f3fa}
+.reader .monty-experience .unit-panel .story-restart{background:#10283ad9;color:#d7f3fa}
+.monty-experience-close{position:fixed;z-index:3;right:18px;top:16px;width:42px;height:42px;border:1px solid #5c9aad;border-radius:50%;background:#10283acc;color:#e9f9fc;font-size:26px}
+.monty-enter-enter-active{transition:opacity .2s ease}.monty-enter-leave-active{transition:opacity .35s ease}.monty-enter-enter-from,.monty-enter-leave-to{opacity:0}
+/* The doors unfold from the far edge of the book after it has settled. */
+.monty-experience .doors{transform-origin:50% 100%;animation:monty-doors-rise 1.05s .12s both;backface-visibility:hidden}
+@keyframes monty-doors-rise{0%{opacity:0;transform:perspective(1000px) translateY(105px) rotateX(-76deg) scaleX(.82)}28%{opacity:1}72%{transform:perspective(1000px) translateY(-7px) rotateX(6deg) scaleX(1)}100%{opacity:1;transform:perspective(1000px) translateY(0) rotateX(0) scaleX(1)}}
+@media(max-width:700px){.monty-experience-close{right:10px;top:10px}.monty-experience>.unit-panel{min-height:100dvh}}
+@media(max-width:700px){.reader .monty-experience .unit-panel .space-scene{margin-top:clamp(80px,16vh,140px)}}

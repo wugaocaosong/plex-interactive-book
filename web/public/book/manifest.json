@@ -23,15 +23,6 @@
       "sourceCommit": null
     },
     {
-      "id": "copyright",
-      "title": "版权与来源",
-      "kind": "editorial",
-      "group": "卷首",
-      "route": "/read/copyright",
-      "sourcePath": null,
-      "sourceCommit": null
-    },
-    {
       "id": "dedication",
       "title": "献给每一位探索者",
       "kind": "editorial",
@@ -95,17 +86,8 @@
       "sourceCommit": "350f483801b2badb95180047aa82cadb825852a2"
     },
     {
-      "id": "contents",
-      "title": "星域目录",
-      "kind": "contents",
-      "group": "卷首",
-      "route": "/read/contents",
-      "sourcePath": null,
-      "sourceCommit": null
-    },
-    {
       "id": "unit/monty/start",
-      "title": "学习起点：三扇舱门",
+      "title": "学情分析：先凭直觉玩三轮",
       "kind": "unit",
       "group": "三扇舱门 · 45 分钟",
       "route": "/read/unit/monty/start",
@@ -114,7 +96,7 @@
     },
     {
       "id": "unit/monty/rules",
-      "title": "任务规则：小E知道什么？",
+      "title": "任务规则：挑中豪车",
       "kind": "unit",
       "group": "三扇舱门 · 45 分钟",
       "route": "/read/unit/monty/rules",
@@ -226,6 +208,15 @@
       "kind": "unit",
       "group": "三扇舱门 · 45 分钟",
       "route": "/read/unit/monty/reflection",
+      "sourcePath": null,
+      "sourceCommit": null
+    },
+    {
+      "id": "contents",
+      "title": "星域目录",
+      "kind": "contents",
+      "group": "卷首",
+      "route": "/read/contents",
       "sourcePath": null,
       "sourceCommit": null
     },

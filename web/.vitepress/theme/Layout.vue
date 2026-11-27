@@ -37,6 +37,7 @@ const ConceptPlayground=defineAsyncComponent(()=>import('./ConceptPlayground.vue
 import {injectConceptActivities,conceptTitles,type ConceptId} from './concept-activities';
 const conceptId=ref<ConceptId>('graph');
 import BookmarkLibrary from "./BookmarkLibrary.vue";
+import MontyBookLanding from "./MontyBookLanding.vue";
 import {organizeBookmarks} from "./bookmark-model";
 import {decorateFormulaCopies,handleFormulaCopy} from "./formula-copy";
 import renderMathInElement from "katex/contrib/auto-render";
@@ -119,6 +120,8 @@ const unitDefinition=ref<LearningUnitDefinition>();
 const lesson=computed(()=>unitDefinition.value?.pages.find(p=>p.id===sectionId.value));
 const unitMode = ref("profile");
 const unitSection = ref("unit/monty/start");
+const montySceneReady = ref(false);
+const montyBookTransition = ref(false);
 const CodePanel = defineAsyncComponent(() => import("./CodePanel.vue"));
 const H5PPanel = defineAsyncComponent(() => import("./H5PPanel.vue"));
 const LearningHub = defineAsyncComponent(() => import("./LearningHub.vue"));
@@ -1167,9 +1170,20 @@ async function openLesson(id:string){
   await navigate(id);
   openUnit(page?.mode||'profile',id);
 }
-async function openUnit(mode?:string, id = sectionId.value) {
+async function openUnit(mode?:string, id = sectionId.value, animateBook = false) {
   searchOpen.value = false;
   if(mode==='blackboard'){await openBoard(id);return;}
+  if (mode === "story" && animateBook) {
+    menu.value = null;
+    unitMode.value = mode;
+    unitSection.value = id;
+    panelSource.value = current.value;
+    montySceneReady.value = false;
+    montyBookTransition.value = true;
+    openPanel("unit");
+    void flushLearning().catch((e) => { storageMessage.value = String(e); });
+    return;
+  }
   await flushLearning();
   if(!mode&&!unitDefinition.value){try{unitDefinition.value=await fetch('/learning/monty-unit.json').then(r=>r.json());}catch{}}
   mode=mode||unitDefinition.value?.pages.find(p=>p.id===id)?.mode||'profile';
@@ -1177,15 +1191,22 @@ async function openUnit(mode?:string, id = sectionId.value) {
   unitMode.value = mode;
   unitSection.value = id;
   panelSource.value = current.value;
+  montyBookTransition.value = false;
+  montySceneReady.value = mode === "story";
   openPanel("unit");
 }
 function closeOverlay() {
+  montySceneReady.value = false;
+  montyBookTransition.value = false;
   menu.value = null;
   panel.value = null;
   nextTick(() => {
     if (lastFocus?.isConnected && !lastFocus.closest('[inert]')) lastFocus.focus({preventScroll:true});
     else document.getElementById('reading-content')?.focus({preventScroll:true});
   });
+}
+function leaveMontyStageForNavigation(event: MouseEvent) {
+  if (montySceneReady.value && (event.target as Element).closest("button")) closeOverlay();
 }
 function rememberFocus() {
   const active = document.activeElement as HTMLElement | null;
@@ -1298,6 +1319,7 @@ async function clickBook(event: MouseEvent) {
           ? "blackboard"
           : action.dataset.unitMode || "profile",
         panelBlock.value?.sectionId || sectionId.value,
+        action.classList.contains("monty-prize-cta"),
       );
     if (value === "image") {
       imageUrl.value = action.dataset.src || (action as HTMLImageElement).src;
@@ -1780,6 +1802,7 @@ onBeforeUnmount(() => {
       'is-immersive': preferences.immersion,
       'font-serif-body': preferences.font === 'serif',
       'has-floating-window': overlayOpen,
+      'monty-stage-active': panel === 'unit' && unitMode === 'story' && montySceneReady,
     }"
     :style="{
       '--page-width': pageWidth + 'px',
@@ -1794,7 +1817,7 @@ onBeforeUnmount(() => {
   >
     <button v-if="preferences.immersion && !overlayOpen" class="immersion-exit" @click="preferences.immersion=false;updatePreferences()">退出沉浸阅读</button>
     <a class="skip-link" href="#reading-content">跳到正文</a>
-    <header class="reader-toolbar" :inert="overlayOpen">
+    <header class="reader-toolbar" :inert="overlayOpen && !montySceneReady" @click.capture="leaveMontyStageForNavigation">
       <button class="brand" aria-label="返回封面" @click="navigate('cover')">
         <span class="plex-symbol"
           ><img src="/brand/plex-mark.png" alt="" /></span
@@ -1853,6 +1876,7 @@ onBeforeUnmount(() => {
       <section
         v-else
         class="open-book-scene"
+        :class="{ 'monty-active': montyBookTransition }"
         aria-label="电子书阅读区"
         :aria-busy="loading"
       >
@@ -2048,21 +2072,37 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </main>
-    <nav class="reader-rail reader-rail-left" aria-label="阅读导航工具" :inert="overlayOpen || loading">
+    <MontyBookLanding v-if="montyBookTransition" @landed="montySceneReady = true" />
+    <Transition name="monty-enter">
+      <section v-if="panel==='unit' && unitMode==='story' && montySceneReady" class="monty-experience" aria-label="三门问题沉浸实验">
+        <button class="monty-experience-close" aria-label="返回电子书" @click="closeOverlay">×</button>
+        <UnitPanel
+          :key="unitSection + unitMode + '-embedded'"
+          :section-id="unitSection"
+          :initial-mode="unitMode"
+          :current-section-id="sectionId"
+          embedded
+          @activity="openLesson"
+          @blackboard="openBoard"
+          @navigate="(id: string) => { closeOverlay(); navigate(id); }"
+        />
+      </section>
+    </Transition>
+    <nav class="reader-rail reader-rail-left" aria-label="阅读导航工具" :inert="(overlayOpen && !montySceneReady) || loading" @click.capture="leaveMontyStageForNavigation">
       <div class="rail-heading" aria-hidden="true"><Orbit :size="30"/><small>EXPLORE</small></div>
       <button @click="openMenu('contents')"><Compass :size="22"/><span>章节目录</span></button>
       <button @click="focusSmartSearch"><Search :size="21"/><span>全书搜索</span></button>
       <button @click="openMenu('bookmarks')"><Bookmark :size="21"/><span>我的书签</span></button>
       <button @click="openUnit('progress')"><ChartNoAxesCombined :size="21"/><span>学习进度</span></button><i class="rail-status" aria-hidden="true"/>
     </nav>
-    <nav class="reader-rail reader-rail-right" aria-label="学习创作工具" :inert="overlayOpen || loading">
+    <nav class="reader-rail reader-rail-right" aria-label="学习创作工具" :inert="(overlayOpen && !montySceneReady) || loading" @click.capture="leaveMontyStageForNavigation">
       <div class="rail-heading" aria-hidden="true"><Orbit :size="30"/><small>CREATE</small></div>
       <button @click="openMenu('notes')"><NotebookPen :size="21"/><span>我的笔记</span></button>
       <button @click="openBoard()"><BookOpen :size="21"/><span>随手黑板</span></button>
       <button @click="openPanel('learning')"><FlaskConical :size="21"/><span>实验室</span></button>
       <button @click="showPet()"><MessageCircle :size="21"/><span>呼唤小E</span></button><i class="rail-status" aria-hidden="true"/>
     </nav>
-    <nav class="bottom-navigation" aria-label="阅读主导航" :inert="overlayOpen || loading">
+    <nav class="bottom-navigation" aria-label="阅读主导航" :inert="(overlayOpen && !montySceneReady) || loading" @click.capture="leaveMontyStageForNavigation">
       <button aria-label="打开目录" @click="openMenu('contents')">
         <Compass :size="20" /><span>目录</span>
       </button>
@@ -2418,7 +2458,7 @@ onBeforeUnmount(() => {
         <BookmarkLibrary v-if="menu==='bookmarks'" :marks="bookmarks" :sections="sections" @update="bookmarks=$event" @navigate="navigate($event.sectionId,$event)"/>
       </section>
     </div>
-    <FloatingToolWindow v-if="panel" :title="panelLabel" storage-key="activity-window" :direct-scroll="panel==='chapter-quiz'" mobile-fullscreen @close="closeOverlay">
+    <FloatingToolWindow v-if="panel && !(panel==='unit' && unitMode==='story')" :title="panelLabel" storage-key="activity-window" :direct-scroll="panel==='chapter-quiz'" mobile-fullscreen @close="closeOverlay">
       <section class="content-dialog movable-activity" :data-window="panel">
         <button
           v-if="
@@ -2447,7 +2487,7 @@ onBeforeUnmount(() => {
           :current-section-id="sectionId"
           @activity="openLesson"
           @blackboard="openBoard"
-          @navigate="navigate"
+          @navigate="(id: string) => { closeOverlay(); navigate(id); }"
         />
         <LearningHub v-if="panel === 'learning'" :section-id="sectionId" />
         <div v-if="panel === 'term' && term" class="term-sheet">

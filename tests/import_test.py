@@ -11,6 +11,7 @@ class ImportTests(unittest.TestCase):
         pages=list(route_lab.pages())
         self.assertEqual(len(pages),6)
         self.assertEqual(sum(len(examples)-1 for _,_,examples in pages),15)
+        editor_count=0
         for original,body,examples in pages:
             route_lab.seed_registry(original,registry)
             first,aliases,_=assign_blocks(body,original['id'],registry)
@@ -18,11 +19,16 @@ class ImportTests(unittest.TestCase):
             self.assertEqual(first,second);self.assertEqual(changes,[])
             self.assertEqual(set(original['blockAliases'].values()),set(aliases.values()))
             soup=BeautifulSoup(first,'html.parser')
-            self.assertFalse(soup.select('textarea,.lab-editor,[data-action="lab-run"]'))
+            editors=soup.select('.lab-editor')
+            editor_count+=len(editors)
+            for editor in editors:
+                self.assertIsNotNone(editor.select_one('textarea.lab-editor-code'))
+                self.assertIsNotNone(editor.select_one('[data-action="lab-run"]'))
             for button in soup.select('[data-action="code"]'):
                 self.assertLess(int(button['data-code']),len(examples))
             for example in examples:
                 self.assertEqual(example['variants'][0]['sourceOrigin'],'authored')
+        self.assertGreater(editor_count,0)
 
     def test_route_lab_reference_and_basic_cards_run_in_fresh_namespaces(self):
         import route_lab,contextlib,io

@@ -5,7 +5,7 @@ const json=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url),'ut
 const manifest=json('web/public/book/manifest.json');
 test('complete book order preserves all 118 upstream pages',()=>{
  assert.equal(manifest.pages.filter(p=>p.sourcePath).length,118);
- assert.deepEqual(manifest.pages.slice(0,5).map(p=>p.id),['cover','title','copyright','dedication','editor-preface']);
+ assert.deepEqual(manifest.pages.slice(0,4).map(p=>p.id),['cover','title','dedication','editor-preface']);
  const ids=manifest.pages.map(p=>p.id);
  assert.ok(ids.indexOf('contents')<ids.indexOf('chapter_introduction/index'));
  assert.ok(ids.indexOf('afterword')>ids.indexOf('chapter_greedy/summary'));

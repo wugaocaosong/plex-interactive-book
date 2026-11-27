@@ -28,7 +28,7 @@ const CodePanel = defineAsyncComponent(() => import("./CodePanel.vue"));
 const H5PPanel = defineAsyncComponent(() => import("./H5PPanel.vue"));
 const PlexProfile = defineAsyncComponent(() => import("./PlexProfile.vue"));
 const PlexCoach = defineAsyncComponent(() => import("./PlexCoach.vue"));
-const props = defineProps<{ sectionId: string; initialMode?: string; currentSectionId?:string }>();
+const props = defineProps<{ sectionId: string; initialMode?: string; currentSectionId?:string; embedded?:boolean }>();
 const emit = defineEmits<{ navigate: [id: string]; activity:[id:string]; blackboard:[id:string] }>();
 const tabs = [
   ["profile", "学习起点"],
@@ -203,8 +203,8 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <div class="unit-panel">
-    <div v-if="lesson" class="lesson-goal"><strong>本页目标</strong><p>{{lesson.goal}}</p><p v-if="recommended && recommended.id!==sectionId">正文已到：{{recommended.title}}。当前活动保持不变。<button @click="emit('activity',recommended.id)">转到本页活动</button></p></div>
-    <details class="all-activities"><summary>全部学习活动</summary>
+    <div v-if="lesson && mode!=='story'" class="lesson-goal"><strong>本页目标</strong><p>{{lesson.goal}}</p><p v-if="recommended && recommended.id!==sectionId">正文已到：{{recommended.title}}。当前活动保持不变。<button @click="emit('activity',recommended.id)">转到本页活动</button></p></div>
+    <details v-if="mode!=='story'" class="all-activities"><summary>全部学习活动</summary>
     <nav class="unit-tabs" aria-label="三门学习活动">
       <button
         v-for="[key, label] in tabs"
@@ -219,7 +219,7 @@ onBeforeUnmount(() => {
       {{ error }} <button @click="load">重试</button>
     </p>
     <template v-if="loaded">
-      <LessonHint v-if="lesson" :key="lesson.id" :lesson="lesson" @hint="hint" @coach="change('coach')"/>
+      <LessonHint v-if="lesson && mode!=='story'" :key="lesson.id" :lesson="lesson" @hint="hint" @coach="change('coach')"/>
       <section v-if="mode === 'profile'" class="unit-start">
         <div class="little-e-heading">
           <img src="/brand/little-e.png" alt="小E" />
@@ -277,7 +277,7 @@ onBeforeUnmount(() => {
         </details>
       </section>
       <MontyReasoning v-if="mode==='rules'||mode==='cases'||mode==='explain'" :key="mode" :mode="mode" @completed="finishActivity"/>
-      <MontyStory v-if="mode === 'story'" @blackboard="change('blackboard')" @completed="finishActivity" />
+      <MontyStory v-if="mode === 'story'" :embedded="embedded" @blackboard="change('blackboard')" @completed="finishActivity" @navigate="emit('navigate',$event)" />
       <section v-if="mode==='micro'"><label>补学示例<select v-model="microId"><option value="variables">变量与比较</option><option value="conditions">主持人条件</option><option value="repeat">循环与随机选择</option></select></label><p>不计分学习活动。修改并运行，观察程序输出。</p><CodePanel v-if="micro" :key="micro.id" :example="micro" @completed="finishActivity"/></section>
       <MontySimulation v-if="mode === 'simulation' || mode==='single'" :key="mode" :single="mode==='single'" @completed="finishActivity"/>
       <template v-if="mode === 'exercises'"
@@ -356,7 +356,7 @@ onBeforeUnmount(() => {
           </ol>
         </details>
       </section>
-      <div class="lesson-next" v-if="lesson?.nextId"><button class="primary" @click="nextLesson">下一教学环节 → {{unit?.pages.find(p=>p.id===lesson?.nextId)?.title}}</button></div>
+      <div class="lesson-next" v-if="lesson?.nextId && mode!=='story'"><button class="primary" @click="nextLesson">下一教学环节 → {{unit?.pages.find(p=>p.id===lesson?.nextId)?.title}}</button></div>
     </template>
   </div>
 </template>

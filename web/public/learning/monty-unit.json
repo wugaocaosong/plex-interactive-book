@@ -11,26 +11,26 @@
   "pages": [
     {
       "id": "unit/monty/start",
-      "title": "学习起点：三扇舱门",
-      "mode": "profile",
+      "title": "学情分析：先凭直觉玩三轮",
+      "mode": "story",
       "stage": "start",
-      "goal": "找到自己的学习起点，了解这节课要解决的问题。",
-      "activityLabel": "查看学习路线",
+      "goal": "通过三轮选择观察学生对概率与主持人规则的初始直觉。",
+      "activityLabel": "开始三轮学情分析",
       "serverRef": "MH030001",
-      "prompt": "先不用证明自己会编程。你可以跳过自评，从选择一扇门开始。",
+      "prompt": "先凭直觉选择，不需要提前学习规则。完成三轮后，再回看你的选择和理由。",
       "hints": [
-        "先读三个目标。",
-        "不知道的知识留到 Python 补学时再看。"
+        "每一轮的输赢都不代表能力高低。",
+        "重点观察你如何理解主持人的开门行为，以及是否愿意换门。"
       ],
       "nextId": "unit/monty/rules"
     },
     {
       "id": "unit/monty/rules",
-      "title": "任务规则：小E知道什么？",
+      "title": "任务规则：挑中豪车",
       "mode": "rules",
       "stage": "challenge",
       "goal": "判断小E能打开哪些门，并说清两个排除条件。",
-      "activityLabel": "验证开门规则",
+      "activityLabel": "前往赢豪车",
       "serverRef": "MH030002",
       "prompt": "小E知道核心在哪里。哪两类门是他不能打开的？",
       "hints": [
@@ -223,13 +223,13 @@
   "stages": [
     {
       "id": "start",
-      "title": "学习起点",
-      "minutes": 3
+      "title": "学情分析",
+      "minutes": 5
     },
     {
       "id": "challenge",
       "title": "三门挑战",
-      "minutes": 7
+      "minutes": 5
     },
     {
       "id": "intuition",
