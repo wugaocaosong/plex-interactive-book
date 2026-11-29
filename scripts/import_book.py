@@ -300,7 +300,18 @@ if __name__=='__main__':
         following=f'<button data-action="next-lesson" data-next="unit/monty/{lessons[page_index+1][0]}">下一教学环节 →</button>' if page_index+1<len(lessons) else ''
         cta_class=' class="monty-prize-cta"' if slug=='rules' else ''
         if slug=='rules':
-            markup+='<div class="activity-invitation monty-rules-cta"><button class="monty-prize-cta" data-action="unit" data-unit-mode="story">前往赢豪车</button></div>'
+            empty_figure_fingerprint=hashlib.sha256(b'figure\n\n').hexdigest()
+            previous_ids=[block['id'] for block in block_registry.get('unit/monty/rules',{}).get('blocks',[]) if block['fingerprint']!=empty_figure_fingerprint]
+            for index,(tag,css_class) in enumerate([('h1','monty-rules-title'),('p','monty-rules-copy'),('p','monty-rules-copy')]):
+                preserve=f' data-preserve-block="{previous_ids[index]}"' if index<len(previous_ids) else ''
+                markup=markup.replace(f'<{tag}>',f'<{tag} class="{css_class}"{preserve}>',1)
+            preview_door='<span class="monty-preview-door"><span class="monty-preview-upper"><i></i><i></i><i></i></span><span class="monty-preview-divider"></span><span class="monty-preview-lower"><i></i></span><b></b></span>'
+            preview='<figure class="monty-door-preview" aria-label="三扇关闭的木门示意图"><div class="monty-preview-doors" aria-hidden="true">'+preview_door*3+'</div></figure>'
+            markup=markup.replace('</h1>','</h1>'+preview,1)
+            preserve=f' data-preserve-block="{previous_ids[-1]}"' if previous_ids else ''
+            markup+='<div class="activity-invitation monty-rules-cta"'+preserve+'><button class="monty-prize-cta" data-action="unit" data-unit-mode="story">前往赢豪车</button></div>'
+        elif slug=='code-start':
+            markup+='<div class="activity-invitation monty-rules-cta monty-code-cta"><button class="monty-prize-cta" data-action="monty-code">点进去写代码</button></div>'
         else:
             markup+=f'<div class="activity-invitation"><span>本页目标：{html.escape(lesson[3])}</span><button{cta_class} data-action="unit" data-unit-mode="{lesson[2]}">{html.escape(lesson[4])}</button><button data-action="blackboard">打开小黑板</button>{following}</div>'
         publish(page_record('unit/monty/'+slug,title,'unit','三扇舱门 · 45 分钟'),markup)

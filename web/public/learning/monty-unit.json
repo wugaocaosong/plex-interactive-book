@@ -10,21 +10,6 @@
   ],
   "pages": [
     {
-      "id": "unit/monty/start",
-      "title": "学情分析：先凭直觉玩三轮",
-      "mode": "story",
-      "stage": "start",
-      "goal": "通过三轮选择观察学生对概率与主持人规则的初始直觉。",
-      "activityLabel": "开始三轮学情分析",
-      "serverRef": "MH030001",
-      "prompt": "先凭直觉选择，不需要提前学习规则。完成三轮后，再回看你的选择和理由。",
-      "hints": [
-        "每一轮的输赢都不代表能力高低。",
-        "重点观察你如何理解主持人的开门行为，以及是否愿意换门。"
-      ],
-      "nextId": "unit/monty/rules"
-    },
-    {
       "id": "unit/monty/rules",
       "title": "任务规则：挑中豪车",
       "mode": "rules",
@@ -37,35 +22,20 @@
         "先排除你的初选门。",
         "还要排除核心所在门；两个条件必须同时满足。"
       ],
-      "nextId": "unit/monty/choose"
+      "nextId": "unit/monty/code-start"
     },
     {
-      "id": "unit/monty/choose",
-      "title": "第一轮：做出你的选择",
-      "mode": "story",
-      "stage": "challenge",
-      "goal": "先作一次选择，留下自己的直觉。",
-      "activityLabel": "进入三门挑战",
-      "serverRef": "MH030002",
-      "prompt": "没有线索时，三扇门都可以选。先选门，再提出预测。",
+      "id": "unit/monty/code-start",
+      "title": "三轮之后：写下你的发现",
+      "mode": "code-start",
+      "stage": "python",
+      "goal": "用一个循环打印刚才三轮的结果。",
+      "activityLabel": "点进去写代码",
+      "serverRef": "MH030001",
+      "prompt": "把循环次数填进 range()，再运行。",
       "hints": [
-        "先不要尝试猜测核心的隐藏位置。",
-        "一次输赢不能判断策略优劣。"
-      ],
-      "nextId": "unit/monty/predict"
-    },
-    {
-      "id": "unit/monty/predict",
-      "title": "揭晓前：把理由说出来",
-      "mode": "story",
-      "stage": "challenge",
-      "goal": "在揭晓前记录预测与理由，再比较结果。",
-      "activityLabel": "继续这轮挑战",
-      "serverRef": "MH030002",
-      "prompt": "你认为换门更好、不换更好，还是一样？可以写下理由，也可以跳过。",
-      "hints": [
-        "注意小E不是随机打开任意一扇门。",
-        "先保留你的想法，后面用枚举核对。"
+        "一共玩了三轮。",
+        "range(3) 会让循环执行三次。"
       ],
       "nextId": "unit/monty/cases"
     },
@@ -221,11 +191,6 @@
     }
   ],
   "stages": [
-    {
-      "id": "start",
-      "title": "学情分析",
-      "minutes": 5
-    },
     {
       "id": "challenge",
       "title": "三门挑战",

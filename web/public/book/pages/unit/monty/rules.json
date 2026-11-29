@@ -6,7 +6,7 @@
   "route": "/read/unit/monty/rules",
   "sourcePath": null,
   "sourceCommit": null,
-  "html": "<h1 data-block=\"blk-bb91b2806cfabc51\">三扇门后：两只山羊，一辆豪车</h1>\n<p data-block=\"blk-9af47a8700d14535\">舞台上有三扇关着的门：<strong>一扇门后停着豪车，另外两扇门后各有一只山羊</strong>。你先选一扇门，但先不打开。</p>\n<p data-block=\"blk-95a42dd9938a8678\">主持人知道豪车停在哪扇门后。他会从你没选的门中，<strong>打开一扇有山羊的门</strong>，绝不会打开豪车所在的门。接着，他问你：要不要保留原来的选择，还是换到另一扇仍关着的门？</p>\n<p data-block=\"blk-ac80a81fa11fc3a1\">每一扇门放着豪车的机会相同。主持人打开山羊门这一步有明确规则，接下来试着玩几轮，观察保留和换门的结果。</p><div class=\"activity-invitation monty-rules-cta\" data-block=\"blk-f513dadcca7a69b7\"><button class=\"monty-prize-cta\" data-action=\"unit\" data-unit-mode=\"story\">前往赢豪车</button></div>",
+  "html": "<h1 class=\"monty-rules-title\" data-block=\"blk-bb91b2806cfabc51\">三扇门：一辆豪车，两只山羊</h1><figure aria-label=\"三扇关闭的木门示意图\" class=\"monty-door-preview\" data-block=\"blk-a177633ea294ce9b\"><div aria-hidden=\"true\" class=\"monty-preview-doors\"><span class=\"monty-preview-door\"><span class=\"monty-preview-upper\"><i></i><i></i><i></i></span><span class=\"monty-preview-divider\"></span><span class=\"monty-preview-lower\"><i></i></span><b></b></span><span class=\"monty-preview-door\"><span class=\"monty-preview-upper\"><i></i><i></i><i></i></span><span class=\"monty-preview-divider\"></span><span class=\"monty-preview-lower\"><i></i></span><b></b></span><span class=\"monty-preview-door\"><span class=\"monty-preview-upper\"><i></i><i></i><i></i></span><span class=\"monty-preview-divider\"></span><span class=\"monty-preview-lower\"><i></i></span><b></b></span></div></figure>\n<p class=\"monty-rules-copy\" data-block=\"blk-9af47a8700d14535\">三扇门后分别藏着<strong>一辆豪车和两只山羊</strong>。你先选一扇门，暂时不开。小E知道豪车的位置，会从你没选的门里<strong>打开一扇有山羊的门</strong>，绝不会打开豪车门。</p>\n<p class=\"monty-rules-copy\" data-block=\"blk-95a42dd9938a8678\">现在只剩两扇门关着：保留原来的选择，还是换到另一扇？</p><div class=\"activity-invitation monty-rules-cta\" data-block=\"blk-f513dadcca7a69b7\"><button class=\"monty-prize-cta\" data-action=\"unit\" data-unit-mode=\"story\">前往赢豪车</button></div>",
   "codeExamples": [],
   "animations": [],
   "conversion": null,
@@ -16,5 +16,5 @@
     "b2": "blk-ba3e6fb379c341a5",
     "b3": "blk-12441dd78b97c3db"
   },
-  "contentVersion": "b29c6a292730fba0"
+  "contentVersion": "b3331e255d3a29c0"
 }

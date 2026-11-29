@@ -1,0 +1,21 @@
+.reader .leaf-content .monty-rules-title{font-size:clamp(21px,2vw,27px);line-height:1.4;margin:8px 0 15px}
+.reader .leaf-content .monty-rules-copy{font-size:inherit;line-height:inherit;font-weight:400;margin:0 0 9px}
+.reader .leaf-content .monty-door-preview{margin:0 0 12px;padding:7px 12px 5px}
+.monty-door-preview{position:relative;overflow:hidden;border:1px solid #9bb3bd;background:radial-gradient(ellipse at 50% 105%,#cbdde2 0%,transparent 60%),#e4edf0;isolation:isolate}
+.monty-door-preview:before{content:"";position:absolute;inset:20% 8% 9%;border:1px solid #86b5c18a;border-radius:50%;transform:rotate(-7deg);pointer-events:none}
+.monty-preview-doors{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,1.2vw,16px);height:clamp(78px,10vh,110px);max-width:290px;margin:auto}
+.monty-preview-door{position:relative;display:block;flex:0 1 70px;height:91%;border:4px solid #8d6255;border-radius:3px;background:repeating-linear-gradient(91deg,transparent 0 18px,#f6c7ae0c 19px 21px,transparent 22px 36px,#492c3420 37px 38px),linear-gradient(110deg,#9b665e,#c48b7a 42%,#ad746c 72%,#8b5a56);box-shadow:inset 0 0 0 3px #d2a08a,inset 0 0 0 8px #76504a,3px 8px 12px #4d48576b}
+.monty-preview-upper,.monty-preview-lower{position:absolute;left:12%;right:12%;border:3px solid #69443d;border-radius:2px;background:#af776d;box-shadow:inset 0 0 0 3px #c48e7d,inset 0 0 9px #59393366}
+.monty-preview-upper{top:13%;height:32%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5%;padding:4px}
+.monty-preview-upper i{min-width:0;border:2px solid #7c5048;background:linear-gradient(90deg,#a77166,#c18a79 52%,#9d685e);box-shadow:inset 2px 1px 3px #5c3a3e55}
+.monty-preview-divider{position:absolute;left:12%;right:12%;top:50%;height:3px;background:#81534b;box-shadow:0 2px 0 #d5a18e}
+.monty-preview-lower{top:57%;bottom:9%;display:grid;place-items:center}
+.monty-preview-lower i{width:47%;height:55%;border:3px solid #87584e;background:linear-gradient(110deg,#ae7569,#c18c7e);box-shadow:inset 0 0 0 2px #ca9786}
+.monty-preview-door>b{position:absolute;right:13%;top:52%;width:11px;height:11px;border:2px solid #5d5151;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4f5ee,#c7d0cb 58%,#6d8e98);box-shadow:0 0 0 2px #6b443e}
+.reader .leaf-content .monty-rules-cta{display:flex;justify-content:center;min-height:48px;margin:0;padding:2px 12px 5px;border-top:0}
+.reader .leaf-content .activity-invitation button.monty-prize-cta,.reader .leaf-content .activity-invitation button.monty-prize-cta:hover{width:min(100%,180px);padding:4px 12px;font-size:14px}
+.monty-door-flight{position:fixed!important;z-index:645;margin:0!important;pointer-events:none;transform-origin:center center;will-change:transform,opacity}
+.monty-handoff-door{position:fixed!important;z-index:645;margin:0!important;max-width:none!important;flex:none!important;pointer-events:none;transform-origin:top left;will-change:transform}
+html.monty-door-handoff .reader .monty-experience .doors{animation:none!important;opacity:0!important}
+html.monty-door-revealed .reader .monty-experience .doors{animation:none!important;opacity:1!important}
+@media(max-width:700px){.reader .leaf-content .monty-door-preview{padding:8px 6px}.monty-preview-doors{gap:6px;height:130px}.monty-preview-door{border-width:3px}.monty-preview-upper,.monty-preview-lower{border-width:2px}.monty-preview-upper{padding:2px}.monty-preview-upper i{border-width:1px}}

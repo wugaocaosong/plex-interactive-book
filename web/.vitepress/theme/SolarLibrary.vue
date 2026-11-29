@@ -8,7 +8,7 @@ import {readStore} from './storage';
 import {showPet} from './pet-host';
 const manifest=ref<BookManifest>(),error=ref(''),storageNotice=ref(''),resume=ref<ReadingLocator|null>(null),router=useRouter();
 async function load(){error.value='';try{const r=await fetch('/book/manifest.json');if(!r.ok)throw Error('目录暂时无法加载');manifest.value=await r.json();try{resume.value=await getLearning('reading',readStore('reading',null));}catch{storageNotice.value='无法读取上次进度，仍可自由选择章节。';}}catch(e){error.value=String(e);}}
-function navigate(id:string){const section=manifest.value?.pages.find(s=>s.id===id);if(section)void router.go(section.route);}
+function navigate(id:string){const section=manifest.value?.pages.find(s=>s.id===(id==='unit/monty/start'?'unit/monty/rules':id));if(section)void router.go(section.route);}
 onMounted(load);
 </script>
 <template><main class="solar-library"><header class="solar-library-header"><a href="/" class="comic-button">← 返回银河</a><div>PLEX <span>星轨编程 · 章节星图</span></div><button v-if="resume" class="comic-button resume-chapter" @click="navigate(resume.sectionId)">继续阅读 →</button><button class="comic-button" @click="showPet()">显示小E</button></header>

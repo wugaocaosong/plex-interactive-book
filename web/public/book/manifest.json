@@ -86,15 +86,6 @@
       "sourceCommit": "350f483801b2badb95180047aa82cadb825852a2"
     },
     {
-      "id": "unit/monty/start",
-      "title": "学情分析：先凭直觉玩三轮",
-      "kind": "unit",
-      "group": "三扇舱门 · 45 分钟",
-      "route": "/read/unit/monty/start",
-      "sourcePath": null,
-      "sourceCommit": null
-    },
-    {
       "id": "unit/monty/rules",
       "title": "任务规则：挑中豪车",
       "kind": "unit",
@@ -104,20 +95,11 @@
       "sourceCommit": null
     },
     {
-      "id": "unit/monty/choose",
-      "title": "第一轮：做出你的选择",
+      "id": "unit/monty/code-start",
+      "title": "三轮之后：写下你的发现",
       "kind": "unit",
       "group": "三扇舱门 · 45 分钟",
-      "route": "/read/unit/monty/choose",
-      "sourcePath": null,
-      "sourceCommit": null
-    },
-    {
-      "id": "unit/monty/predict",
-      "title": "揭晓前：把理由说出来",
-      "kind": "unit",
-      "group": "三扇舱门 · 45 分钟",
-      "route": "/read/unit/monty/predict",
+      "route": "/read/unit/monty/code-start",
       "sourcePath": null,
       "sourceCommit": null
     },

@@ -22176,74 +22176,37 @@
       "b5": "blk-155f2e2d7287d2c1"
     }
   },
-  "unit/monty/start": {
-    "blocks": [
-      {
-        "id": "blk-89385428cf5ca338",
-        "fingerprint": "66343a5e6831f90ca8d4585dd479565a135330ebd6e689f458941302775eaffe",
-        "heading": "先玩三轮，再揭开规律",
-        "previous": ""
-      },
-      {
-        "id": "blk-a6f5c4a19740d1c3",
-        "fingerprint": "9da626b57fb80d2e975f6bf13c7f43ef246c9137f3d77398f5706e89a0b5b8f9",
-        "heading": "先玩三轮，再揭开规律",
-        "previous": "blk-89385428cf5ca338"
-      },
-      {
-        "id": "blk-edc63f93aecffa70",
-        "fingerprint": "2efd44512d46e2934eaf642c3c85ea7221bf2ba8e8fa923a933f2cb7430b1f7a",
-        "heading": "先玩三轮，再揭开规律",
-        "previous": "blk-a6f5c4a19740d1c3"
-      },
-      {
-        "id": "blk-917e7d966e17bcd4",
-        "fingerprint": "2e3ec5be3e59ab925702d1dfcd1331df21cdf949ef87094e2a05678a8c1be765",
-        "heading": "先玩三轮，再揭开规律",
-        "previous": "blk-edc63f93aecffa70"
-      }
-    ],
-    "aliases": {
-      "b0": "blk-13ac39ed7fa9437d",
-      "b1": "blk-1a5963a442ed318f",
-      "b2": "blk-e6bc0d15f2e0d88a",
-      "b3": "blk-bbebaf4a59ca195c",
-      "b4": "blk-96449c722dd9f24d",
-      "b5": "blk-9d5ae2c733468e86",
-      "b6": "blk-f09b34e6e6b498f9"
-    }
-  },
   "unit/monty/rules": {
     "blocks": [
       {
         "id": "blk-bb91b2806cfabc51",
-        "fingerprint": "a531396b57c2c63db625ece0d34a533ce803bcf03d2cbe4b7aca9ad9e81c3766",
-        "heading": "三扇门后：两只山羊，一辆豪车",
+        "fingerprint": "a99a9714a7ee4b0c6e3658d3f07f83e2920264cf8aac089755e64d612dcdfb7d",
+        "heading": "三扇门：一辆豪车，两只山羊",
         "previous": ""
       },
       {
-        "id": "blk-9af47a8700d14535",
-        "fingerprint": "2f49d25888c89674a20b84f1530b88a1b9f62ac811ccf6707c4c20181becfde5",
-        "heading": "三扇门后：两只山羊，一辆豪车",
+        "id": "blk-a177633ea294ce9b",
+        "fingerprint": "21d8344b7c422e043054ef421ff60fd2a694251c543ff5ce9dd1ec988e332d9a",
+        "heading": "三扇门：一辆豪车，两只山羊",
         "previous": "blk-bb91b2806cfabc51"
       },
       {
-        "id": "blk-95a42dd9938a8678",
-        "fingerprint": "96de33cc3e3628b1cbb94270f232082c466598a2fc5eed0856844c508ce8b1fe",
-        "heading": "三扇门后：两只山羊，一辆豪车",
-        "previous": "blk-9af47a8700d14535"
+        "id": "blk-9af47a8700d14535",
+        "fingerprint": "2fa8bf924e7924bfe8d7f23a535763aef37a7e71e6186aa23cbf0fd05bd332d0",
+        "heading": "三扇门：一辆豪车，两只山羊",
+        "previous": "blk-a177633ea294ce9b"
       },
       {
-        "id": "blk-ac80a81fa11fc3a1",
-        "fingerprint": "fa270d401d9fa4a28dc138d8a61ad7515e90d90629448e24f5dc7d669d7b674a",
-        "heading": "三扇门后：两只山羊，一辆豪车",
-        "previous": "blk-95a42dd9938a8678"
+        "id": "blk-95a42dd9938a8678",
+        "fingerprint": "83605f231aedb2fb700b727116df60781bf76b8970065d109a93489f721b52da",
+        "heading": "三扇门：一辆豪车，两只山羊",
+        "previous": "blk-9af47a8700d14535"
       },
       {
         "id": "blk-f513dadcca7a69b7",
         "fingerprint": "942450c52a357ddaa2614611b43932c08ace9eaec78509f9558d9c668d20b1d9",
-        "heading": "三扇门后：两只山羊，一辆豪车",
-        "previous": "blk-ac80a81fa11fc3a1"
+        "heading": "三扇门：一辆豪车，两只山羊",
+        "previous": "blk-95a42dd9938a8678"
       }
     ],
     "aliases": {
@@ -23895,6 +23858,47 @@
       "blk-lab-report-012": "blk-lab-report-012",
       "blk-lab-report-013": "blk-lab-report-013",
       "blk-lab-report-014": "blk-lab-report-014"
+    }
+  },
+  "unit/monty/code-start": {
+    "blocks": [
+      {
+        "id": "blk-6af6cf6a3861edc0",
+        "fingerprint": "fccd329774d90cd54986ed6b5a558c130dc1d2d40ae25ce1b224e7145d16746b",
+        "heading": "把三轮结果交给 Python",
+        "previous": ""
+      },
+      {
+        "id": "blk-1dfb73d4ce722f6f",
+        "fingerprint": "ae867635a5072acb476543aeaba83a9a128a042244a35a86ffb0d7ccb1ef0b8f",
+        "heading": "把三轮结果交给 Python",
+        "previous": "blk-6af6cf6a3861edc0"
+      },
+      {
+        "id": "blk-29dba7abe58b3294",
+        "fingerprint": "2d90bd1ede35ddc6bf9d4b6982c6ad03ee8cbdfbf95d26fbf207ee1f2a5996e3",
+        "heading": "把三轮结果交给 Python",
+        "previous": "blk-1dfb73d4ce722f6f"
+      },
+      {
+        "id": "blk-6cf682a8681696e3",
+        "fingerprint": "ad30f15f83998d8e62cb1bcd90962e661b75044871d8a4f837217ce4eac9d768",
+        "heading": "把三轮结果交给 Python",
+        "previous": "blk-29dba7abe58b3294"
+      },
+      {
+        "id": "blk-a6fbee1ca4da76b6",
+        "fingerprint": "bdd181400bd878af575e98f2fdd715b60dd231553c9d3821b7c87a5f8a9701ec",
+        "heading": "把三轮结果交给 Python",
+        "previous": "blk-6cf682a8681696e3"
+      }
+    ],
+    "aliases": {
+      "b0": "blk-6af6cf6a3861edc0",
+      "b1": "blk-1dfb73d4ce722f6f",
+      "b2": "blk-29dba7abe58b3294",
+      "b3": "blk-6cf682a8681696e3",
+      "b4": "blk-a6fbee1ca4da76b6"
     }
   }
 }

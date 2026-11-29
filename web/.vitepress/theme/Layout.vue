@@ -38,6 +38,7 @@ import {injectConceptActivities,conceptTitles,type ConceptId} from './concept-ac
 const conceptId=ref<ConceptId>('graph');
 import BookmarkLibrary from "./BookmarkLibrary.vue";
 import MontyBookLanding from "./MontyBookLanding.vue";
+const MontyCodeStage = defineAsyncComponent(() => import('./MontyCodeStage.vue'));
 import {organizeBookmarks} from "./bookmark-model";
 import {decorateFormulaCopies,handleFormulaCopy} from "./formula-copy";
 import renderMathInElement from "katex/contrib/auto-render";
@@ -119,9 +120,11 @@ import type {LearningUnitDefinition} from "./unit-types";
 const unitDefinition=ref<LearningUnitDefinition>();
 const lesson=computed(()=>unitDefinition.value?.pages.find(p=>p.id===sectionId.value));
 const unitMode = ref("profile");
-const unitSection = ref("unit/monty/start");
+const unitSection = ref("unit/monty/rules");
 const montySceneReady = ref(false);
 const montyBookTransition = ref(false);
+const montyCodeTransition = ref(false);
+const montyCodeReady = ref(false);
 const CodePanel = defineAsyncComponent(() => import("./CodePanel.vue"));
 const H5PPanel = defineAsyncComponent(() => import("./H5PPanel.vue"));
 const LearningHub = defineAsyncComponent(() => import("./LearningHub.vue"));
@@ -479,7 +482,7 @@ const panel = ref<
   | "chapter-quiz"
   | null
 >(null);
-const overlayOpen = computed(() => !!(menu.value || panel.value));
+const overlayOpen = computed(() => !!(menu.value || panel.value || montyCodeTransition.value || montyCodeReady.value));
 const windowExpanded = ref(false);
 watch(() => [sectionId.value, pageIndex.value, menu.value, panel.value], hideTermHover);
 let previousBodyOverflow = "";
@@ -1198,6 +1201,8 @@ async function openUnit(mode?:string, id = sectionId.value, animateBook = false)
 function closeOverlay() {
   montySceneReady.value = false;
   montyBookTransition.value = false;
+  montyCodeTransition.value = false;
+  montyCodeReady.value = false;
   menu.value = null;
   panel.value = null;
   nextTick(() => {
@@ -1205,8 +1210,14 @@ function closeOverlay() {
     else document.getElementById('reading-content')?.focus({preventScroll:true});
   });
 }
+function openMontyCode() {
+  menu.value = null;
+  panel.value = null;
+  montyCodeReady.value = false;
+  montyCodeTransition.value = true;
+}
 function leaveMontyStageForNavigation(event: MouseEvent) {
-  if (montySceneReady.value && (event.target as Element).closest("button")) closeOverlay();
+  if ((montySceneReady.value || montyCodeReady.value) && (event.target as Element).closest("button")) closeOverlay();
 }
 function rememberFocus() {
   const active = document.activeElement as HTMLElement | null;
@@ -1311,6 +1322,7 @@ async function clickBook(event: MouseEvent) {
       codeIndex.value = Number(action.dataset.code);
       openPanel("code");
     }
+    if (value === "monty-code") { openMontyCode(); return; }
     if (value === "activity") openPanel("activity");
     if(value==="next-lesson" && action.dataset.next)void openLesson(action.dataset.next);
     if (value === "unit" || value === "blackboard")
@@ -1521,7 +1533,7 @@ async function layout(place?: ReadingLocator) {
     node.append(el);
     return el;
   });
-  const { PageFlip } = await import("page-flip");
+  const { PageFlip } = await import("page-flip/dist/js/page-flip.module.js");
   if (own !== serial) return;
   const target =
     place?.blockId === "__last"
@@ -1802,7 +1814,8 @@ onBeforeUnmount(() => {
       'is-immersive': preferences.immersion,
       'font-serif-body': preferences.font === 'serif',
       'has-floating-window': overlayOpen,
-      'monty-stage-active': panel === 'unit' && unitMode === 'story' && montySceneReady,
+      'monty-stage-active': montyBookTransition || (panel === 'unit' && unitMode === 'story' && montySceneReady),
+      'monty-code-active': montyCodeReady,
     }"
     :style="{
       '--page-width': pageWidth + 'px',
@@ -1817,7 +1830,7 @@ onBeforeUnmount(() => {
   >
     <button v-if="preferences.immersion && !overlayOpen" class="immersion-exit" @click="preferences.immersion=false;updatePreferences()">退出沉浸阅读</button>
     <a class="skip-link" href="#reading-content">跳到正文</a>
-    <header class="reader-toolbar" :inert="overlayOpen && !montySceneReady" @click.capture="leaveMontyStageForNavigation">
+    <header class="reader-toolbar" :inert="overlayOpen && !montySceneReady && !montyCodeReady" @click.capture="leaveMontyStageForNavigation">
       <button class="brand" aria-label="返回封面" @click="navigate('cover')">
         <span class="plex-symbol"
           ><img src="/brand/plex-mark.png" alt="" /></span
@@ -1876,7 +1889,7 @@ onBeforeUnmount(() => {
       <section
         v-else
         class="open-book-scene"
-        :class="{ 'monty-active': montyBookTransition }"
+        :class="{ 'monty-active': montyBookTransition || montyCodeTransition }"
         aria-label="电子书阅读区"
         :aria-busy="loading"
       >
@@ -1885,7 +1898,7 @@ onBeforeUnmount(() => {
           <h1>{{ current?.title || "星轨编程" }}</h1>
           <button
             v-if="sectionId.startsWith('unit/monty/')"
-            data-testid="lesson-entry" @click="openUnit()"
+            data-testid="lesson-entry" @click="sectionId==='unit/monty/code-start' ? openMontyCode() : openUnit()"
           >
             {{lesson?.activityLabel || "学习活动"}}</button
           ><button @click="blockNote()">本段笔记</button
@@ -2073,6 +2086,9 @@ onBeforeUnmount(() => {
       </div>
     </main>
     <MontyBookLanding v-if="montyBookTransition" @landed="montySceneReady = true" />
+    <MontyBookLanding v-if="montyCodeTransition" :carry-doors="false" @landed="montyCodeReady = true" />
+    <Transition name="monty-enter"><MontyCodeStage v-if="montyCodeReady" /></Transition>
+    <button v-if="montyCodeReady" class="monty-experience-close monty-code-close" aria-label="返回电子书" @click="closeOverlay">×</button>
     <Transition name="monty-enter">
       <section v-if="panel==='unit' && unitMode==='story' && montySceneReady" class="monty-experience" aria-label="三门问题沉浸实验">
         <button class="monty-experience-close" aria-label="返回电子书" @click="closeOverlay">×</button>
@@ -2088,21 +2104,21 @@ onBeforeUnmount(() => {
         />
       </section>
     </Transition>
-    <nav class="reader-rail reader-rail-left" aria-label="阅读导航工具" :inert="(overlayOpen && !montySceneReady) || loading" @click.capture="leaveMontyStageForNavigation">
+    <nav class="reader-rail reader-rail-left" aria-label="阅读导航工具" :inert="(overlayOpen && !montySceneReady && !montyCodeReady) || loading" @click.capture="leaveMontyStageForNavigation">
       <div class="rail-heading" aria-hidden="true"><Orbit :size="30"/><small>EXPLORE</small></div>
       <button @click="openMenu('contents')"><Compass :size="22"/><span>章节目录</span></button>
       <button @click="focusSmartSearch"><Search :size="21"/><span>全书搜索</span></button>
       <button @click="openMenu('bookmarks')"><Bookmark :size="21"/><span>我的书签</span></button>
       <button @click="openUnit('progress')"><ChartNoAxesCombined :size="21"/><span>学习进度</span></button><i class="rail-status" aria-hidden="true"/>
     </nav>
-    <nav class="reader-rail reader-rail-right" aria-label="学习创作工具" :inert="(overlayOpen && !montySceneReady) || loading" @click.capture="leaveMontyStageForNavigation">
+    <nav class="reader-rail reader-rail-right" aria-label="学习创作工具" :inert="(overlayOpen && !montySceneReady && !montyCodeReady) || loading" @click.capture="leaveMontyStageForNavigation">
       <div class="rail-heading" aria-hidden="true"><Orbit :size="30"/><small>CREATE</small></div>
       <button @click="openMenu('notes')"><NotebookPen :size="21"/><span>我的笔记</span></button>
       <button @click="openBoard()"><BookOpen :size="21"/><span>随手黑板</span></button>
       <button @click="openPanel('learning')"><FlaskConical :size="21"/><span>实验室</span></button>
       <button @click="showPet()"><MessageCircle :size="21"/><span>呼唤小E</span></button><i class="rail-status" aria-hidden="true"/>
     </nav>
-    <nav class="bottom-navigation" aria-label="阅读主导航" :inert="(overlayOpen && !montySceneReady) || loading" @click.capture="leaveMontyStageForNavigation">
+    <nav class="bottom-navigation" aria-label="阅读主导航" :inert="(overlayOpen && !montySceneReady && !montyCodeReady) || loading" @click.capture="leaveMontyStageForNavigation">
       <button aria-label="打开目录" @click="openMenu('contents')">
         <Compass :size="20" /><span>目录</span>
       </button>
@@ -2224,8 +2240,8 @@ onBeforeUnmount(() => {
           >
             打开学习实验室
           </button>
-          <button @click="navigate('unit/monty/start')">
-            学习起点 · 三门单元
+          <button @click="navigate('unit/monty/rules')">
+            三扇门挑战 · 游戏规则
           </button>
           <button @click="openUnit('blackboard')">本页小黑板</button>
         </div>
@@ -2240,9 +2256,9 @@ onBeforeUnmount(() => {
           <div class="contents-scroll">
             <button
               class="unit-directory-entry"
-              @click="navigate('unit/monty/start')"
+              @click="navigate('unit/monty/rules')"
             >
-              学习起点 · 三扇舱门：直觉可靠吗？ →
+              三扇门挑战 · 游戏规则 →
             </button>
             <StarMap v-if="mapView" :sections="sections" :current="sectionId" @navigate="navigate" />
             <div v-if="!mapView || !desktop" class="chapter-directory">

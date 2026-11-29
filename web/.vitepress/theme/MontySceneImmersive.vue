@@ -11,30 +11,8 @@ const emit=defineEmits<{choose:[door:Door]}>();
     <button v-for="d in doors" :key="d" class="door-choice" :class="{chosen:first===d&&step>0,final:step===3&&final===d}" :disabled="!interactive" :aria-label="interactive?'选择'+(d+1)+'号门':(d+1)+'号门'+(step>=1&&opened===d?'，已打开，山羊':step===3&&prize===d?'，豪车':step===3?'，山羊':'，关闭')+(first===d?'，你的初选':'')" @click="emit('choose',d)">
       <span class="door-scene" :class="{opened:step===3||step>=1&&opened===d}">
         <span class="treasure" :class="{visible:step===3||step>=1&&opened===d}">
-          <svg v-if="prize===d" class="reward-car" viewBox="0 0 260 150" aria-hidden="true">
-            <defs><linearGradient id="monty-car-paint" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f6ac8a"/><stop offset=".48" stop-color="#b64b62"/><stop offset="1" stop-color="#512c52"/></linearGradient><linearGradient id="monty-car-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bff4f0"/><stop offset="1" stop-color="#245779"/></linearGradient></defs>
-            <ellipse cx="131" cy="131" rx="112" ry="10" fill="#0008" stroke="none"/>
-            <path d="M23 96q5-12 24-15l25-5 25-28q9-11 25-12l61-1q17 0 27 13l21 29q18 4 22 16l-1 23q-4 8-15 8H29q-11 0-12-11Z" fill="url(#monty-car-paint)" stroke="#fff0d0" stroke-width="3"/>
-            <path d="m99 77 19-28q4-5 13-5h47q10 0 16 8l17 25Z" fill="url(#monty-car-glass)" stroke="#d8fff7" stroke-width="2"/>
-            <path d="M154 44v34M27 100q68 8 224-3M66 90h167" fill="none" stroke="#ffe0b2" stroke-width="2" opacity=".75"/>
-            <path d="M17 106h43l-6 12H22m211-14h20l-2 14h-22" fill="#203348" stroke="#ffdba7" stroke-width="2"/>
-            <path d="m25 89 22-5 8 9-31 4m194-13 23 6 9 8-31-3" fill="#f2efd7" stroke="#fff8da" stroke-width="2"/>
-            <path d="M112 108h50l-6 10h-38Z" fill="#172c42" stroke="#e9bd8c" stroke-width="2"/>
-            <circle cx="67" cy="119" r="19" fill="#142a3d" stroke="#e7cba0" stroke-width="3"/><circle cx="67" cy="119" r="9" fill="#a8d5d7" stroke="#f6e5c7" stroke-width="2"/>
-            <circle cx="207" cy="119" r="19" fill="#142a3d" stroke="#e7cba0" stroke-width="3"/><circle cx="207" cy="119" r="9" fill="#a8d5d7" stroke="#f6e5c7" stroke-width="2"/>
-          </svg>
-          <svg v-else class="reward-sheep" viewBox="0 0 220 170" aria-hidden="true">
-            <ellipse cx="110" cy="157" rx="70" ry="8" fill="#0006" stroke="none"/>
-            <path d="M57 118v29q8 8 15 0l3-23m72-4v27q8 8 15 0l2-31" fill="#b89078" stroke="#f9dec4" stroke-width="3"/>
-            <g fill="#fff6e9" stroke="#cfbdad" stroke-width="3"><circle cx="67" cy="79" r="26"/><circle cx="88" cy="62" r="27"/><circle cx="119" cy="60" r="29"/><circle cx="149" cy="72" r="27"/><circle cx="166" cy="96" r="24"/><circle cx="137" cy="112" r="27"/><circle cx="101" cy="115" r="29"/><circle cx="71" cy="106" r="25"/></g>
-            <path d="M77 56q-18-26-28-9-4 12 20 21m74-10q21-28 31-11 2 13-22 23" fill="#f3beac" stroke="#8b6b67" stroke-width="3"/>
-            <path d="M78 68q6-20 26-24l24 1q21 8 24 28l-5 26q-10 20-37 21-29-1-38-21Z" fill="#f0c9aa" stroke="#8b6b67" stroke-width="3"/>
-            <path d="M83 58q-5-25 18-27 11 1 16 12 13-18 28-5 6 9 0 21-14-8-25-4-18-7-37 3Z" fill="#fff8ec" stroke="#cfbdad" stroke-width="3"/>
-            <ellipse cx="91" cy="81" rx="7" ry="9" fill="#26394c" stroke="none"/><ellipse cx="130" cy="81" rx="7" ry="9" fill="#26394c" stroke="none"/>
-            <circle cx="93" cy="78" r="2.4" fill="#fff" stroke="none"/><circle cx="132" cy="78" r="2.4" fill="#fff" stroke="none"/>
-            <ellipse cx="110" cy="98" rx="8" ry="5" fill="#ad7777" stroke="none"/><path d="M110 102q-8 11-15 1m15-1q8 11 15 1" fill="none" stroke="#7c5a61" stroke-width="2.5" stroke-linecap="round"/>
-            <circle cx="77" cy="98" r="5" fill="#eaa49d" opacity=".65" stroke="none"/><circle cx="144" cy="98" r="5" fill="#eaa49d" opacity=".65" stroke="none"/>
-          </svg>
+          <img v-if="prize===d" class="reward-car" src="/assets/monty/car-selected.png" alt="" />
+          <img v-else class="reward-sheep" src="/assets/monty/goat-selected.png" alt="" />
           <small>{{prize===d?'豪车':'山羊'}}</small>
         </span>
         <span class="leaf left"><i>0{{d+1}}</i><span class="door-panel upper"><span></span><span></span><span></span></span><span class="door-divider"></span><span class="door-panel lower"><span></span></span><b></b></span>
@@ -73,6 +51,19 @@ const emit=defineEmits<{choose:[door:Door]}>();
 .door-panel.lower span{width:46%;height:55%;border:4px solid #87584e;background:linear-gradient(110deg,#ae7569,#c18c7e);box-shadow:inset 0 0 0 3px #ca9786,inset 2px 3px 6px #613e4066}
 .door-divider{position:absolute;left:12%;right:12%;top:50%;height:3px;background:#81534b;box-shadow:0 2px 0 #d5a18e}
 .leaf i{top:3%;min-width:29px;padding:2px 5px;border-color:#bd8c79;border-radius:3px;background:#51393b;color:#ffe9d5;font-size:10px}
-.leaf.left b{left:13%;right:auto;top:51%;width:16px;height:16px;border:3px solid #5d5151;background:radial-gradient(circle at 35% 30%,#f4f5ee,#c7d0cb 58%,#6d8e98);box-shadow:0 0 0 2px #6b443e,inset 0 1px 2px #fff8}
+.leaf.left b{left:auto;right:13%;top:51%;width:16px;height:16px;border:3px solid #5d5151;background:radial-gradient(circle at 35% 30%,#f4f5ee,#c7d0cb 58%,#6d8e98);box-shadow:0 0 0 2px #6b443e,inset 0 1px 2px #fff8}
 @media(max-width:700px){.doors{gap:7px}.door-scene{width:min(100%,150px);height:clamp(180px,31vh,260px)}.door-panel.upper{padding:3px}.door-panel.upper span{border-width:2px}}
+.door-scene{perspective:1100px;perspective-origin:15% 50%;overflow:visible}
+.leaf.left{transform-origin:left center;transform:rotateY(0deg);transition:filter .2s;will-change:transform}
+.opened .leaf.left{transform:rotateY(-142deg)}
+@keyframes monty-door-open{0%{transform:rotateY(0deg)}13%{transform:rotateY(-3deg)}100%{transform:rotateY(-142deg)}}
+.opened .leaf.left{animation:monty-door-open 1.42s cubic-bezier(.28,.04,.15,1) both;backface-visibility:visible;box-shadow:inset 0 0 0 3px #d2a08a,inset 0 0 0 8px #76504a,12px 6px 20px #0009}
+.treasure{transform:none;transition:opacity .45s ease .3s}
+.treasure.visible{transform:none}
+.treasure img{display:block;max-width:90%;max-height:75%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 7px 9px #0009)}
+.treasure img.reward-sheep{max-width:68%;max-height:77%}
+.leaf.left b:after{content:'';position:absolute;left:50%;top:50%;width:7px;height:2px;border-radius:2px;background:#658894;transform:translate(-50%,-50%) rotate(-20deg)}
+.opened .leaf.left b:after{animation:monty-latch-turn .35s ease-out both}
+@keyframes monty-latch-turn{to{transform:translate(-50%,-50%) rotate(35deg)}}
+@media(prefers-reduced-motion:reduce){.leaf.left{transition:none}.opened .leaf.left,.opened .leaf.left b:after{animation:none}}
 </style>

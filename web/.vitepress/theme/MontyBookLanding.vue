@@ -79,14 +79,22 @@ function drawWrapped(ctx: CanvasRenderingContext2D, text: string, x: number, y: 
   return y;
 }
 
-onMounted(() => {
+onMounted(async () => {
   const host = document.querySelector<HTMLElement>(".book-holder .book-host");
   const sourceElement = document.querySelector<HTMLElement>(".book-holder");
   if (!host || !sourceElement) { emit("landed"); return; }
   source = sourceElement;
 
   try {
-    const snapshot = paintPageSpread(host);
+    const snapshot = await import("html-to-image").then(({ toCanvas }) => toCanvas(host, { pixelRatio: 1, skipFonts: true, backgroundColor: "#f6f5f0" })).catch(() => paintPageSpread(host));
+    // Remove the miniature door illustration from the captured spread so the full-size
+    // doors can emerge from the book without a second set remaining printed underneath.
+    const doorRects = [...host.querySelectorAll<HTMLElement>(".monty-door-preview .monty-preview-doors")].map((door) => {
+      const r = door.getBoundingClientRect(); const h = host.getBoundingClientRect();
+      return { x: (r.left-h.left)*snapshot.width/h.width, y: (r.top-h.top)*snapshot.height/h.height, w: r.width*snapshot.width/h.width, h: r.height*snapshot.height/h.height };
+    });
+    const ctx = snapshot.getContext("2d");
+    if (ctx) doorRects.forEach((r) => { ctx.fillStyle = "#e4edf0"; ctx.fillRect(r.x, r.y, r.w, r.h); });
     const canvas = document.createElement("canvas");
     canvas.className = "monty-book-landing-canvas";
     (document.querySelector(".reader") || document.body).appendChild(canvas);
@@ -121,22 +129,33 @@ onMounted(() => {
 
     const pageMaterial = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.92, metalness: 0 });
     const paperEdge = new THREE.MeshStandardMaterial({ color: 0xf2eee4, roughness: 0.96 });
-    const cover = new THREE.MeshStandardMaterial({ color: 0x183148, roughness: 0.72 });
-    disposables.push(pageMaterial, paperEdge, cover);
-
-    const coverMesh = new THREE.Mesh(new THREE.BoxGeometry(width + 0.16, height + 0.12, 0.18), cover);
-    coverMesh.position.z = -0.12;
-    coverMesh.castShadow = true;
-    coverMesh.receiveShadow = true;
-    group.add(coverMesh);
+    disposables.push(pageMaterial, paperEdge);
 
     const pages = new THREE.Mesh(
-      new THREE.BoxGeometry(width, height, 0.13),
-      [paperEdge, paperEdge, paperEdge, paperEdge, pageMaterial, cover],
+      new THREE.BoxGeometry(width, height, 0.52),
+      [paperEdge, paperEdge, paperEdge, paperEdge, pageMaterial, paperEdge],
     );
     pages.castShadow = true;
     pages.receiveShadow = true;
     group.add(pages);
+
+    // Curved page tops and a visible center binding give the open book real page depth.
+    for (const side of [0, 1]) {
+      const geometry = new THREE.PlaneGeometry(width / 2, height, 24, 1);
+      const position = geometry.getAttribute("position") as THREE.BufferAttribute;
+      const uv = geometry.getAttribute("uv") as THREE.BufferAttribute;
+      for (let i = 0; i < position.count; i++) {
+        const globalX = position.getX(i) + (side === 0 ? -width / 4 : width / 4);
+        position.setZ(i, 0.263 + 0.06 * Math.pow(Math.abs(globalX) / (width / 2), 1.5));
+        uv.setX(i, (uv.getX(i) + side) / 2);
+      }
+      position.needsUpdate = true; uv.needsUpdate = true; geometry.computeVertexNormals();
+      const leaf = new THREE.Mesh(geometry, pageMaterial);
+      leaf.position.x = side === 0 ? -width / 4 : width / 4;
+      group.add(leaf); disposables.push(geometry);
+    }
+    const spine = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.025, 0.53), new THREE.MeshStandardMaterial({ color: 0xb8b3aa, roughness: 0.96 }));
+    spine.position.set(0, -height / 2 - 0.013, 0); group.add(spine); disposables.push(spine.geometry, spine.material);
 
     const top = new THREE.Mesh(new THREE.PlaneGeometry(width, height), pageMaterial);
     top.position.z = 0.067;

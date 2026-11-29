@@ -1,0 +1,21 @@
+{
+  "id": "unit/monty/code-start",
+  "title": "三轮之后：写下你的发现",
+  "kind": "unit",
+  "group": "三扇舱门 · 45 分钟",
+  "route": "/read/unit/monty/code-start",
+  "sourcePath": null,
+  "sourceCommit": null,
+  "html": "<h1 data-block=\"blk-6af6cf6a3861edc0\">把三轮结果交给 Python</h1>\n<p data-block=\"blk-1dfb73d4ce722f6f\">刚才的三轮选择已经记录下来。现在让程序按顺序显示每一轮的结果。</p>\n<pre data-block=\"blk-29dba7abe58b3294\"><code class=\"language-python\">for i in range(____):\n    print(\"第\", i + 1, \"轮：\", results[i])\n</code></pre>\n<p data-block=\"blk-6cf682a8681696e3\">只需填写循环次数。运行时，<code>results</code> 会自动读取你刚才的三轮结果。</p><div class=\"activity-invitation monty-rules-cta monty-code-cta\" data-block=\"blk-a6fbee1ca4da76b6\"><button class=\"monty-prize-cta\" data-action=\"monty-code\">点进去写代码</button></div>",
+  "codeExamples": [],
+  "animations": [],
+  "conversion": null,
+  "blockAliases": {
+    "b0": "blk-6af6cf6a3861edc0",
+    "b1": "blk-1dfb73d4ce722f6f",
+    "b2": "blk-29dba7abe58b3294",
+    "b3": "blk-6cf682a8681696e3",
+    "b4": "blk-a6fbee1ca4da76b6"
+  },
+  "contentVersion": "a0b48cb558e2b439"
+}

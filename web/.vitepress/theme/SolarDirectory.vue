@@ -8,8 +8,10 @@ const props=defineProps<{sections:BookSection[];current?:string}>();
 const emit=defineEmits<{navigate:[id:string]}>();
 const worlds=computed(()=>chapterWorlds(props.sections));const canvas=ref<HTMLCanvasElement>(),labels=ref<SolarLabel[]>([]),paused=ref(false),simple=ref(false),ready=ref(false),failed=ref(false),hovered=ref(-1),notice=ref('');
 const query=ref(''),model=ref<'loading'|'ready'|'failed'>('loading');
+const openingChallenge=computed(()=>props.sections.find(section=>section.id==='unit/monty/rules'));
+const matchesChallenge=computed(()=>!query.value||'三扇门挑战 游戏规则 豪车'.includes(query.value.trim().toLowerCase()));
 let motion:MediaQueryList|undefined;
-function motionChanged(){if(motion?.matches){paused.value=true;simple.value=true;}}
+function motionChanged(){if(motion?.matches)paused.value=true;}
 let engine:SolarEngine|undefined,disposed=false,generation=0;
 const pinned=ref<{index:number;x:number;y:number}>();
 // Keep 44px hit targets separate even where projected orbits overlap on phones.
@@ -46,5 +48,5 @@ onBeforeUnmount(()=>{disposed=true;motion?.removeEventListener('change',motionCh
   <p class="solar-model-status" role="status">{{model==='ready'?'小E与你一起探索 · 拖动环视':model==='failed'?'小E暂未到达，章节仍可正常阅读':'小E正在到达星轨…'}}</p><div v-if="!ready" class="solar-loading" role="status">正在点亮章节星体…</div>
  </div>
  <p v-if="notice" role="status">{{notice}}</p>
- <aside class="solar-catalog"><div class="solar-catalog-heading"><span>探索航线</span><small>01 — 16</small></div><label class="solar-filter">查找章节<input v-model="query" type="search" placeholder="输入章节名称"/></label><nav class="solar-chapter-list" aria-label="全部章节文字目录"><button v-for="(world,i) in worlds" :key="world.section.id" v-show="!query||world.section.title.toLowerCase().includes(query.toLowerCase())" :class="{'is-current':current?.startsWith(world.section.id.replace('/index',''))}" @click="select(i)" @focus="focus(i)" @blur="focus(-1)"><span>{{String(world.number).padStart(2,'0')}}</span><strong>{{world.section.title.replace(/^\d+\.?\s*/, '')}}</strong><small aria-hidden="true">↗</small></button></nav><p v-if="query&&!worlds.some(w=>w.section.title.toLowerCase().includes(query.toLowerCase()))" role="status">没有找到对应章节</p><p class="solar-catalog-foot">向下滚动，查看全部 16 个章节。</p></aside>
+ <aside class="solar-catalog"><div class="solar-catalog-heading"><span>探索航线</span><small>起点 — 16</small></div><label class="solar-filter">查找章节<input v-model="query" type="search" placeholder="输入章节名称"/></label><nav class="solar-chapter-list" aria-label="三扇门挑战与全部章节文字目录"><button v-if="openingChallenge" v-show="matchesChallenge" class="solar-opening-challenge" :class="{'is-current':current?.startsWith('unit/monty/')}" @click="emit('navigate',openingChallenge.id)"><span>00</span><span class="solar-opening-copy"><strong>三扇门挑战</strong><small>先了解规则，再选择一扇门</small></span><small aria-hidden="true">↗</small></button><button v-for="(world,i) in worlds" :key="world.section.id" v-show="!query||world.section.title.toLowerCase().includes(query.toLowerCase())" :class="{'is-current':current?.startsWith(world.section.id.replace('/index',''))}" @click="select(i)" @focus="focus(i)" @blur="focus(-1)"><span>{{String(world.number).padStart(2,'0')}}</span><strong>{{world.section.title.replace(/^\d+\.?\s*/, '')}}</strong><small aria-hidden="true">↗</small></button></nav><p v-if="query&&!matchesChallenge&&!worlds.some(w=>w.section.title.toLowerCase().includes(query.toLowerCase()))" role="status">没有找到对应章节</p><p class="solar-catalog-foot">向下滚动，查看全部 16 个章节。</p></aside>
 </section></template>
