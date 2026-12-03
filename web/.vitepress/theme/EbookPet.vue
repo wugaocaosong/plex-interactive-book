@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {ref,computed,onMounted,onBeforeUnmount,nextTick,watch} from 'vue';
 import {Settings2,Maximize2,EyeOff,RotateCcw} from 'lucide-vue-next';
+import {petHost} from './pet-host';
 import {petAppearance,clampPet,nextIdle} from './space-model';
 import {readingMaterial,startFrame,offerQa} from './reading-context';
 import RobotRig from "./RobotRig.vue";
@@ -9,7 +10,7 @@ import {account,plex} from './plex-client';
 import {getLearning,putLearning} from './learning-store';
 import {registerLearningFlush} from './learning-flush';
 import type {SensorHandle} from './input-sensors';
-const props=defineProps<{sectionId:string;sectionTitle:string;suspended:boolean;bottomInset?:number}>();
+const props=defineProps<{sectionId:string;sectionTitle:string;suspended:boolean;bottomInset?:number;topInset?:number}>();
 const emit=defineEmits<{open:[value:boolean];dictating:[value:boolean];login:[]}>();
 const opened=ref(false),position=ref({x:0,y:0}),viewport=ref({w:1200,h:800}),ready=ref(false),busy=ref(false),draft=ref(''),error=ref(''),voiceStatus=ref(''),partial=ref(''),listening=ref(false),volume=ref(0),messages=ref<{role:'user'|'assistant';content:string;source?:string;codeVersion?:string}[]>([]),log=ref<HTMLElement>(),input=ref<HTMLTextAreaElement>(),pet=ref<HTMLButtonElement>();
 const appearance=ref(petAppearance()),settingsOpen=ref(false),idleAction=ref(''),motionPaused=ref(false),reduced=ref(false);
@@ -21,8 +22,13 @@ function scheduleIdle(){clearIdle();if(!ready.value||reduced.value||motionPaused
 function motionChange(){reduced.value=motionQuery.matches;scheduleIdle();}
 async function saveAppearance(){clearTimeout(prefTimer);if(!ready.value||!appearanceDirty)return;const saved={...appearance.value};try{await putLearning('pet:appearance',saved);if(JSON.stringify(saved)===JSON.stringify(appearance.value))appearanceDirty=false;}catch{error.value='小E外观保存失败，请重试。';}}
 function show(){appearance.value.visible=true;settingsOpen.value=false;clamp();scheduleIdle();}
+watch([ready,()=>appearance.value.visible],([initialized,visible])=>{
+ petHost.ready=initialized;
+ petHost.visible=initialized&&visible;
+},{immediate:true,flush:'sync'});
+function toggleVisibility(){if(appearance.value.visible)void hide();else show();}
 function summon(){show();if(!opened.value){moved=false;toggle();}}
-async function hide(){await saveDraft();close();settingsOpen.value=false;appearance.value.visible=false;clearIdle();await saveAppearance();}
+async function hide(){close();settingsOpen.value=false;appearance.value.visible=false;clearIdle();await Promise.all([saveDraft(),saveAppearance()]);}
 function resetAppearance(){appearance.value.scale=1;clamp();}
 let resizing:{y:number;scale:number}|undefined;
 function resizeStart(e:PointerEvent){if(e.button!==0)return;e.preventDefault();clearIdle();resizing={y:e.clientY,scale:appearance.value.scale};(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);}
@@ -39,9 +45,10 @@ let landingTimer:ReturnType<typeof setTimeout>|undefined,answerTimer:ReturnType<
 function openCode(){readingMaterial.value=null;show();opened.value=true;emit('open',true);includeOutput.value=false;includeErrors.value=false;selectionOnly.value=false;}
 const bubble=computed(()=>{
  const {w,h}=viewport.value,{x,y}=position.value;
- const above=y-20,below=h-y-size.value.height-30,placeAbove=above>=below;
- const height=Math.min(520,h-16,Math.max(Math.min(260,h-16),placeAbove?above:below));
- return {left:Math.max(8,Math.min(x-270,w-Math.min(380,w-16)-8))+'px',top:Math.max(8,Math.min(placeAbove?y-height-12:y+size.value.height+30,h-height-8))+'px',height:height+'px'};
+ const topInset=props.topInset??8;
+ const above=y-topInset-12,below=h-y-size.value.height-30,placeAbove=above>=below;
+ const height=Math.min(520,h-topInset-8,Math.max(Math.min(260,h-16),placeAbove?above:below));
+ return {left:Math.max(8,Math.min(x-270,w-Math.min(380,w-16)-8))+'px',top:Math.max(topInset,Math.min(placeAbove?y-height-12:y+size.value.height+30,h-height-8))+'px',height:height+'px'};
 });
 let dragging:{x:number;y:number;px:number;py:number}|undefined,moved=false,request:AbortController|undefined,serial=0,speechAbort:AbortController|undefined,speech:SensorHandle|undefined,speechSeq=0,lastResult=0,saveTimer:ReturnType<typeof setTimeout>|undefined,disposed=false;
 function clamp(){viewport.value={w:innerWidth,h:innerHeight};position.value=clampPet(position.value.x,position.value.y,appearance.value.scale,innerWidth,innerHeight-(props.bottomInset||0));}
@@ -76,8 +83,8 @@ function expired(){cancel();stopSpeech();messages.value=[];error.value='登录�
 watch(()=>props.bottomInset,clamp);
 watch(()=>props.suspended,v=>{if(v)stopSpeech();scheduleIdle();});
 watch([busy,held,opened],scheduleIdle);
-onMounted(async()=>{motionQuery=matchMedia('(prefers-reduced-motion: reduce)');reduced.value=motionQuery.matches;motionQuery.addEventListener('change',motionChange);try{appearance.value=petAppearance(await getLearning('pet:appearance',undefined));position.value={x:innerWidth-144,y:innerHeight-250};const p=await getLearning<{x:number;y:number}|undefined>('pet:position',undefined);if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))position.value=p;const d=await getLearning('pet:draft',{text:''});if(disposed)return;draft.value=typeof d.text==='string'?d.text.slice(0,4000):'';}catch{error.value='无法读取小E设置，已使用默认外观。';position.value={x:innerWidth-144,y:innerHeight-250};}if(disposed)return;clamp();ready.value=true;scheduleIdle();window.addEventListener('plex-pet-show',show);window.addEventListener('plex-pet-open',summon);window.addEventListener('focus',background);window.addEventListener('plex-code-assistant',openCode);window.addEventListener('resize',clamp);window.addEventListener('blur',background);document.addEventListener('visibilitychange',background);window.addEventListener('plex-session-expired',expired);});
-const unregister=registerLearningFlush(async()=>{await saveDraft();await saveAppearance();});onBeforeUnmount(()=>{disposed=true;clearIdle();clearTimeout(prefTimer);motionQuery?.removeEventListener('change',motionChange);window.removeEventListener('plex-pet-show',show);window.removeEventListener('plex-pet-open',summon);window.removeEventListener('focus',background);unregister();void saveDraft();cancel();stopSpeech();window.removeEventListener('plex-code-assistant',openCode);clearTimeout(landingTimer);clearTimeout(answerTimer);clearTimeout(failureTimer);window.removeEventListener('resize',clamp);window.removeEventListener('blur',background);document.removeEventListener('visibilitychange',background);window.removeEventListener('plex-session-expired',expired);});
+onMounted(async()=>{motionQuery=matchMedia('(prefers-reduced-motion: reduce)');reduced.value=motionQuery.matches;motionQuery.addEventListener('change',motionChange);try{appearance.value=petAppearance(await getLearning('pet:appearance',undefined));position.value={x:innerWidth-144,y:innerHeight-250};const p=await getLearning<{x:number;y:number}|undefined>('pet:position',undefined);if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))position.value=p;const d=await getLearning('pet:draft',{text:''});if(disposed)return;draft.value=typeof d.text==='string'?d.text.slice(0,4000):'';}catch{error.value='无法读取小E设置，已使用默认外观。';position.value={x:innerWidth-144,y:innerHeight-250};}if(disposed)return;clamp();ready.value=true;scheduleIdle();window.addEventListener('plex-pet-toggle',toggleVisibility);window.addEventListener('plex-pet-show',show);window.addEventListener('plex-pet-open',summon);window.addEventListener('focus',background);window.addEventListener('plex-code-assistant',openCode);window.addEventListener('resize',clamp);window.addEventListener('blur',background);document.addEventListener('visibilitychange',background);window.addEventListener('plex-session-expired',expired);});
+const unregister=registerLearningFlush(async()=>{await saveDraft();await saveAppearance();});onBeforeUnmount(()=>{disposed=true;clearIdle();clearTimeout(prefTimer);motionQuery?.removeEventListener('change',motionChange);petHost.ready=false;window.removeEventListener('plex-pet-toggle',toggleVisibility);window.removeEventListener('plex-pet-show',show);window.removeEventListener('plex-pet-open',summon);window.removeEventListener('focus',background);unregister();void saveDraft();cancel();stopSpeech();window.removeEventListener('plex-code-assistant',openCode);clearTimeout(landingTimer);clearTimeout(answerTimer);clearTimeout(failureTimer);window.removeEventListener('resize',clamp);window.removeEventListener('blur',background);document.removeEventListener('visibilitychange',background);window.removeEventListener('plex-session-expired',expired);});
 defineExpose({open:summon});
 </script>
 <template><div v-show="ready&&!suspended&&appearance.visible" class="ebook-pet" :class="{'motion-paused':motionPaused}" :inert="suspended">
@@ -87,7 +94,7 @@ defineExpose({open:summon});
  <div class="pet-bubble-heading"><div><strong>小艺 <small>PLEX 小E</small></strong><span>陪你读懂这一页</span></div><button aria-label="关闭聊天气泡" @click="close">×</button></div>
  <p class="pet-context">当前：{{sectionTitle}} <button v-if="!account()" @click="close();emit('login')">登录 PLEX</button></p>
  <button v-if="sectionId!=='library'" @click="frame">框框阅读</button><details v-if="readingMaterial" class="pet-code-preview"><summary>待发送阅读选区 · {{readingMaterial.version}}</summary><img v-if="readingMaterial.image" :src="readingMaterial.image" alt="选区预览" style="max-width:100%;max-height:160px"/><pre>{{readingMaterial.text}}</pre><pre>{{readingMaterial.latex}}</pre><button v-for="prompt in ['解释这里','讲解图示','推导公式','给个例子']" @click="draft=prompt">{{prompt}}</button><button @click="readingMaterial=null">移除选区</button></details><details v-if="contextPreview&&!readingMaterial" class="pet-code-preview"><summary>待发送：{{contextPreview.file}} · {{contextPreview.language}} · {{contextPreview.version}}</summary><p>{{contextPreview.source==='history'?'此为不可变的历史版本，与当前编辑区独立。':'发送时读取最新编辑内容；回复只对应发送时的快照。'}}</p><label><input type="checkbox" v-model="selectionOnly"/>仅发送选中片段</label><label><input type="checkbox" v-model="includeOutput"/>附带输出</label><label><input type="checkbox" v-model="includeErrors"/>附带错误</label><pre>{{selectionOnly?contextPreview.selection:contextPreview.code}}</pre><button @click="activeCodeProvider=null">移除代码上下文</button></details>
- <div ref="log" class="pet-messages" role="log" aria-label="小艺对话记录" aria-live="polite"><p v-if="!messages.length" class="pet-welcome">有什么没想明白的，直接告诉我。也可以点麦克风，把问题说出来。<small>语音在本机转为文字；点击发送后，问题、当前章节和最近对话才会交给 PLEX。</small></p><article v-for="(m,i) in messages" :key="i" :class="m.role"><small>{{m.role==='user'?'你':m.source}}</small><small v-if="m.codeVersion&&contextPreview&&m.codeVersion!==contextPreview.version">针对历史版本，当前编辑内容已变化。</small><p>{{m.content}}</p><button v-if="m.role==='assistant'&&sectionId.startsWith('chapter_divide_and_conquer/')" @click="shareAnswer(m.content)">转为问答草稿（需确认发布）</button></article><p v-if="busy" role="status">正在等待 PLEX 回复…</p></div>
+ <div ref="log" class="pet-messages" role="log" aria-label="小艺对话记录" aria-live="polite"><p v-if="!messages.length" class="pet-welcome">有什么没想明白的，直接告诉我。也可以点麦克风，把问题说出来。</p><article v-for="(m,i) in messages" :key="i" :class="m.role"><small>{{m.role==='user'?'你':m.source}}</small><small v-if="m.codeVersion&&contextPreview&&m.codeVersion!==contextPreview.version">针对历史版本，当前编辑内容已变化。</small><p>{{m.content}}</p><button v-if="m.role==='assistant'&&sectionId.startsWith('chapter_divide_and_conquer/')" @click="shareAnswer(m.content)">转为问答草稿（需确认发布）</button></article><p v-if="busy" role="status">正在等待 PLEX 回复…</p></div>
  <p v-if="error" class="pet-error" role="alert">{{error}}</p><div class="pet-compose"><label class="pet-label" for="pet-message">发消息给小艺</label><textarea id="pet-message" ref="input" v-model="draft" maxlength="4000" placeholder="输入问题，或点击语音输入…" @keydown.ctrl.enter.prevent="send" @keydown.meta.enter.prevent="send"/><p v-if="partial" class="pet-partial">识别中：{{partial}}</p><p v-if="voiceStatus" class="pet-voice-status" role="status">{{voiceStatus}}</p><meter v-if="listening" :value="volume" min="0" max="0.3" aria-label="语音输入音量"/><div class="pet-actions"><button :disabled="busy" @click="dictate">{{listening?'停止录音':'语音输入'}}</button><button v-if="busy" @click="cancel">停止等待</button><button :disabled="busy||!draft.trim()" @click="send">发送</button></div><small>Ctrl / ⌘ + Enter 发送 · 语音不会自动发送</small></div>
  </section></div></template>
 <style>

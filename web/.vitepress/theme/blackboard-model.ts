@@ -9,7 +9,7 @@ export interface BlackboardDocument {version:1|2;sectionId:string;marks:Blackboa
 export interface DrawingBoard {id:string;name:string;marks:BlackboardMark[];width:number;height:number;background:string}
 export interface BlackboardWorkspace {version:3;sectionId:string;boards:DrawingBoard[];activeId:string;updatedAt:string}
 export const MAX_BOARDS=10;
-export function createBoard(name='小黑板 1'):DrawingBoard{return {id:crypto.randomUUID(),name,marks:[],width:1000,height:600,background:'#242723'};}
+export function createBoard(name='小黑板 1'):DrawingBoard{return {id:crypto.randomUUID(),name,marks:[],width:1000,height:600,background:'#000000'};}
 export function boardWorkspace(sectionId:string,doc?:BlackboardWorkspace|BlackboardDocument):BlackboardWorkspace{
  if(doc?.version===3)return JSON.parse(JSON.stringify(doc));
  const first=createBoard();if(doc)first.marks=JSON.parse(JSON.stringify(doc.marks));

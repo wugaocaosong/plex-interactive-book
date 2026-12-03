@@ -34,7 +34,26 @@ export class GalaxyEngine{
   void this.surfaces.ready().then(()=>{if(this.destroyed)return;this.mapsReady=true;canvas.dataset.surfaces='ready';canvas.dataset.textureCount=String(this.surfaces.textureCount);if(this.textureReady)callbacks.ready();},()=>{if(!this.destroyed)callbacks.failed();});
   this.effects=new GalaxyEffects(this.scene,this.mobile);
   this.book.root.visible=false;this.book.root.scale.setScalar(.9);this.book.root.position.y=.35;this.scene.add(this.book.root);this.scene.add(new T.HemisphereLight('#d4e4ff','#15213b',.85));const light=new T.DirectionalLight('#fff3df',2.1);light.position.set(-4,7,10);this.scene.add(light);const rim=new T.DirectionalLight('#55a3e9',.7);rim.position.set(5,2,-4);this.scene.add(rim);
-  new T.TextureLoader().load(library.books[0].cover!,texture=>{if(this.destroyed){texture.dispose();return;}texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=Math.min(8,this.renderer.capabilities.getMaxAnisotropy());this.book.frontMaterial.map=texture;this.book.frontMaterial.needsUpdate=true;this.book.textures.push(texture);this.textureReady=true;if(this.mapsReady)callbacks.ready();},undefined,()=>{if(!this.destroyed)callbacks.failed();});
+  const covers = [
+   [library.books[0].cover!, this.book.frontMaterial],
+   ['/images/library-ui/book-spine.webp', this.book.spineMaterial],
+   ['/images/library-ui/book-back.webp', this.book.backMaterial],
+   ['/images/library-ui/title-page.webp', this.book.titleMaterial],
+  ] as const;
+  const loader = new T.TextureLoader();
+  void Promise.all(covers.map(async ([url, material]) => {
+   const texture = await loader.loadAsync(url);
+   if (this.destroyed) { texture.dispose(); return; }
+   texture.colorSpace = T.SRGBColorSpace;
+   texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+   material.map = texture;
+   material.needsUpdate = true;
+   this.book.textures.push(texture);
+  })).then(() => {
+   if (this.destroyed) return;
+   this.textureReady = true;
+   if (this.mapsReady) callbacks.ready();
+  }).catch(() => { if (!this.destroyed) callbacks.failed(); });
   canvas.addEventListener('pointerdown',this.pointerDown);canvas.addEventListener('pointermove',this.pointerMove);canvas.addEventListener('pointerup',this.pointerUp);canvas.addEventListener('pointercancel',this.pointerCancel);canvas.addEventListener('wheel',this.wheel,{passive:false});canvas.addEventListener('webglcontextlost',this.contextLost);window.addEventListener('blur',this.pointerCancel);
   this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(canvas);this.resize();this.start();
   }catch(error){this.dispose();throw error;}
@@ -47,7 +66,7 @@ export class GalaxyEngine{
   if(phase==='galaxy'){this.book.root.visible=false;this.planets.forEach(p=>p.visible=true);this.book.hinge.rotation.y=0;this.backdrop.position.z=0;(this.galaxy.children[0] as T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>).material.opacity=.65;if(this.savedPosition.length()){this.camera.position.copy(this.savedPosition);this.controls.target.copy(this.savedTarget);}this.controls.enabled=true;this.controls.update();}
   else{this.controls.enabled=false;if(phase==='book'){this.book.root.visible=true;this.planets.forEach(p=>p.visible=false);this.backdrop.position.z=-18;(this.galaxy.children[0] as T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>).material.opacity=.38;this.camera.position.set(0,0,this.bookDistance);this.camera.lookAt(0,0,0);this.resetBook();}}
  }
- resetBook(){this.book.root.rotation.set(-.12,.55,-.06);this.velocity.set(0,0);this.callbacks.rotation([this.book.root.rotation.x,this.book.root.rotation.y,this.book.root.rotation.z]);}
+ resetBook(back=false){this.book.root.rotation.set(.17,back?Math.PI+.40:.45,-.035);this.velocity.set(0,0);this.callbacks.rotation([this.book.root.rotation.x,this.book.root.rotation.y,this.book.root.rotation.z]);}
  rotateBook(x:number,y:number){if(this.phase!=='book')return;this.book.root.rotateOnWorldAxis(new T.Vector3(0,1,0),x);this.book.root.rotateOnWorldAxis(new T.Vector3(1,0,0),y);this.callbacks.rotation([this.book.root.rotation.x,this.book.root.rotation.y,this.book.root.rotation.z]);}
  hover(id:string){this.hovered=id;}
  pulse(id:string){if(this.reduced)return;const system=this.planets.find(p=>p.userData.bookId===id)||this.planets[library.books.findIndex(b=>b.id===id)];if(system)this.effects.burst(system.position);}

@@ -48,3 +48,81 @@
 @media(max-width:600px){.manga-library .galaxy-header{padding:18px 20px}.manga-library .galaxy-header .utility{position:static;font-size:11px;min-height:44px;padding:8px 12px}.manga-library .galaxy-brand h1{font-size:32px}.manga-library .plex-sticker{font-size:15px}.manga-library .brand-caption{font-size:7px;letter-spacing:.08em}.manga-library .galaxy-brand{column-gap:8px}.manga-library .galaxy-intro{left:20px;bottom:110px;padding:8px 12px;max-width:260px}.manga-library .galaxy-intro h2{font-size:13px}.manga-library .galaxy-intro p{display:none}.manga-library .galaxy-footer{inset:auto 20px max(18px,env(safe-area-inset-bottom));gap:10px}.manga-library .footer-actions{flex-direction:row;gap:8px;flex-wrap:wrap}.manga-library .galaxy-help{display:none}.manga-library .comic-button{font-size:11px;padding:8px 12px}.manga-library .comic-button.primary{font-size:14px;padding:10px 18px}.manga-library .planet-title{padding:10px 13px}.manga-library .planet-title strong{font-size:16px}.manga-library .distant-label{font-size:10px;padding:5px 7px}.manga-library .distant-label small{font-size:8px}.manga-library .book-callout{font-size:13px;padding:10px 14px}.manga-library .book-actions{bottom:14%}.manga-library .static-worlds .static-main{width:210px}.manga-library .static-worlds i{width:52px}}
 
 @media(max-width:600px){.manga-library .planet-title{left:32%!important;max-width:calc(100vw - 152px);white-space:normal}.manga-library .planet-title strong{font-size:14px}.manga-library .planet-title small{font-size:10px}.solar-filter{padding-right:100px}}
+/* Independent controls and text labels share only the transparent ink artwork. */
+.galaxy-library.manga-library .galaxy-header {background:none;border:0;pointer-events:none}
+.galaxy-library.manga-library .galaxy-brand h1 {display:flex;align-items:center;gap:.02em;margin-top:6px;font:1000 clamp(30px,4vw,58px)/1.13 "Microsoft YaHei",sans-serif;letter-spacing:-.06em}
+.galaxy-brand h1 span {display:inline-block;background:white;color:black;padding:0 .08em .05em;transform:rotate(-6deg);box-shadow:3px 4px #111}
+.galaxy-brand h1 span:nth-child(2){background:#2386ff;transform:rotate(4deg) translateY(.09em)}
+.galaxy-brand h1 span:nth-child(3){background:#101218;color:white;outline:2px solid white;transform:rotate(-3deg) scale(1.05)}
+.galaxy-brand h1 span:last-child {transform:rotate(5deg) translateY(-.06em)}
+.blue-library-panel {position:absolute;z-index:5;bottom:max(22px,env(safe-area-inset-bottom));left:3.5vw;max-width:93vw}
+.panel-controls {display:flex;align-items:center;gap:6px}
+.blue-library-panel .panel-target,.solar-library .solar-library-header .comic-button,.solar-directory .solar-tools button,.galaxy-library .book-actions .comic-button {
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:0;border-radius:0;clip-path:none;
+  background:transparent url('/images/library-ui/action.webp') center / 100% 100% no-repeat;
+  color:white;font-weight:900;text-shadow:0 1px 2px #001851;text-decoration:none;cursor:pointer;list-style:none;
+}
+.blue-library-panel .panel-controls > :nth-child(2){font-size:1.08em;padding-inline:24px}
+.panel-controls .panel-target:hover,.solar-library-header .comic-button:hover {transform:translateY(-2px)}
+.panel-target:focus-visible,.planet-labels button:focus-visible {outline:2px solid white;outline-offset:2px}
+.panel-index {position:relative}
+.blue-library-panel .panel-index ul {bottom:100%;left:auto;right:0;border:1px solid #2386ff;border-radius:0;max-width:85vw;background:#071221}
+.library-message{display:table;color:white;background:#081123;border-left:3px solid #2386ff;padding:6px 11px;margin:0 0 8px}
+.galaxy-library.manga-library .planet-labels button,.solar-directory .solar-labels button {
+  background:transparent url('/images/library-ui/orbit.webp') center bottom / 100% 8px no-repeat;
+  padding:4px 7px 10px;box-shadow:none;border:0;border-radius:0;clip-path:none;color:white;text-shadow:0 1px 3px black,0 0 5px black;
+}
+.galaxy-library.manga-library .planet-title strong,.galaxy-library.manga-library .distant-label small {color:white}
+.galaxy-library.manga-library .planet-title:before,.galaxy-library.manga-library .planet-title:after,.galaxy-library.manga-library .planet-pointer {display:none}
+.galaxy-library[data-phase=galaxy] .galaxy-footer {justify-content:flex-end}
+.solar-directory .solar-stage {border:0;border-radius:0}
+.solar-directory .solar-stage:after {content:none}
+.solar-directory .solar-labels button:hover,.solar-directory .solar-labels button:focus-visible {color:white;outline:1px solid #2386ff;background-color:transparent}
+.solar-directory .solar-heading h2 {display:inline-block;padding:.12em .35em;transform:rotate(-2deg);background:#278aff;color:#050811;font-weight:950;line-height:1.16}
+@media(max-width:700px){
+ .blue-library-panel {left:10px;bottom:max(12px,env(safe-area-inset-bottom))}
+ .blue-library-panel .panel-target {font-size:12px;padding-inline:12px}
+ .blue-library-panel .panel-controls > :nth-child(2){font-size:13px;padding-inline:15px}
+ .galaxy-library[data-phase=galaxy] .galaxy-help {display:none}
+}
+
+/* One skin for native buttons, links and disclosure summaries in every library phase. */
+.galaxy-library.manga-library :is(.panel-controls,.book-actions,.footer-actions,.panel-index,main) .library-action,
+.galaxy-library.manga-library .return-galaxy.library-action {
+  box-sizing:border-box; display:inline-flex; justify-content:center; align-items:center;
+  min-height:58px; min-width:112px; padding:12px 24px; gap:.3em;
+  border:0; border-radius:0; box-shadow:none; clip-path:none;
+  background:transparent url('/images/library-ui/action.webp') center / 100% 100% no-repeat;
+  color:white; font:900 clamp(17px,1.45vw,23px)/1.2 "Microsoft YaHei",sans-serif;
+  text-decoration:none; text-shadow:0 1px 2px #001851; cursor:pointer; white-space:nowrap;
+}
+.galaxy-library.manga-library .library-action::before,
+.galaxy-library.manga-library .library-action::after {display:none}
+.galaxy-library.manga-library .library-action:focus-visible {outline:3px solid white;outline-offset:3px}
+.galaxy-library.manga-library .library-action:disabled {opacity:.65;cursor:wait}
+.galaxy-library.manga-library :is(.library-message,.galaxy-notice) {
+  background:#07101e url('/images/library-ui/orbit.webp') bottom / 100% 8px no-repeat;
+  border:0; border-radius:0; color:white; font-weight:700; padding:9px 12px 14px;
+}
+@media(max-width:700px){
+ .galaxy-library.manga-library :is(.panel-controls,.book-actions,.footer-actions,.panel-index) .library-action,
+ .galaxy-library.manga-library .return-galaxy.library-action {
+   min-width:0;min-height:50px;padding:10px clamp(9px,2.7vw,18px);font-size:clamp(14px,3.8vw,17px)
+ }
+ .galaxy-library.manga-library .book-actions {display:flex;width:max-content;max-width:96vw;gap:4px}
+}
+/* Chapter controls share a generous hit area even when the header wraps. */
+.solar-library .solar-library-header > .comic-button,
+.solar-library .solar-directory .solar-tools > button {
+ box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+ min-height:62px;min-width:134px;padding:12px 24px;font-size:clamp(18px,1.55vw,24px);line-height:1.25;font-weight:900;
+}
+.solar-library .solar-library-header > a {margin-right:auto}
+@media(max-width:700px){
+ .solar-library .solar-library-header {gap:5px}
+ .solar-library .solar-library-header > .comic-button,
+ .solar-library .solar-directory .solar-tools > button {min-height:52px;min-width:0;padding:10px 13px;font-size:16px}
+}
+
+/* Compact reader has no side rails. Keep its tools reachable in More. */
+@media(min-width:1000px){.reader:not(.is-immersed) .more-tools .compact-rail-action{display:none}}

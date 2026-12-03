@@ -38,14 +38,21 @@ export function makeBook(){
  const paper=canvasTexture(c=>{c.fillStyle='#f3e7cf';c.fillRect(0,0,512,512);for(let y=0;y<512;y+=3){c.fillStyle=y%9===0?'#b6a78c':'#dacdb5';c.fillRect(0,y,512,1);}});textures.push(paper);
  const edge=new T.MeshStandardMaterial({map:paper,roughness:.9}),black=new T.MeshStandardMaterial({color:'#11151a',roughness:.83});
  const pages=new T.Mesh(new T.BoxGeometry(3.05,4.64,.38),edge);root.add(pages);
- const backTexture=canvasTexture(c=>{c.fillStyle='#101518';c.fillRect(0,0,512,768);c.fillStyle='#e9daba';c.textAlign='center';c.font='26px serif';c.fillText('PLEX',256,150);c.font='38px serif';c.fillText('星轨编程',256,290);c.font='19px sans-serif';c.fillText('从一个问题出发',256,430);c.fillText('用代码验证想法',256,475);c.strokeStyle='#529eab';c.beginPath();c.ellipse(256,560,150,40,-.4,0,Math.PI*2);c.stroke();},512,768);textures.push(backTexture);
- const back=new T.Mesh(new T.BoxGeometry(3.2,4.8,.07),[black,black,black,black,black,new T.MeshStandardMaterial({map:backTexture,roughness:.8})]);back.position.z=-.24;root.add(back);
- const spineTex=canvasTexture(c=>{c.fillStyle='#122229';c.fillRect(0,0,128,768);c.fillStyle='#e9daba';c.textAlign='center';c.font='24px serif';c.fillText('PLEX',64,90);c.font='36px serif';[...'星轨编程'].forEach((t,i)=>c.fillText(t,64,240+i*70));},128,768);textures.push(spineTex);
- const spine=new T.Mesh(new T.BoxGeometry(.09,4.8,.55),[black,new T.MeshStandardMaterial({map:spineTex}),black,black,black,black]);spine.position.x=-1.57;root.add(spine);
+ const backMaterial=new T.MeshStandardMaterial({roughness:.8});
+ const spineMaterial=new T.MeshStandardMaterial({roughness:.8});
+ const back=new T.Mesh(new T.BoxGeometry(3.2,4.8,.07),[black,black,black,black,black,backMaterial]);back.position.z=-.24;root.add(back);
+ const spine=new T.Mesh(new T.BoxGeometry(.09,4.8,.55),[black,spineMaterial,black,black,black,black]);spine.position.x=-1.57;root.add(spine);
+ // Thin blue endpapers sit between the page block and the overhanging boards.
+ const lining=new T.MeshStandardMaterial({color:0x216ae5,roughness:.87});
+ const linerGeometry=new T.BoxGeometry(3.10,4.68,.022);
+ for(const z of [-.204,.210]){
+  const liner=new T.Mesh(linerGeometry,lining);liner.position.z=z;root.add(liner);
+ }
  const frontMaterial=new T.MeshStandardMaterial({color:'#ffffff',roughness:.72});
  const front=new T.Mesh(new T.BoxGeometry(3.2,4.8,.075),[black,black,black,black,frontMaterial,black]);front.name='front-cover';front.position.x=1.6;hinge.position.set(-1.6,0,.24);hinge.add(front);root.add(hinge);
- const titleTex=canvasTexture(c=>{c.fillStyle='#f3e7cf';c.fillRect(0,0,512,768);c.fillStyle='#26323a';c.textAlign='center';c.font='26px serif';c.fillText('PLEX',256,190);c.font='48px serif';c.fillText('星轨编程',256,320);c.font='19px sans-serif';c.fillText('Python 与算法的探索之旅',256,390);},512,768);textures.push(titleTex);
- const title=new T.Mesh(new T.PlaneGeometry(3.03,4.62),new T.MeshStandardMaterial({map:titleTex,roughness:.9}));title.position.z=.196;root.add(title);
+ // Keep the printed title page legible while the cover rotates through shadow.
+ const titleMaterial=new T.MeshBasicMaterial({toneMapped:false});
+ const title=new T.Mesh(new T.PlaneGeometry(3.03,4.62),titleMaterial);title.position.z=.223;root.add(title);
  root.rotation.set(.1,-.36,-.04);
- return {root,hinge,frontMaterial,textures};
+ return {root,hinge,frontMaterial,backMaterial,spineMaterial,titleMaterial,textures};
 }

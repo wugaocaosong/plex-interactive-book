@@ -23,6 +23,7 @@ import {
   Search,
   X,
   Expand,
+  Settings,
   RotateCcw,
   Orbit,
   NotebookPen,
@@ -64,7 +65,8 @@ import { injectExplorers } from "./explorers";
 import { readLabResults, labResultText, type LabRunResult } from "./route-lab";
 import ReaderControls from './ReaderControls.vue';
 import FloatingToolWindow from './FloatingToolWindow.vue';
-import {petHost,showPet} from './pet-host';
+import {library} from './library';
+import {petHost,openPet} from './pet-host';
 import {frameActive,readingMaterial} from './reading-context';
 const FrameReading=defineAsyncComponent(()=>import('./FrameReading.vue'));
 function openFrame(){if(overlayOpen.value)closeOverlay();readingMaterial.value=null;frameActive.value=true;}
@@ -533,9 +535,9 @@ const menuLabel = computed(
       bookmarks: "我的书签",
       settings: "阅读设置",
       qa: "QA 留言板",
-      controls: "翻页控制",
+      controls: "翻页设置",
       notes: "学习笔记",
-      more: "阅读工具",
+      more: "设置",
       products: "谱联产品",
     })[menu.value || "contents"],
 );
@@ -1839,7 +1841,7 @@ onBeforeUnmount(() => {
           ><img src="/brand/plex-mark.png" alt="" /></span
         >PLEX<span>星轨编程</span>
       </button>
-      <div class="reader-masthead"><span>交互式编程读本</span><button @click="openMenu('contents')">章节导航 <Compass :size="16" /></button></div>
+      <div class="reader-masthead"><button @click="openMenu('contents')">章节导航 <Compass :size="16" /></button></div>
     </header>
     <p v-if="storageMessage" class="storage-notice" role="alert">
       {{ storageMessage
@@ -1870,7 +1872,7 @@ onBeforeUnmount(() => {
           @click="next"
         >
           <img
-            src="/images/cover.png"
+            :src="library.books[0].cover"
             alt="PLEX 星轨编程：Python 与算法的探索之旅。宇航员坐在月牙上读书。"
             fetchpriority="high"
             draggable="false"
@@ -2069,9 +2071,7 @@ onBeforeUnmount(() => {
             下一节<ArrowRight :size="14" />
           </button>
         </div>
-        <p v-if="preferences.mode === 'flip'" class="drag-hint">
-          按住页边向内拖动翻书 · 拖回可取消
-        </p>
+
       </section>
       <div v-if="!ready" class="loading-label" role="status" aria-label="正在打开星轨编程">
         <div class="reader-loading-indicator">
@@ -2105,16 +2105,16 @@ onBeforeUnmount(() => {
     <nav class="reader-rail reader-rail-left" aria-label="阅读导航工具" :inert="(overlayOpen && !montySceneReady && !montyCodeReady) || loading" @click.capture="leaveMontyStageForNavigation">
       <div class="rail-heading" aria-hidden="true"><Orbit :size="30"/><small>EXPLORE</small></div>
       <button @click="openMenu('contents')"><Compass :size="22"/><span>章节目录</span></button>
-      <button @click="focusSmartSearch"><Search :size="21"/><span>全书搜索</span></button>
       <button @click="openMenu('bookmarks')"><Bookmark :size="21"/><span>我的书签</span></button>
+      <button @click="openMenu('notes')"><NotebookPen :size="21"/><span>我的笔记</span></button>
       <button @click="openUnit('progress')"><ChartNoAxesCombined :size="21"/><span>学习进度</span></button><i class="rail-status" aria-hidden="true"/>
     </nav>
     <nav class="reader-rail reader-rail-right" aria-label="学习创作工具" :inert="(overlayOpen && !montySceneReady && !montyCodeReady) || loading" @click.capture="leaveMontyStageForNavigation">
       <div class="rail-heading" aria-hidden="true"><Orbit :size="30"/><small>CREATE</small></div>
-      <button @click="openMenu('notes')"><NotebookPen :size="21"/><span>我的笔记</span></button>
+      <button @click="fullscreen"><Expand :size="21"/><span>全屏体验</span></button>
       <button @click="openBoard()"><BookOpen :size="21"/><span>随手黑板</span></button>
       <button @click="openPanel('learning')"><FlaskConical :size="21"/><span>实验室</span></button>
-      <button @click="showPet()"><MessageCircle :size="21"/><span>呼唤小E</span></button><i class="rail-status" aria-hidden="true"/>
+      <button @click="openPet()"><MessageCircle :size="21"/><span>呼唤小E</span></button><i class="rail-status" aria-hidden="true"/>
     </nav>
     <nav class="bottom-navigation" aria-label="阅读主导航" :inert="(overlayOpen && !montySceneReady && !montyCodeReady) || loading" @click.capture="leaveMontyStageForNavigation">
       <button aria-label="打开目录" @click="openMenu('contents')">
@@ -2142,11 +2142,8 @@ onBeforeUnmount(() => {
       >
         <ChevronRight :size="22" /><span>下一页</span>
       </button>
-      <button aria-label="打开小黑板" @click="openBoard()">
-        <BookOpen :size="20" /><span>小黑板</span>
-      </button>
-      <button aria-label="更多阅读工具" @click="openMenu('more')">
-        <List :size="20" /><span>更多</span>
+      <button aria-label="设置" @click="openMenu('more')">
+        <Settings :size="20" /><span>设置</span>
       </button>
     </nav>
     <div class="measurement-area" aria-hidden="true">
@@ -2197,51 +2194,10 @@ onBeforeUnmount(() => {
         <div v-if="menu === 'controls'" id="reader-control-slot"></div>
         <ProductLinks v-if="menu === 'products'" current="genius" style="padding:20px;overflow-y:auto" />
         <div v-if="menu === 'more'" class="more-tools">
-          <button aria-label="QA 留言板" @click="openMenu('qa')">QA 留言板</button>
+          <button @click="openMenu('settings')">阅读设置</button>
+          <button @click="openMenu('controls')">翻页设置</button>
+          <button @click="toggleMode(); closeOverlay()">阅读模式</button>
           <button @click="openMenu('products')">谱联产品</button>
-          <button @click="openMenu('controls')">翻页控制</button><button @click="closeOverlay();showPet()">显示小E</button>
-          <button
-            aria-label="切换阅读模式"
-            @click="
-              toggleMode();
-              closeOverlay();
-            "
-          >
-            切换阅读模式
-          </button>
-          <button aria-label="搜索全书" @click="focusSmartSearch">
-            搜索全书
-          </button>
-          <button aria-label="学习笔记" @click="openMenu('notes')">
-            学习笔记
-          </button>
-          <button aria-label="阅读设置" @click="openMenu('settings')">
-            阅读设置
-          </button>
-          <a href="/" class="galaxy-return">返回银河书库</a><button aria-label="查看书签" @click="openMenu('bookmarks')">
-            查看书签
-          </button>
-          <button
-            @click="
-              fullscreen();
-              closeOverlay();
-            "
-          >
-            全屏阅读
-          </button>
-          <button
-            aria-label="打开学习实验室"
-            @click="
-              menu = null;
-              openPanel('learning');
-            "
-          >
-            打开学习实验室
-          </button>
-          <button @click="navigate('unit/monty/rules')">
-            三扇门挑战 · 游戏规则
-          </button>
-          <button @click="openUnit('blackboard')">本页小黑板</button>
         </div>
         <template v-if="menu === 'contents'">
           <div class="view-tabs">
@@ -2535,7 +2491,7 @@ onBeforeUnmount(() => {
         />
       </section>
     </FloatingToolWindow>
-    <FloatingToolWindow v-if="boardOpen" v-show="!overlayOpen" :inert="overlayOpen" title="小黑板" storage-key="blackboard-window" @close="closeBoard"><Blackboard :key="boardSection" :section-id="boardSection" /></FloatingToolWindow>
+    <FloatingToolWindow v-if="boardOpen" v-show="!overlayOpen" :inert="overlayOpen" title="小黑板" class="board-window" storage-key="blackboard-window" mobile-fullscreen @close="closeBoard"><Blackboard :key="boardSection" :section-id="boardSection" /></FloatingToolWindow>
 
     <div
       v-if="termHover && !panel && !menu"
