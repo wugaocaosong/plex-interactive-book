@@ -464,7 +464,12 @@ function storageNotice(event: Event) {
 }
 const bookmarks = ref<SavedBookmark[]>([]);
 const resume = ref<ReadingLocator>();
-const saved = ref(false);
+const currentBookmarked = computed(() => {
+  const place = locator();
+  return bookmarks.value.some((mark) =>
+    mark.sectionId === place.sectionId && mark.blockId === place.blockId,
+  );
+});
 const host = ref<HTMLElement>();
 const stage = ref<HTMLElement>();
 const measure = ref<HTMLElement>();
@@ -1109,14 +1114,14 @@ function addBookmark() {
   const existing = bookmarks.value.findIndex(
     (b) =>
       b.sectionId === place.sectionId &&
-      b.blockId === place.blockId &&
-      b.offset === place.offset,
+      b.blockId === place.blockId,
   );
-  if (existing < 0)
+  if (existing >= 0) {
+    bookmarks.value.splice(existing, 1);
+  } else {
     bookmarks.value.push({...organizeBookmarks([{...place,title:current.value?.title||"书签"}])[0],id:crypto.randomUUID(),createdAt:new Date().toISOString()});
+  }
   saveStore("bookmarks", bookmarks.value);
-  saved.value = true;
-  setTimeout(() => (saved.value = false), 1500);
 }
 async function openMenu(type: typeof menu.value) {
   if (type === "contents") {
@@ -1174,6 +1179,13 @@ async function openLesson(id:string){
   await nextTick();
   await navigate(id);
   openUnit(page?.mode||'profile',id);
+}
+async function openMontyFromLab(){
+  await flushLearning();
+  panel.value=null;
+  await nextTick();
+  await navigate('unit/monty/rules');
+  await openUnit('story','unit/monty/rules',true);
 }
 async function openUnit(mode?:string, id = sectionId.value, animateBook = false) {
   searchOpen.value = false;
@@ -1555,10 +1567,10 @@ async function layout(place?: ReadingLocator) {
     showCover: false,
     startPage: target,
     drawShadow: true,
-    maxShadowOpacity: 0.22,
+    maxShadowOpacity: 0.3,
     flippingTime: matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 1
-      : 480,
+      : 720,
     useMouseEvents: false,
     mobileScrollSupport: false,
     disableFlipByClick: true,
@@ -1568,6 +1580,7 @@ async function layout(place?: ReadingLocator) {
     setTimeout(() => void finishFlip(), 0);
   });
   flip.on("changeState", (event) => {
+    host.value?.classList.toggle("is-page-turning", event.data !== "read");
     if (event.data === "read") void finishFlip();
   });
   flip.loadFromHTML(elements);
@@ -1981,10 +1994,12 @@ onBeforeUnmount(() => {
           </div
           ><button
             class="bookmark-page"
-            :aria-label="saved ? '已加入书签' : '收藏当前页'"
+            :class="{ 'is-bookmarked': currentBookmarked }"
+            :aria-pressed="currentBookmarked"
+            :aria-label="currentBookmarked ? '取消当前页书签' : '收藏当前页'"
             @click="addBookmark"
           >
-            <Check v-if="saved" :size="17" /><Bookmark v-else :size="17" />
+            <Bookmark :size="17" fill="currentColor" />
           </button>
         </div>
         <StudyReader
@@ -2425,10 +2440,14 @@ onBeforeUnmount(() => {
             }
           "
         />
-        <BookmarkLibrary v-if="menu==='bookmarks'" :marks="bookmarks" :sections="sections" @update="bookmarks=$event" @navigate="navigate($event.sectionId,$event)"/>
+        <BookmarkLibrary v-if="menu==='bookmarks'" :marks="bookmarks" :sections="sections" @update="bookmarks=$event" @navigate="(mark) => { closeOverlay(); navigate(mark.sectionId, mark); }"/>
       </section>
     </div>
-    <FloatingToolWindow v-if="panel && !(panel==='unit' && unitMode==='story')" :title="panelLabel" storage-key="activity-window" :direct-scroll="panel==='chapter-quiz'" mobile-fullscreen @close="closeOverlay">
+    <div v-if="panel==='learning'" class="learning-tree-overlay" @click.self="closeOverlay">
+      <button class="learning-tree-close" aria-label="关闭实验目录" @click="closeOverlay">×</button>
+      <LearningHub :section-id="sectionId" @monty="openMontyFromLab" />
+    </div>
+    <FloatingToolWindow v-if="panel && panel!=='learning' && !(panel==='unit' && unitMode==='story')" :title="panelLabel" storage-key="activity-window" :direct-scroll="panel==='chapter-quiz'" mobile-fullscreen @close="closeOverlay">
       <section class="content-dialog movable-activity" :data-window="panel">
         <button
           v-if="
@@ -2459,7 +2478,6 @@ onBeforeUnmount(() => {
           @blackboard="openBoard"
           @navigate="(id: string) => { closeOverlay(); navigate(id); }"
         />
-        <LearningHub v-if="panel === 'learning'" :section-id="sectionId" />
         <div v-if="panel === 'term' && term" class="term-sheet">
           <div class="term-head">
             <h2>{{ term.term }}</h2>

@@ -23,3 +23,5 @@ import './glossary.css';
 import './adventure.css';
 
 import './stellar-redesign.css';
+
+import './book-material.css';

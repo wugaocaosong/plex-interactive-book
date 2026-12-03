@@ -1,0 +1,242 @@
+/* Soft coated-paper finish for the printed reading spread. */
+.reader {
+  --book-gloss: rgb(255 255 255 / 84%);
+  --book-sheen: rgb(255 255 255 / 38%);
+  --book-surface-shade: rgb(70 59 45 / 3%);
+  --book-gloss-hotspot: rgb(255 255 255 / 48%);
+  --book-gloss-ribbon: rgb(255 255 255 / 28%);
+  --book-gutter-shadow: rgb(48 39 30 / 13%);
+  --book-gutter-core: rgb(41 34 28 / 20%);
+  --book-gutter-light: rgb(255 255 255 / 42%);
+  --book-edge-shadow: rgb(39 34 28 / 17%);
+}
+
+.reader.theme-dark {
+  --book-gloss: rgb(255 255 255 / 28%);
+  --book-sheen: rgb(255 255 255 / 15%);
+  --book-surface-shade: rgb(0 0 0 / 6%);
+  --book-gloss-hotspot: rgb(255 255 255 / 18%);
+  --book-gloss-ribbon: rgb(255 255 255 / 10%);
+  --book-gutter-shadow: rgb(0 0 0 / 26%);
+  --book-gutter-core: rgb(0 0 0 / 34%);
+  --book-gutter-light: rgb(255 255 255 / 8%);
+  --book-edge-shadow: rgb(0 0 0 / 32%);
+}
+
+.reader .book-holder {
+  position: relative;
+  isolation: isolate;
+  filter:
+    drop-shadow(0 5px 4px rgb(25 20 15 / 18%))
+    drop-shadow(0 11px 10px rgb(25 20 15 / 20%))
+    drop-shadow(0 24px 23px rgb(25 20 15 / 17%));
+}
+
+/* A visible stack of thin, coated pages under the open spread. */
+.reader .book-holder::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 0.9%;
+  right: 0.9%;
+  bottom: -8px;
+  height: 9px;
+  pointer-events: none;
+  border: 0;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(180deg, #f7f4ed 0%, #eee8dc 38%, #e4dccd 100%);
+  box-shadow: 0 2px 4px rgb(94 77 55 / 6%);
+  clip-path: polygon(0 0, 100% 0, 99.5% 82%, 50% 100%, .5% 82%);
+}
+
+.reader .book-holder {
+  padding-bottom: 5px;
+}
+
+.reader.theme-dark .book-holder::before {
+  background: linear-gradient(180deg, #e0e3e3 0%, #cbd0d0 42%, #aeb6b8 100%);
+}
+
+.reader.theme-dark .book-holder { padding-bottom: 5px; }
+
+.reader .book-leaf {
+  z-index: 1;
+}
+
+.reader .book-leaf {
+  border-color: color-mix(in srgb, var(--paper) 76%, #756c60 24%);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse 68% 34% at 48% -5%, var(--book-gloss) 0%, rgb(255 255 255 / 42%) 25%, transparent 76%),
+    linear-gradient(112deg, transparent 22%, var(--book-gloss-ribbon) 43%, var(--book-gloss-hotspot) 49%, var(--book-gloss-ribbon) 55%, transparent 73%),
+    linear-gradient(145deg, var(--book-sheen) 0%, transparent 38%, var(--book-surface-shade) 100%),
+    repeating-linear-gradient(0deg, rgb(83 72 54 / .55%) 0 .35px, transparent .35px 6px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");
+  background-blend-mode: screen, screen, soft-light, soft-light, soft-light;
+  background-size: 100% 100%, 220% 100%, 100% 100%, 100% 100%, 180px 180px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 64%),
+    inset 0 -1px 0 rgb(67 56 42 / 8%);
+}
+
+.reader:not(.theme-dark) .book-leaf {
+  position: relative;
+  isolation: isolate;
+}
+
+.reader:not(.theme-dark) .book-leaf::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(108deg, transparent 0 30%, rgb(255 255 255 / 0%) 39%, rgb(255 255 255 / 34%) 49%, rgb(255 255 255 / 9%) 57%, transparent 72%),
+    linear-gradient(180deg, rgb(255 255 255 / 24%), transparent 22% 78%, rgb(130 115 95 / 3%));
+  mix-blend-mode: screen;
+  opacity: .78;
+}
+
+.reader.theme-dark .book-leaf::before { content: none; }
+
+.reader.theme-dark .book-leaf {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 7%),
+    inset 0 -1px 0 rgb(0 0 0 / 22%);
+}
+
+.reader .book-leaf:first-child {
+  box-shadow:
+    inset 5px 0 0 color-mix(in srgb, var(--paper) 76%, #6d655c 24%),
+    inset 8px 0 0 color-mix(in srgb, var(--paper) 91%, #fff 9%),
+    inset 10px 0 0 color-mix(in srgb, var(--paper) 79%, #777067 21%),
+    inset 13px 0 0 color-mix(in srgb, var(--paper) 93%, #fff 7%),
+    inset 16px 0 0 color-mix(in srgb, var(--paper) 84%, #81796d 16%),
+    inset -20px 0 22px -22px var(--book-gutter-shadow),
+    inset 0 1px 0 rgb(255 255 255 / 64%),
+    inset 0 -1px 0 rgb(67 56 42 / 8%),
+    -4px 0 10px var(--book-edge-shadow);
+}
+
+.reader .book-leaf:last-child {
+  box-shadow:
+    inset -5px 0 0 color-mix(in srgb, var(--paper) 76%, #6d655c 24%),
+    inset -8px 0 0 color-mix(in srgb, var(--paper) 91%, #fff 9%),
+    inset -10px 0 0 color-mix(in srgb, var(--paper) 79%, #777067 21%),
+    inset -13px 0 0 color-mix(in srgb, var(--paper) 93%, #fff 7%),
+    inset -16px 0 0 color-mix(in srgb, var(--paper) 84%, #81796d 16%),
+    inset 20px 0 22px -22px var(--book-gutter-shadow),
+    inset 0 1px 0 rgb(255 255 255 / 64%),
+    inset 0 -1px 0 rgb(67 56 42 / 8%),
+    4px 0 10px var(--book-edge-shadow);
+}
+
+.reader.theme-dark .book-leaf:first-child {
+  box-shadow:
+    inset 5px 0 0 color-mix(in srgb, var(--paper) 83%, #82909a 17%),
+    inset 8px 0 0 color-mix(in srgb, var(--paper) 94%, #fff 6%),
+    inset 10px 0 0 color-mix(in srgb, var(--paper) 86%, #87939b 14%),
+    inset 13px 0 0 color-mix(in srgb, var(--paper) 96%, #fff 4%),
+    inset 16px 0 0 color-mix(in srgb, var(--paper) 89%, #909ba2 11%),
+    inset -20px 0 22px -22px var(--book-gutter-shadow),
+    inset 0 1px 0 rgb(255 255 255 / 7%),
+    inset 0 -1px 0 rgb(0 0 0 / 22%),
+    -4px 0 10px var(--book-edge-shadow);
+}
+
+.reader.theme-dark .book-leaf:last-child {
+  box-shadow:
+    inset -5px 0 0 color-mix(in srgb, var(--paper) 83%, #82909a 17%),
+    inset -8px 0 0 color-mix(in srgb, var(--paper) 94%, #fff 6%),
+    inset -10px 0 0 color-mix(in srgb, var(--paper) 86%, #87939b 14%),
+    inset -13px 0 0 color-mix(in srgb, var(--paper) 96%, #fff 4%),
+    inset -16px 0 0 color-mix(in srgb, var(--paper) 89%, #909ba2 11%),
+    inset 20px 0 22px -22px var(--book-gutter-shadow),
+    inset 0 1px 0 rgb(255 255 255 / 7%),
+    inset 0 -1px 0 rgb(0 0 0 / 22%),
+    4px 0 10px var(--book-edge-shadow);
+}
+
+@media (min-width: 1024px) {
+  .reader .book-holder::after {
+    content: "";
+    position: absolute;
+    z-index: 104;
+    inset-block: 0;
+    left: 50%;
+    width: 28px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--book-gutter-shadow) 24%,
+      var(--book-gutter-core) 47%,
+      var(--book-gutter-light) 54%,
+      rgb(255 255 255 / 12%) 66%,
+      transparent 100%
+    );
+  }
+
+  .reader .book-holder::after {
+    z-index: 104;
+  }
+}
+
+@media (max-width: 1023px) {
+  .reader .book-holder::before {
+    left: 2%;
+    right: 2%;
+    bottom: -9px;
+    height: 11px;
+  }
+}
+
+/* Magazine-like curled sheet overlay, driven by the page-flip canvas motion. */
+.reader .stf__parent {
+  perspective: 1800px;
+  filter: drop-shadow(0 9px 12px rgb(34 27 19 / 13%));
+}
+
+.reader .stf__parent canvas {
+  z-index: 2;
+}
+
+.reader .stf__parent::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(105deg, transparent 34%, rgb(255 255 255 / 0%) 43%, rgb(255 255 255 / 68%) 49%, rgb(255 255 255 / 26%) 53%, rgb(255 255 255 / 0%) 61%, transparent 69%),
+    linear-gradient(90deg, transparent 47%, rgb(93 78 60 / 13%) 49.5%, rgb(255 255 255 / 42%) 50.5%, transparent 53%),
+    radial-gradient(ellipse 18% 82% at 50% 50%, rgb(255 255 255 / 28%), transparent 72%);
+  background-size: 240% 100%, 100% 100%, 100% 100%;
+  background-position: 100% 0, center, center;
+  transition: opacity 160ms ease;
+}
+
+.reader .book-host.is-page-turning .stf__parent::after {
+  opacity: .55;
+  animation: magazine-page-glint 860ms cubic-bezier(.2,.65,.25,1) both;
+}
+
+.reader.theme-dark .stf__parent::after {
+  background:
+    linear-gradient(105deg, transparent 34%, transparent 43%, rgb(255 255 255 / 28%) 49%, rgb(255 255 255 / 12%) 53%, transparent 61%, transparent 69%),
+    linear-gradient(90deg, transparent 47%, rgb(0 0 0 / 24%) 49.5%, rgb(255 255 255 / 16%) 50.5%, transparent 53%),
+    radial-gradient(ellipse 18% 82% at 50% 50%, rgb(255 255 255 / 12%), transparent 72%);
+}
+
+@keyframes magazine-page-glint {
+  0% { background-position: 100% 0, center, center; }
+  100% { background-position: 0 0, center, center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader .book-host.is-page-turning .stf__parent::after {
+    animation: none;
+  }
+}

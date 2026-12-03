@@ -37,6 +37,8 @@
 .reader-rail button{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;border:1px solid transparent;background:transparent;color:#d9edf5;border-radius:8px;min-height:73px;width:100%;cursor:pointer;font:11px 'Noto Sans SC',sans-serif;transition:background .18s,border-color .18s,color .18s}
 .reader-rail button+button:before{content:'';position:absolute;top:-3px;width:24px;height:1px;background:linear-gradient(90deg,transparent,#75cbe344,transparent)}
 .reader-rail button svg{box-sizing:content-box;padding:8px;stroke-width:1.4;color:#bceaf4;background:linear-gradient(145deg,#18384b80,#061725cc);border:1px solid #71cce340;border-radius:6px;box-shadow:inset 0 1px 0 #a9efff0d,0 3px 8px #0002;transition:box-shadow .18s,border-color .18s}
+.reader-rail button .rail-lab-tree{box-sizing:content-box;width:24px;height:24px;padding:7px;object-fit:contain;background:linear-gradient(145deg,#18384b80,#061725cc);border:1px solid #71cce340;border-radius:6px;box-shadow:inset 0 1px 0 #a9efff0d,0 3px 8px #0002;transition:box-shadow .18s,border-color .18s}
+.reader-rail button:hover .rail-lab-tree{border-color:#93eafa;box-shadow:0 0 14px #49c8e32e}
 .reader-rail button:hover{background:#14344999;border-color:#71cce33d;color:#fff}.reader-rail button:hover svg{border-color:#93eafa;box-shadow:0 0 14px #49c8e32e; color:#d4fcff}.reader-rail button:focus-visible{outline:2px solid #96eafb;outline-offset:1px}
 .rail-status{width:5px;height:5px;display:block;align-self:center;border-radius:50%;background:#7be4ed;box-shadow:0 0 10px #64dce866;margin:12px 0 2px}
 .reader.is-immersed .reader-rail{display:none}

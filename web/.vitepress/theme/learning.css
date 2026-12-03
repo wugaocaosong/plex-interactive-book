@@ -10,6 +10,78 @@
 .learning-hub {
   overflow: auto;
 }
+.learning-tree-overlay{position:fixed;inset:0;z-index:900;display:grid;place-items:center;background:transparent;pointer-events:auto}
+.learning-tree-overlay .learning-hub{width:min(850px,94vw);height:min(90vh,850px);overflow:visible}
+.learning-tree-close{position:absolute;right:3vw;top:3vh;color:#fff;font-size:40px;line-height:1;background:#071522a8;border:1px solid #8bd4db;border-radius:50%;width:52px;height:52px;cursor:pointer}
+.learning-tree-overlay .view-tabs,.learning-tree-overlay .algorithm-lab,.learning-tree-overlay .exercise-catalog,.learning-tree-overlay .back-exercises{display:none}
+.learning-tree-overlay .learning-experiments{margin:0;text-align:center;color:#f7f6e8}
+.learning-tree-overlay .learning-experiments h2{margin:0;font:600 27px 'Noto Serif SC',serif;text-shadow:0 2px 12px #001b16}
+.learning-tree-overlay .learning-experiments p{font-size:13px;text-shadow:0 2px 8px #001b16}
+.learning-tree-scene{position:relative;width:min(760px,82vw);height:min(72vh,640px);margin:auto}
+.learning-tree-image{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 16px #0009)}
+.learning-tree-bottle{position:absolute;width:13%;height:20%;padding:0;border:0;background:none;cursor:pointer;transition:transform .2s;transform:translate(-50%,-50%)}
+.learning-tree-bottle img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px #0009)}
+.learning-tree-bottle:hover,.learning-tree-bottle:focus-visible{transform:translate(-50%,-50%) scale(1.2);z-index:2;outline:none}
+.learning-tree-bottle[aria-disabled=true]{cursor:help;opacity:.7}
+.learning-tree-bottle[aria-disabled=true]:hover{opacity:1}
+.learning-bottle-tooltip{position:absolute;left:50%;bottom:95%;transform:translateX(-50%);min-width:120px;padding:8px 12px;color:#fff;background:#092331e8;border:1px solid #7ad9ec;border-radius:5px;white-space:nowrap;font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s}
+.learning-tree-bottle:hover .learning-bottle-tooltip,.learning-tree-bottle:focus-visible .learning-bottle-tooltip{opacity:1}
+.bottle-01{left:27%;top:37%}.bottle-02{left:68%;top:31%}.bottle-03{left:23%;top:62%}.bottle-04{left:76%;top:59%}
+@media(max-width:640px){.learning-tree-scene{width:94vw;height:62vh}.learning-tree-bottle{width:18%;height:22%}}
+.learning-experiments { margin: 18px 26px 12px; }
+.learning-experiments-heading { display:flex; align-items:baseline; gap:12px; margin:0 0 12px; color:#e8f4f5; }
+.learning-experiments-heading span { color:#78dce9; font:10px 'JetBrains Mono',monospace; letter-spacing:.16em; }
+.learning-experiments-heading strong { font:600 17px 'Noto Serif SC',serif; }
+.learning-experiments-heading small { margin-left:auto; color:#7895a3; font:10px 'JetBrains Mono',monospace; letter-spacing:.12em; }
+.learning-experiment-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.learning-experiment-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width:100%;
+  min-height: 102px;
+  padding: 13px 16px;
+  border: 1px solid #5bbdd06b;
+  border-radius: 8px;
+  background: linear-gradient(110deg, #12344a 0%, #102a3c 58%, #0b2030 100%);
+  box-shadow: inset 0 1px 0 #dffaff18, 0 10px 25px #020b1490;
+  text-align: left;
+  transition: border-color .2s, transform .2s, box-shadow .2s;
+}
+.learning-experiment-card:hover:not(:disabled) {
+  border-color: #65d9e8;
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 #dffaff22, 0 14px 30px #020b14b3;
+}
+.learning-experiment-card:first-child { grid-column:1 / -1; min-height:164px; }
+.learning-experiment-card:first-child .experiment-tree-art { position:relative; display:block; flex:0 0 208px; height:140px; }
+.experiment-tree-image { position:absolute; left:0; bottom:-9px; width:150px; height:150px; object-fit:contain; }
+.experiment-bottle-image { position:absolute; left:40px; top:2px; width:166px; height:136px; object-fit:contain; filter:drop-shadow(0 3px 2px #0005); }
+.learning-experiment-card.is-placeholder { border-color:#45607175; background:linear-gradient(110deg,#102637a8,#0b1c29b8); box-shadow:inset 0 1px 0 #dffaff0a; cursor:default; }
+.experiment-number { align-self:flex-start; color:#83dce8; font:10px 'JetBrains Mono',monospace; letter-spacing:.08em; }
+.monty-experiment-doors { display:flex; align-items:center; gap:7px; }
+.monty-experiment-doors i {
+  display:block;
+  position:relative;
+  width:35px;
+  height:62px;
+  border:2px solid #ba8878;
+  border-radius:4px 4px 2px 2px;
+  background:linear-gradient(90deg,#93675f,#c38b7a 42%,#a87568);
+  box-shadow:inset 0 0 0 3px #563d3a, inset 0 0 0 6px #d2a18b, 0 4px 8px #0006;
+}
+.monty-experiment-doors i::before { content:""; position:absolute; inset:12px 6px 9px; border:2px solid #714d47; box-shadow:inset 0 0 0 2px #d19a84; }
+.monty-experiment-doors i::after { content:""; position:absolute; right:5px; top:34px; width:4px; height:4px; border-radius:50%; background:#f0d8a1; box-shadow:0 0 0 2px #604845; }
+.monty-experiment-copy { display:flex; flex-direction:column; gap:7px; }
+.monty-experiment-copy small { color:#78dce9; font:11px 'JetBrains Mono',monospace; letter-spacing:.18em; }
+.monty-experiment-copy strong { color:#f4f1e8; font:600 20px 'Noto Serif SC',serif; }
+.monty-experiment-arrow { margin-left:auto; color:#74ddeb; font-size:25px; }
+.is-placeholder .monty-experiment-copy small,.is-placeholder .monty-experiment-copy strong,.is-placeholder .monty-experiment-arrow { color:#78909c; }
+.experiment-orbit { position:relative; width:42px; height:42px; flex:none; border:1px solid #5d7b8940; border-radius:50%; }
+.experiment-orbit::before,.experiment-orbit::after { content:""; position:absolute; inset:8px -3px; border:1px solid #5d7b8940; border-radius:50%; transform:rotate(-35deg); }
+.experiment-orbit::after { inset:18px; background:#5d7b89; border:0; }
+@media(max-width:640px){.learning-experiments{margin:14px 14px 10px}.learning-experiment-grid{gap:8px}.learning-experiment-card{min-height:90px;padding:10px;gap:8px}.learning-experiment-card:first-child{min-height:120px}.learning-experiment-card:first-child .experiment-tree-art{flex-basis:132px;height:100px}.experiment-tree-image{width:116px;height:116px;bottom:-7px}.experiment-bottle-image{left:21px;top:2px;width:110px;height:95px}.monty-experiment-doors{gap:3px}.monty-experiment-doors i{width:24px;height:49px}.monty-experiment-copy strong{font-size:16px}.experiment-orbit{width:32px;height:32px}}
 .algorithm-lab {
   padding: 8px 26px 26px;
 }

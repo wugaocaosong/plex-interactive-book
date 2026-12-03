@@ -5,6 +5,13 @@ import { labGroups } from "./algorithm-labs";
 import AlgorithmLab from "./AlgorithmLab.vue";
 import CodePanel from "./CodePanel.vue";
 const props = defineProps<{ sectionId: string }>();
+const emit = defineEmits<{ monty: [] }>();
+const experiments = [
+  { number: "01", eyebrow: "实验一", title: "三门问题", available: true },
+  { number: "02", eyebrow: "实验二", title: "即将开放", available: false },
+  { number: "03", eyebrow: "实验三", title: "即将开放", available: false },
+  { number: "04", eyebrow: "实验四", title: "即将开放", available: false },
+];
 const mode = ref<"labs" | "exercises">("labs"),
   exercises = ref<ExerciseDefinition[]>([]),
   selected = ref<ExerciseDefinition>(),
@@ -36,6 +43,17 @@ onMounted(async () => {
 </script>
 <template>
   <div class="learning-hub">
+    <section class="learning-experiments" aria-label="实验树">
+      <h2>实验之树</h2>
+      <div class="learning-tree-scene">
+        <img class="learning-tree-image" src="/assets/lab/experiment-tree.png" alt="" />
+        <button v-for="experiment in experiments" :key="experiment.number" class="learning-tree-bottle" :class="'bottle-'+experiment.number" :aria-disabled="!experiment.available" :aria-label="experiment.eyebrow+'：'+experiment.title" @click="experiment.available && emit('monty')">
+          <img src="/assets/lab/monty-message-bottle.png" alt="" />
+          <span class="learning-bottle-tooltip">{{ experiment.eyebrow }} · {{ experiment.title }}</span>
+        </button>
+      </div>
+      <p>将鼠标移到漂流瓶上，发现枝头的实验</p>
+    </section>
     <div class="view-tabs">
       <button :class="{ active: mode === 'labs' }" @click="mode = 'labs'">
         算法实验</button

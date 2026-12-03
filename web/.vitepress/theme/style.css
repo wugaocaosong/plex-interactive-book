@@ -70,6 +70,22 @@
 @media(max-width:700px){.reader .monty-code-stage .code-stage-shell{width:calc(100% - 24px);padding-top:76px}.reader .monty-code-stage .terminal-editor{min-height:120px}.reader .monty-code-stage .terminal-editor .cm-editor{min-height:100px}}
 @media(max-width:700px){.reader .monty-code-stage .code-stage-shell{width:calc(100% - 24px);padding:76px 0 110px}.reader .monty-code-stage .code-stage-content{padding:12px}.reader .monty-code-close{top:12px}}
 .reader .monty-experience .unit-panel .space-scene{margin-top:clamp(100px,17vh,185px)}
+/* Editorial coated stock: quiet sheen, soft page falloff and a deeper center gutter. */
+.book-holder{filter:drop-shadow(0 18px 26px #080c111f) drop-shadow(0 3px 5px #080c1118)}
+.book-leaf{
+  background-color:#f4f4f1;
+  background-image:
+    linear-gradient(112deg,#ffffffb8 0%,#ffffff56 13%,transparent 39%,#8b80600b 76%,#ffffff35 100%),
+    radial-gradient(ellipse at 24% -8%,#fff 0%,#ffffffa8 24%,transparent 60%),
+    linear-gradient(90deg,#776d5916 0%,transparent 2.4%,transparent 97.6%,#776d5915 100%),
+    repeating-linear-gradient(0deg,#766c5607 0 1px,transparent 1px 8px),
+    repeating-linear-gradient(90deg,#fff7 0 1px,transparent 1px 11px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.075'/%3E%3C/svg%3E");
+  background-blend-mode:screen,screen,multiply,soft-light,soft-light,soft-light;
+  border-color:#d7d7d2;
+}
+.book-leaf:first-child{box-shadow:inset 5px 0 0 #d0d1d0,inset 8px 0 0 #fafaf8,inset 10px 0 0 #c4c6c5,inset 13px 0 0 #f8f8f6,inset 16px 0 0 #d0d2d1,-7px 0 14px #07111f20, inset -20px 0 22px -20px #403a302e}
+.book-leaf:last-child{box-shadow:inset -5px 0 0 #d0d1d0,inset -8px 0 0 #fafaf8,inset -10px 0 0 #c4c6c5,inset -13px 0 0 #f8f8f6,inset -16px 0 0 #d0d2d1,7px 0 14px #07111f20, inset 20px 0 22px -20px #403a302e}
 .reader .monty-experience .unit-panel .scene-caption{display:none}
 .reader .monty-experience .unit-panel .guide,.reader .monty-experience .unit-panel .door-choice strong{display:none}
 .reader .monty-experience .unit-panel .door-note{display:none}
