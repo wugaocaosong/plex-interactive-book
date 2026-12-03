@@ -5,7 +5,8 @@ import { EditorState, Compartment } from "@codemirror/state";
 import { python } from "@codemirror/lang-python";
 import { setDiagnostics } from "@codemirror/lint";
 import { unifiedMergeView } from "@codemirror/merge";
-import {codeFolding, foldEffect} from "@codemirror/language";
+import {codeFolding, foldEffect, HighlightStyle, syntaxHighlighting} from "@codemirror/language";
+import { tags } from "@lezer/highlight";
 import type { Diagnostic } from "./types";
 const props = defineProps<{
   modelValue: string;
@@ -24,6 +25,19 @@ function foldHeader(){
 }
 const editable = new Compartment(),
   diff = new Compartment();
+const plexPythonHighlighting = syntaxHighlighting(HighlightStyle.define([
+  { tag: tags.keyword, color: "#d69cff", fontWeight: "700" },
+  { tag: tags.controlKeyword, color: "#ff9d7a", fontWeight: "700" },
+  { tag: tags.string, color: "#ffd27a" },
+  { tag: tags.number, color: "#78e0ad" },
+  { tag: tags.bool, color: "#78e0ad" },
+  { tag: tags.function(tags.variableName), color: "#72d8ff" },
+  { tag: tags.definition(tags.variableName), color: "#a8e6ff" },
+  { tag: tags.variableName, color: "#edf6fb" },
+  { tag: tags.operator, color: "#8fc9e6" },
+  { tag: tags.punctuation, color: "#a9c5d5" },
+  { tag: tags.comment, color: "#829bad", fontStyle: "italic" },
+]));
 onMounted(() => {
   view = new EditorView({
     parent: host.value,
@@ -33,6 +47,7 @@ onMounted(() => {
         basicSetup,
         ...(props.foldSourceHeader?[codeFolding({placeholderDOM:(_view,onclick)=>{const button=document.createElement('button');button.textContent='源码信息（展开）';button.onclick=onclick;return button;}})]:[]),
         python(),
+        plexPythonHighlighting,
         EditorView.contentAttributes.of({
           "aria-label": "完整示例代码",
           role: "textbox",

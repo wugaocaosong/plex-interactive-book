@@ -1468,8 +1468,11 @@ async function layout(place?: ReadingLocator) {
           );
   prepared.set(preparedKey(primary.id), primaryLeaves);
   const locationIndex = sections.value.findIndex((s) => s.id === primary.id),
+    pageStart = primary.id === "unit/monty/code-start"
+      ? locationIndex
+      : Math.max(0, locationIndex - 1),
     entries = sections.value
-      .slice(Math.max(0, locationIndex - 1), locationIndex + 2)
+      .slice(pageStart, locationIndex + 2)
       .filter((s) => s.kind !== "cover");
   const readyPages = await Promise.all(
     entries.map(async (entry) => {
@@ -1896,12 +1899,7 @@ onBeforeUnmount(() => {
         <div class="section-heading">
           <span>{{ current?.group }}</span>
           <h1>{{ current?.title || "星轨编程" }}</h1>
-          <button
-            v-if="sectionId.startsWith('unit/monty/')"
-            data-testid="lesson-entry" @click="sectionId==='unit/monty/code-start' ? openMontyCode() : openUnit()"
-          >
-            {{lesson?.activityLabel || "学习活动"}}</button
-          ><button @click="blockNote()">本段笔记</button
+          <button @click="blockNote()">本段笔记</button
           ><button @click="openMenu('qa')">留言</button><div class="smart-search-anchor">
             <form class="cir-search" role="search" @submit.prevent="submitSmartSearch">
               <Search class="cir-search__icon" :size="16" aria-hidden="true" />

@@ -281,7 +281,7 @@
   padding: 10px 24px;
   border: 0;
   border-radius: 0;
-  background: url('/images/monty-prize-button.png') center / contain no-repeat;
+  background: linear-gradient(180deg, #fff9e9 0%, #f6e9c9 100%);
   color: #17334c;
   font-size: 16px;
   font-weight: 800;
