@@ -482,7 +482,7 @@ const panel = ref<
   | "expanded"
   | "learning"
   | "teaching"
-  | "concept"
+  | "graph-experiment"
   | "term"
   | "unit"
   | "chapter12"
@@ -526,7 +526,7 @@ const panelLabel = computed(
       expanded: "展开阅读",
       learning: "学习实验室",
       teaching: "算法教学演示",
-      concept: "知识点 · 动手观察",
+      "graph-experiment": "星航配送实验舱 · 建图",
       term: "术语解释",
       unit: "小E · 三门学习单元",
       chapter12: "分治 · 探险工作台",
@@ -1322,7 +1322,12 @@ async function clickBook(event: MouseEvent) {
     }
     if(value==="lab-level"){await changeLabLevel(action.dataset.labLevel||"");return;}
     if(value==="explorer"&&action.dataset.target){await navigate(action.dataset.target);return;}
-    if(value==='concept'&&action.dataset.concept&&action.dataset.concept in conceptTitles){conceptId.value=action.dataset.concept as ConceptId;openPanel('concept');return;}
+    if(value==='concept'&&action.dataset.concept&&action.dataset.concept in conceptTitles){
+      conceptId.value=action.dataset.concept as ConceptId;
+      lastFocus = action;
+      openPanel('graph-experiment');
+      return;
+    }
     if(value === "teaching-scene"){teachingScene.value=action.dataset.scene as SceneId;openPanel("teaching");return;}
     if (value === "chapter12") {
       await chapterActivity(panelBlock.value?.sectionId || sectionId.value,action.dataset.mode || "route");
@@ -1690,15 +1695,15 @@ function keydown(event: KeyboardEvent) {
     closeOverlay();
     return;
   }
-  if (panel.value && !menu.value) return;
-  if (menu.value) {
+  if (panel.value && panel.value !== "graph-experiment" && !menu.value) return;
+  if (menu.value || panel.value === "graph-experiment") {
     if (event.key === "Tab") {
       const box = document.querySelector<HTMLElement>('[role="dialog"]');
       const focusable = [
         ...(box?.querySelectorAll<HTMLElement>(
           'button:not([disabled]),input,textarea,select,a[href],iframe,[tabindex="0"],[contenteditable=true]',
-        ) || []),
-      ].filter((e) => e.offsetParent !== null);
+      ) || []),
+      ].filter((e) => e.getClientRects().length > 0);
       const first = focusable[0],
         last = focusable.at(-1);
       if (!box?.contains(document.activeElement)) {
@@ -1832,7 +1837,8 @@ onBeforeUnmount(() => {
       'is-immersive': preferences.immersion,
       'font-serif-body': preferences.font === 'serif',
       'has-floating-window': overlayOpen,
-      'monty-stage-active': montyBookTransition || (panel === 'unit' && unitMode === 'story' && montySceneReady),
+      'graph-experiment-active': panel === 'graph-experiment',
+      'monty-stage-active': montyBookTransition || (panel === 'unit' && unitMode === 'story' && montySceneReady) || panel === 'graph-experiment',
       'monty-code-active': montyCodeReady,
     }"
     :style="{
@@ -2098,6 +2104,14 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </main>
+    <Transition name="graph-stage">
+      <section v-if="panel === 'graph-experiment'" class="graph-experiment-stage" :class="{ 'book-concept-stage': conceptId !== 'graph', 'binary-spatial-stage': conceptId === 'binary' }" role="dialog" aria-modal="true" :aria-label="conceptId === 'graph' ? '星航配送实验舱 · 建图' : conceptTitles[conceptId]">
+        <div class="graph-experiment-console">
+          <button class="dialog-close graph-experiment-close" type="button" aria-label="返回电子书" @click="closeOverlay">×</button>
+          <ConceptPlayground :key="conceptId" :concept="conceptId" />
+        </div>
+      </section>
+    </Transition>
     <MontyBookLanding v-if="montyBookTransition" @landed="montySceneReady = true" />
     <MontyBookLanding v-if="montyCodeTransition" :carry-doors="false" @landed="montyCodeReady = true" />
     <Transition name="monty-enter"><MontyCodeStage v-if="montyCodeReady" /></Transition>
@@ -2447,7 +2461,7 @@ onBeforeUnmount(() => {
       <button class="learning-tree-close" aria-label="关闭实验目录" @click="closeOverlay">×</button>
       <LearningHub :section-id="sectionId" @monty="openMontyFromLab" />
     </div>
-    <FloatingToolWindow v-if="panel && panel!=='learning' && !(panel==='unit' && unitMode==='story')" :title="panelLabel" storage-key="activity-window" :direct-scroll="panel==='chapter-quiz'" mobile-fullscreen @close="closeOverlay">
+    <FloatingToolWindow v-if="panel && panel!=='learning' && panel!=='graph-experiment' && !(panel==='unit' && unitMode==='story')" :title="panelLabel" storage-key="activity-window" :direct-scroll="panel==='chapter-quiz'" mobile-fullscreen @close="closeOverlay">
       <section class="content-dialog movable-activity" :data-window="panel">
         <button
           v-if="
@@ -2464,7 +2478,6 @@ onBeforeUnmount(() => {
           @outcome="labOutcome"
           :fold-source-header="panelSource.html.includes('ch12-')"
         />
-        <ConceptPlayground v-if="panel==='concept'" :key="conceptId" :concept="conceptId"/>
         <TeachingScene v-if="panel==='teaching'" :key="teachingScene" :scene-id="teachingScene"/>
         <Chapter12Panel v-if="panel === 'chapter12'" :key="chapter12Mode" :mode="chapter12Mode" :section-id="sectionId" @activity="chapterActivity" />
         <ChapterQuiz v-if="panel === 'chapter-quiz'" :key="quizChapter" :chapter="quizChapter" @review="(id: string) => { closeOverlay(); navigate(id); }" />

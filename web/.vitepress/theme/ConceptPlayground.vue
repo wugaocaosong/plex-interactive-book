@@ -1,18 +1,88 @@
 <script setup lang="ts">
-import {computed,ref} from 'vue';
-import {adjacency,traversalFrames,binaryFrames,insertionIndex,hashInsert,inversions,partitionValues,conceptTitles,type ConceptId} from './concept-activities';
+import {computed,onBeforeUnmount,ref} from 'vue';
+import GraphOrbitMap from './GraphOrbitMap.vue';
+import {adjacency,traversalFrames,binaryFrames,insertionIndex,hashInsert,inversions,partitionValues,conceptTitles,conceptEntries,graphStations,initialGraphEdges,type ConceptId} from './concept-activities';
 const props=defineProps<{concept:ConceptId}>();
-const names=['A','B','C','D','E'];
-const edges=ref<[number,number][]>([[0,1],[0,2],[1,3],[2,3],[3,4]]);
-const matrix=computed(()=>adjacency(5,edges.value));
-const pairs=Array.from({length:5},(_,a)=>Array.from({length:5-a-1},(_,i)=>[a,a+i+1] as [number,number])).flat();
-function toggle(a:number,b:number){const i=edges.value.findIndex(([x,y])=>x===a&&y===b||x===b&&y===a);if(i>=0)edges.value.splice(i,1);else edges.value.push([a,b]);step.value=0;}
+const hint = computed(() => conceptEntries.find(entry => entry.id === props.concept)?.hint);
+const names=graphStations.map(station => station.name);
+const edges=ref([...initialGraphEdges]);
+const matrix=computed(()=>adjacency(names.length,edges.value));
+const firstStation=ref<number>();
+const flatGraph=ref(false);
+const changedRoute=ref<{from:number;to:number;connected:boolean}>();
+function chooseStation(station:number) {
+  const first = firstStation.value;
+  firstStation.value = first === undefined ? station : undefined;
+  if (first === undefined || first === station) return;
+  const from = Math.min(first, station);
+  const to = Math.max(first, station);
+  const index = edges.value.findIndex(([a,b]) => a === from && b === to);
+  if (index < 0) edges.value.push([from,to]);
+  else edges.value.splice(index,1);
+  changedRoute.value = {from,to,connected:index < 0};
+}
+function changedCell(row:number,column:number) {
+  const route = changedRoute.value;
+  return route && ((route.from === row && route.to === column) || (route.to === row && route.from === column));
+}
+const graphStatus = computed(() => {
+  if (firstStation.value !== undefined) return `已选驿站 ${names[firstStation.value]}，再选一座驿站。`;
+  const route = changedRoute.value;
+  if (!route) return '依次点两座驿站，连接或撤去一条双向航线。';
+  const {from,to,connected} = route;
+  return `航线 ${names[from]} ↔ ${names[to]} 已${connected ? '开通' : '撤去'}，矩阵中的两个对称位置已更新。`;
+});
 const kind=ref<'bfs'|'dfs'>('bfs'),start=ref(0),step=ref(0);
 const traversal=computed(()=>traversalFrames(5,edges.value,start.value,kind.value));
 const walk=computed(()=>traversal.value[Math.min(step.value,traversal.value.length-1)]);
 const array=[1,3,3,5,7,9,11,13],target=ref(7),side=ref(false),inserted=ref(false);
 const binary=computed(()=>binaryFrames(array,target.value));
 const search=computed(()=>binary.value[Math.min(step.value,binary.value.length-1)]);
+const binaryFound = ref(false);
+const binaryMap = ref<HTMLElement>();
+const binaryYaw = ref(0);
+const binaryPitch = ref(0);
+let binaryDrag: { id: number; x: number; y: number; yaw: number; pitch: number } | undefined;
+let suppressBinaryClick = false;
+let binaryReader: HTMLElement | null = null;
+
+function setBinaryView(yaw: number, pitch: number) {
+  binaryYaw.value = Math.max(-28, Math.min(28, yaw));
+  binaryPitch.value = Math.max(-13, Math.min(14, pitch));
+  binaryReader = binaryMap.value?.closest<HTMLElement>('.reader') ?? null;
+  binaryReader?.style.setProperty('--binary-yaw', `${binaryYaw.value}deg`);
+  binaryReader?.style.setProperty('--binary-pitch', `${binaryPitch.value}deg`);
+}
+function startBinaryDrag(event: PointerEvent) {
+  if (event.button !== 0 || !event.isPrimary) return;
+  suppressBinaryClick = false;
+  binaryDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw: binaryYaw.value, pitch: binaryPitch.value };
+}
+function moveBinaryDrag(event: PointerEvent) {
+  const drag = binaryDrag;
+  if (!drag || event.pointerId !== drag.id || !event.buttons) return;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  if (!suppressBinaryClick && Math.hypot(dx, dy) < 5) return;
+  suppressBinaryClick = true;
+  if (!binaryMap.value?.hasPointerCapture(drag.id)) binaryMap.value?.setPointerCapture(drag.id);
+  setBinaryView(drag.yaw + dx * 0.24, drag.pitch - dy * 0.2);
+}
+function endBinaryDrag() { binaryDrag = undefined; }
+function guardBinaryClick(event: MouseEvent) {
+  if (!suppressBinaryClick || event.detail === 0) return;
+  suppressBinaryClick = false;
+  event.preventDefault();
+  event.stopPropagation();
+}
+onBeforeUnmount(() => {
+  binaryReader?.style.removeProperty('--binary-yaw');
+  binaryReader?.style.removeProperty('--binary-pitch');
+});
+function compareMiddle() {
+  if (search.value.found >= 0) binaryFound.value = true;
+  else if (search.value.mid >= 0) step.value++;
+}
 const position=computed(()=>insertionIndex(array,target.value,side.value));
 const slots=ref<(number|null)[]>(Array(7).fill(null)),capacity=ref(7),hashPath=ref<number[]>([]),hashMessage=ref('点击一个编号，把它放入哈希表。');
 function resetHash(){slots.value=Array(capacity.value).fill(null);hashPath.value=[];hashMessage.value='点击一个编号，把它放入哈希表。';}
@@ -30,23 +100,53 @@ function chooseToken(i:number){
 }
 function reset(){tokenIds.value=[0,1,2,3,4];values.value=[7,3,5,3,1];swaps.value=0;prefix.value=1;selected.value=undefined;insertMessage.value='左侧第一个元素构成有序区。';}
 const groups=computed(()=>partitionValues(values.value,pivot.value));
-const points=[{x:90,y:50},{x:30,y:150},{x:150,y:150},{x:90,y:245},{x:225,y:245}];
+const points=graphStations;
 </script>
 <template>
 <section class="concept-playground" :aria-label="conceptTitles[concept]">
- <header><small>PLEX · CONCEPT PLAYGROUND</small><h3>{{conceptTitles[concept]}}</h3><p>自由尝试，观察变化；没有分数，也不影响继续阅读。</p></header>
+ <header><h3>{{conceptTitles[concept]}}</h3><p>{{hint}}</p></header>
  <template v-if="concept==='graph'||concept==='traversal'">
-  <div class="concept-graph-row"><svg viewBox="0 0 270 295" role="img" aria-label="五个顶点的无向图"><line v-for="[a,b] in edges" :key="a+'-'+b" :x1="points[a].x" :y1="points[a].y" :x2="points[b].x" :y2="points[b].y"/><g v-for="(p,i) in points" :key="i" :class="{visited:concept==='traversal'&&walk.order.includes(i),current:concept==='traversal'&&walk.current===i}"><circle :cx="p.x" :cy="p.y" r="20"/><text :x="p.x" :y="p.y+5" text-anchor="middle">{{names[i]}}</text></g></svg>
-   <div v-if="concept==='graph'" class="concept-pairs"><p>点击航线按钮添加或删除无向边：</p><button v-for="[a,b] in pairs" :key="a+'-'+b" :aria-pressed="!!matrix[a][b]" @click="toggle(a,b)">{{names[a]}} ↔ {{names[b]}}</button><p>当前 {{edges.length}} 条边 · 邻接矩阵对称，主对角线为 0。</p></div>
+  <div class="concept-graph-row">
+   <GraphOrbitMap v-if="concept==='graph' && !flatGraph" :edges="edges" :selected="firstStation" :changed="changedRoute" @select="chooseStation" @unavailable="flatGraph=true"/>
+   <svg v-else viewBox="0 0 280 210" :role="concept==='graph' ? 'group' : 'img'" aria-label="五座驿站的双向航线图">
+     <line v-for="[a,b] in edges" :key="a+'-'+b" :class="{'changed-route':changedCell(a,b)}" :x1="points[a].x" :y1="points[a].y" :x2="points[b].x" :y2="points[b].y"/>
+     <g v-for="(p,i) in points" :key="i" :class="{visited:concept==='traversal'&&walk.order.includes(i),current:concept==='traversal'&&walk.current===i,'graph-station':concept==='graph',selected:firstStation===i}"
+        :role="concept==='graph' ? 'button' : undefined" :tabindex="concept==='graph' ? 0 : undefined" :aria-label="concept==='graph' ? '驿站 '+p.name : undefined" :aria-pressed="concept==='graph' ? firstStation===i : undefined"
+        @click="concept==='graph' && chooseStation(i)" @keydown.enter.prevent="concept==='graph' && chooseStation(i)" @keydown.space.prevent="concept==='graph' && chooseStation(i)">
+       <circle :cx="p.x" :cy="p.y" r="21"/><text :x="p.x" :y="p.y+6" text-anchor="middle">{{p.name}}</text>
+     </g>
+   </svg>
+   <p v-if="concept==='graph'" class="graph-status" role="status">{{graphStatus}}</p>
    <div v-else><label>遍历方式 <select v-model="kind" @change="step=0"><option value="bfs">BFS · 队列，先到先访问</option><option value="dfs">DFS · 栈，后进先访问</option></select></label><label>起点 <select v-model.number="start" @change="step=0"><option v-for="(name,i) in names" :key="i" :value="i">{{name}}</option></select></label><p>邻居按字母顺序安排；DFS 入栈时反向压入，保证 A 的 B 分支先被访问。</p><p>已访问：{{walk.order.map(i=>names[i]).join(' → ')||'尚未出发'}}</p><p>{{kind==='bfs'?'队列（左侧先出）':'栈（右侧先出）'}}：{{walk.pending.map(i=>names[i]).join(' · ')||'空'}}</p><button :disabled="step===0" @click="step--">退一步</button><button :disabled="step>=traversal.length-1" @click="step++">访问下一个顶点</button><button @click="step=0">重新出发</button></div>
   </div>
-  <div v-if="concept==='graph'" class="concept-representations"><table><caption>邻接矩阵</caption><thead><tr><th></th><th v-for="n in names" :key="n">{{n}}</th></tr></thead><tbody><tr v-for="(row,a) in matrix" :key="a"><th>{{names[a]}}</th><td v-for="(v,b) in row" :key="b" :class="{filled:v}">{{v}}</td></tr></tbody></table><div><h4>邻接表</h4><p v-for="(row,a) in matrix" :key="a">{{names[a]}} → {{row.flatMap((v,i)=>v?[names[i]]:[]).join('、')||'空'}}</p></div></div>
+  <div v-if="concept==='graph'" class="concept-representations"><table><caption>邻接矩阵</caption><thead><tr><th></th><th v-for="n in names" :key="n" scope="col">{{n}}</th></tr></thead><tbody><tr v-for="(row,a) in matrix" :key="a"><th scope="row">{{names[a]}}</th><td v-for="(v,b) in row" :key="b" :class="{filled:v,'changed-cell':changedCell(a,b)}">{{v}}</td></tr></tbody></table><div><h4>邻接表</h4><p v-for="(row,a) in matrix" :key="a" :class="{'changed-row':changedRoute?.from===a||changedRoute?.to===a}">{{names[a]}} → {{row.flatMap((v,i)=>v?[names[i]]:[]).join('、')||'空'}}</p></div></div>
  </template>
- <template v-else-if="concept==='binary'||concept==='insertion'">
+ <template v-else-if="concept==='binary'">
+  <div class="binary-spatial-controls">
+    <p role="status">{{binaryFound ? `找到目标 ${target}，下标是 ${search.mid}。` : search.mid<0 ? '区间为空，目标不在数组中。' : `查找区间 [${search.left}, ${search.right}] · 点亮起的中间格 ${array[search.mid]} 来比较。`}}</p>
+    <label>目标值 {{target}} <input v-model.number="target" aria-label="目标值" type="range" min="0" max="14" @input="step=0;binaryFound=false"/></label>
+    <button type="button" :disabled="step===0 && !binaryFound" @click="binaryFound ? binaryFound=false : step--">退一步</button>
+    <button type="button" :disabled="search.mid<0 || binaryFound" @click="compareMiddle">比较中间格</button>
+    <button type="button" @click="setBinaryView(0, 0)">视角回正</button>
+  </div>
+  <div ref="binaryMap" class="binary-spatial-map" aria-label="拖动旋转立体二分查找格"
+    @pointerdown="startBinaryDrag" @pointermove="moveBinaryDrag" @pointerup="endBinaryDrag"
+    @pointercancel="endBinaryDrag" @lostpointercapture="endBinaryDrag" @click.capture="guardBinaryClick">
+    <div class="binary-spatial-row">
+      <button v-for="(value,index) in array" :key="index" type="button"
+        class="binary-spatial-block"
+        :class="{ 'binary-discarded': index<search.left || index>search.right, 'binary-middle': index===search.mid, 'binary-found': binaryFound && index===search.mid }"
+        :disabled="index!==search.mid || binaryFound"
+        :aria-label="`比较下标 ${index}，数值 ${value}`"
+        @click="compareMiddle">
+        <small>{{index}}</small>{{value}}
+      </button>
+    </div>
+  </div>
+ </template>
+ <template v-else-if="concept==='insertion'">
   <label>目标值 {{target}}<input v-model.number="target" aria-label="目标值" type="range" min="0" max="14" @input="step=0;inserted=false"/></label>
-  <div v-if="concept==='binary'" class="concept-tokens"><span v-for="(v,i) in array" :key="i" :class="{discarded:i<search.left||i>search.right,current:i===search.mid}"><small>{{i}}</small>{{v}}</span></div>
-  <template v-if="concept==='binary'"><p role="status">{{search.found>=0?`找到目标：索引 ${search.found}`:search.mid<0?'区间为空，目标不在数组中。':`当前区间 [${search.left}, ${search.right}]，中点 ${search.mid} 的值是 ${array[search.mid]}。`}}</p><button :disabled="step===0" @click="step--">上一次比较</button><button :disabled="step>=binary.length-1" @click="step++">比较并缩小区间</button><p>换一个不在数组中的目标值，观察区间何时变成空集。</p></template>
-  <template v-else><label><input v-model="side" type="checkbox" @change="inserted=false"/> 放到相同元素的右侧（关闭时放到左侧）</label><div class="concept-tokens"><template v-for="(v,i) in array" :key="i"><span v-if="i===position" class="insertion-marker">{{inserted?target:'↓'}}</span><span>{{v}}</span></template><span v-if="position===array.length" class="insertion-marker">{{inserted?target:'↓'}}</span></div><p>插入下标 {{position}}。对比目标为 3 时，两种边界的区别。</p><button @click="inserted=!inserted">{{inserted?'收回新元素':'放入新元素'}}</button></template>
+  <label><input v-model="side" type="checkbox" @change="inserted=false"/> 放到相同元素的右侧（关闭时放到左侧）</label><div class="concept-tokens"><template v-for="(v,i) in array" :key="i"><span v-if="i===position" class="insertion-marker">{{inserted?target:'↓'}}</span><span>{{v}}</span></template><span v-if="position===array.length" class="insertion-marker">{{inserted?target:'↓'}}</span></div><p>插入下标 {{position}}。对比目标为 3 时，两种边界的区别。</p><button @click="inserted=!inserted">{{inserted?'收回新元素':'放入新元素'}}</button>
  </template>
  <template v-else-if="concept==='hash'">
   <label>槽位数 {{capacity}}<input v-model.number="capacity" type="range" min="5" max="11" aria-label="槽位数" @input="resetHash"/></label><div class="concept-pairs"><button v-for="key in [12,19,26,33,7,14,21]" :key="key" :disabled="slots.includes(key)" @click="addKey(key)">投放 {{key}}</button></div><div class="concept-tokens"><span v-for="(v,i) in slots" :key="i" :class="{current:hashPath.includes(i)}"><small>槽 {{i}}</small>{{v??'空'}}</span></div><p role="status">{{hashMessage}}</p><p>这是开放寻址中的线性探测。改变槽位数会清空表，方便比较同一组编号的碰撞情况。</p><button @click="resetHash">清空哈希表</button>
