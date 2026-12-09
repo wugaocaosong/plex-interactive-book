@@ -55,7 +55,8 @@ for (const width of [1440, 820, 390]) {
 }
 
 test('cover drag opens only one section and edge drag crosses section boundaries',async({page})=>{
-  await page.goto('/')
+  await page.setViewportSize({width:820,height:1000})
+  await page.goto('/read/cover')
   const cover=page.locator('.cover-book');await expect(cover).toBeVisible()
   const box=(await cover.boundingBox())!
   await page.mouse.move(box.x+box.width-20,box.y+box.height*.6);await page.mouse.down()
@@ -65,7 +66,7 @@ test('cover drag opens only one section and edge drag crosses section boundaries
   const drag=await edge(page,'next')
   await page.mouse.move(drag.box.x-15,drag.y,{steps:25});await page.mouse.up()
   await expect(page.locator('.reader')).not.toHaveAttribute('data-section',initial!)
-  await ready(page);await expect(page.locator('.section-heading h1')).toHaveText('版权与来源')
+  await ready(page);await expect(page.locator('.section-heading h1')).toHaveText('献给每一位探索者')
   const back=await edge(page,'previous')
   await page.mouse.move(back.box.x+back.box.width+15,back.y,{steps:25});await page.mouse.up()
   await expect(page.locator('.reader')).toHaveAttribute('data-section',initial!)

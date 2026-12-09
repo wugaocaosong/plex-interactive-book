@@ -1,7 +1,8 @@
 import { createServer, request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
+import { stat, readFile } from "node:fs/promises";
+import { authorize, getSession, sessionAction } from './book-session.mjs';
 import { resolve, relative, extname, isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
 import { previewRootToken } from './preview-health.mjs';
@@ -31,6 +32,7 @@ const mime = {
 export function createStaticServer(
   root,
   apiTarget = process.env.PLEX_API_TARGET ?? "http://127.0.0.1:5100",
+  { gated = true } = {},
 ) {
   root = resolve(root);
   const target = apiTarget && apiTarget !== "off" ? new URL(apiTarget) : null;
@@ -45,11 +47,35 @@ export function createStaticServer(
   )
     throw Error("PLEX_API_TARGET must be a fixed HTTP(S) origin, or off");
   return createServer(async (request, response) => {
+    let url;try{url=new URL(request.url,'http://localhost');}catch{return response.writeHead(400).end();}
+    const path = url.pathname;
+    const session = gated && getSession(request);
+    if (gated && ['/__plex/login','/__plex/register','/__plex/logout'].includes(path)) {
+      return sessionAction(request,response,target,path,session);
+    }
     if (request.url === '/__plex/health') {
       response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-      response.end(JSON.stringify({ app: 'plex-interactive-book', rootToken: previewRootToken(root) }));
+      const build=await readFile(resolve(root,'book-build.json'),'utf8').then(JSON.parse).catch(()=>null);
+      response.end(JSON.stringify({ app: 'plex-interactive-book', rootToken: previewRootToken(root), build }));
       return;
     }
+    const gateAsset = /^\/gate\/[a-zA-Z0-9_-]+\.(?:js|css|jpg|woff2)$/.test(path);
+    const bootstrap = ['/sign-in','/manage'].includes(path);
+    if (gated && !gateAsset && path !== '/sign-in') {
+      const document = (request.headers.accept||'').includes('text/html') || path === '/' || path === '/manage';
+      if (session) {
+        try { await authorize(session,target,document); }
+        catch(error) {
+          if(error.status !== 401) return response.writeHead(503,{'Cache-Control':'no-store'}).end('PLEX account service unavailable');
+        }
+      }
+      if (!getSession(request)) {
+        if(document) return response.writeHead(302,{'Location':'/sign-in?next='+encodeURIComponent(path+url.search),'Cache-Control':'no-store'}).end();
+        return response.writeHead(401,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({code:40101,message:'请先登录 PLEX'}));
+      }
+      if(path === '/manage' && !['admin','teacher'].includes(session.user.role)) return response.writeHead(403).end('需要教师或管理员账号');
+    }
+    if (gated && bootstrap) request.url='/gate/index.html';
     if (request.url === "/api" || request.url?.startsWith("/api/")) {
       const unavailable = () => {
         if (response.destroyed || response.writableEnded) return;
@@ -79,6 +105,12 @@ export function createStaticServer(
       delete headers.connection;
       delete headers["proxy-authorization"];
       delete headers.cookie;
+      if (gated && session) {
+        if(request.headers['x-plex-account'] && request.headers['x-plex-account']!==String(session.user.id)) return response.writeHead(401).end();
+        if (!['GET','HEAD'].includes(request.method) && request.headers.origin && request.headers.origin !== 'http://'+request.headers.host && request.headers.origin !== 'https://'+request.headers.host) return response.writeHead(403).end();
+        if (path.startsWith('/api/v1/auth/')) return response.writeHead(403).end();
+        headers.authorization='Bearer '+session.access;
+      }
       const proxy = (target.protocol === "https:" ? httpsRequest : httpRequest)(
         {
           protocol: target.protocol,
@@ -140,10 +172,16 @@ export function createStaticServer(
     for (const file of candidates) {
       const info = await stat(file).catch(() => null);
       if (!info?.isFile()) continue;
+      if(gated && extname(file)==='.html' && !bootstrap && session) {
+        const user=JSON.stringify(session.user).replace(/</g,'\\u003c');
+        const html=(await readFile(file,'utf8')).replace('<head>',()=>'<head><script>window.__PLEX_BOOK_SESSION__=true;sessionStorage.setItem("plex-account",JSON.stringify('+user+'));sessionStorage.removeItem("plex-session");</script>');
+        response.writeHead(200,{'Content-Type':mime['.html'],'Cache-Control':'private, no-store','Vary':'Cookie'});
+        return response.end(request.method==='HEAD'?undefined:html);
+      }
       response.writeHead(200, {
         "Content-Type": mime[extname(file)] || "application/octet-stream",
         "Content-Length": info.size,
-        "Cache-Control": "no-cache",
+        "Cache-Control": gated && !gateAsset ? "private, no-store" : "no-cache",
         "X-Content-Type-Options": "nosniff",
       });
       if (request.method === "HEAD") response.end();
@@ -164,7 +202,7 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 ) {
-  const root = resolve(import.meta.dirname, "../web/.vitepress/dist");
+  const root = resolve(process.env.PLEX_BOOK_DIST || resolve(import.meta.dirname, "../web/.vitepress/dist"));
   const args = process.argv.slice(2);
   const port = Number(args[0] === "--port" ? args[1] : 5190);
   if (!Number.isInteger(port) || port < 1024 || port > 65535)

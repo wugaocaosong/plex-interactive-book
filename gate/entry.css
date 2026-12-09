@@ -1,0 +1,57 @@
+:root{--blue:#244aff;--ink:#101011;--paper:#f7f3e8}body{background:var(--ink)}
+.entry{position:relative;isolation:isolate;background:var(--ink);padding:clamp(28px,5vh,62px) 4vw;overflow:hidden;color:var(--ink)}
+.window{position:relative;isolation:isolate;overflow:visible;width:min(1180px,94vw);grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);background:transparent;box-shadow:none;border:0;border-radius:0;align-items:stretch}
+.showcase{z-index:1;position:relative;display:flex;padding:0;margin:0 -5.5% 0 0;min-height:485px;background:var(--blue);color:var(--paper);clip-path:polygon(0 4%,14% 6%,10% 0,38% 4%,99% 1%,91% 54%,94% 52%,81% 100%,29% 96%,0 100%,3% 78%,0 79%,2% 36%,0 39%)}
+.stage,.strip,.strip figure{height:100%}.strip figure{position:relative;display:grid;align-items:center;background:var(--blue);padding:0}.strip img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;display:block}.strip figure:not(:first-child) img{width:86%;height:auto;justify-self:center;outline:3px solid var(--paper);box-shadow:8px 8px var(--ink);transform:rotate(-3deg)}
+.strip figcaption{position:absolute;left:8%;bottom:12%;margin:0;background:var(--ink);color:var(--paper);font:900 clamp(16px,2vw,30px)/1.2 system-ui;padding:.2em .5em;transform:rotate(-3deg)}.strip figure:first-child figcaption{display:none}
+.showcase nav{position:absolute;left:9%;bottom:6%;z-index:2;display:flex;gap:8px}.showcase nav button{width:25px;height:19px;border:3px solid white;transform:skewX(-16deg);background:#101011}.showcase button[aria-current=true]{background:white}
+.window form{position:relative;z-index:2;align-content:center;gap:15px;margin:9px 0 10px -4%;padding:clamp(34px,5.2vw,78px) clamp(28px,4.6vw,70px) clamp(30px,4.8vw,72px) clamp(46px,6vw,88px);isolation:isolate}
+.window form:before{content:'';position:absolute;inset:0;z-index:-1;background:var(--paper);clip-path:polygon(11% 5%,62% 1%,64% 4%,99% 0,96% 14%,100% 12%,96% 51%,100% 48%,95% 94%,43% 100%,2% 96%,6% 79%,0 82%,6% 54%,2% 57%)}
+.wordmark{display:flex;align-items:center;gap:12px;color:var(--ink);font:1000 italic clamp(22px,3vw,40px)/1 system-ui;letter-spacing:-.07em}.wordmark small{font:800 clamp(11px,1.1vw,16px)/1.4 system-ui;letter-spacing:.08em;border-left:3px solid var(--ink);padding-left:12px}
+.window h2{color:var(--ink);white-space:nowrap;font:1000 clamp(28px,3.25vw,51px)/1.25 system-ui;letter-spacing:-.055em;margin:8px 0 15px;display:flex;align-items:center;gap:2px}
+.window h2 span{display:inline-block}.window h2 .glyph{padding:0 .05em;color:var(--paper);background:var(--ink);transform:rotate(4deg)}.window h2 .glyph:nth-child(even){background:var(--blue);transform:rotate(-6deg)}
+.window label{font-size:clamp(15px,1.4vw,20px);font-weight:850;gap:6px}.window input{width:100%;border:2px solid var(--ink);border-radius:0;background:#fffdf8;box-shadow:0 3px var(--paper),0 5px var(--ink);padding:8px 12px;min-height:42px}
+.window .primary{position:relative;margin:9px 5px 2px 0;color:white;background:var(--blue);font-size:clamp(18px,2vw,28px);font-weight:900;border-radius:0;box-shadow:6px 6px var(--ink);transform:skewX(-9deg);line-height:1.25;min-height:46px}
+.window .primary span{display:inline-block;transform:skewX(9deg)}.primary:hover{background:#1634c8}.window .link{justify-self:center;text-decoration:underline;text-underline-offset:5px;color:var(--ink);font-weight:800}
+.admin-entry{color:var(--paper);font-weight:800;text-underline-offset:5px;right:3vw;bottom:2vh}.window [role=alert]{color:#302a87}.window button:focus-visible,.window input:focus-visible,.entry a:focus-visible{outline:3px solid var(--blue);outline-offset:4px}.showcase nav button:focus-visible{outline-color:white}
+.sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+@media(max-width:680px){.entry{padding:18px 12px 45px}.window{width:min(470px,100%);grid-template-columns:1fr}.showcase{order:0;min-height:0;height:clamp(115px,23vh,180px);margin:0 3% -7px;clip-path:polygon(0 3%,32% 6%,30% 0,100% 3%,94% 100%,5% 91%)}.strip figure:first-child img{object-position:50% 45%}.strip figure:not(:first-child) img{width:auto;max-width:70%;height:85%}.showcase nav{left:6%;bottom:14%}.showcase nav button{width:20px;height:14px}.window form{margin:0;gap:10px;padding:24px 30px 32px 34px}.window form:before{clip-path:polygon(2% 1%,92% 0,90% 3%,100% 2%,98% 97%,35% 100%,0 97%,2% 40%,0 42%)}.window h2{margin:4px 0 8px;font-size:36px}.window label{font-size:15px}.window .primary{font-size:20px}.admin-entry{position:absolute;bottom:10px}}
+
+/* Keep the registration actions in view without trapping zoom or a software keyboard. */
+.entry-register { padding-block:20px 42px; overflow:visible }
+.entry-register .window form {gap:10px; padding-block:38px; margin-block:0}
+.entry-register .window h2 {margin:4px 0 6px}
+.entry-register .showcase {min-height:0}
+.entry-register .stage {position:absolute;inset:0}
+.entry-register .window label {font-size:16px;gap:3px}
+.entry-register .primary {margin-top:4px}
+.entry-register .window [role=alert] {font-size:13px;line-height:1.35}
+@media(max-width:680px){
+  .entry-register {padding:8px 12px 34px}
+  .entry-register .showcase {height:clamp(58px,14dvh,130px)}
+  .entry-register .window form {padding:20px 30px 24px;gap:8px}
+  .entry-register .window h2 {font-size:clamp(26px,8vw,35px)}
+  .entry-register .window input {font-size:16px;padding:6px 10px;min-height:40px}
+}
+@media(max-height:600px) and (min-width:681px){
+  .entry-register .window form {padding-block:22px;gap:6px}
+  .entry-register .wordmark {font-size:22px}
+  .entry-register .window h2 {font-size:29px;margin:0}
+}
+@media(max-height:520px) and (max-width:680px){
+  .entry-register .showcase {display:none}
+  .entry-register .window form {gap:4px;padding-block:15px}
+}
+
+@media(min-width:681px) and (max-height:500px){
+  .entry-register {padding:6px 12px 26px}
+  .entry-register .window {width:min(900px,98vw);grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr)}
+  .entry-register .window form {grid-template-columns:1fr 1fr;gap:5px 12px;padding:18px 38px 19px 48px}
+  .entry-register .wordmark,.entry-register h2,.entry-register label:nth-of-type(1),.entry-register .primary,.entry-register .link,.entry-register [role=alert] {grid-column:1/-1}
+  .entry-register .window h2 {font-size:25px}
+  .entry-register .wordmark {font-size:18px}
+  .entry-register .window label {font-size:14px;min-width:0}
+  .entry-register .window input {min-height:34px;padding:4px 6px}
+  .entry-register .primary {font-size:18px;min-height:36px;padding:4px}
+  .entry-register .link {padding:2px}
+}

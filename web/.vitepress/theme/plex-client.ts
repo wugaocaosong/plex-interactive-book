@@ -3,6 +3,7 @@ export interface PlexAccount {
   id: number;
   username: string;
   real_name?: string;
+  role?: string;
 }
 export interface TutorContext {
   task_source: string;
@@ -61,6 +62,7 @@ async function request<T>(
       method,
       headers: {
         "Content-Type": "application/json",
+        ...(account()?.id ? {"X-Plex-Account":String(account()?.id)} : {}),
         ...(token ? { Authorization: "Bearer " + token } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -92,6 +94,10 @@ export async function plex<T>(
   method = body === undefined ? "GET" : "POST",
   signal?: AbortSignal,
 ): Promise<T> {
+  if ((window as Window & {__PLEX_BOOK_SESSION__?:boolean}).__PLEX_BOOK_SESSION__) {
+    try { return await request<T>(path,body,method,undefined,signal); }
+    catch(error){if(error instanceof PlexError && error.status===401) location.assign('/sign-in?next='+encodeURIComponent(location.pathname+location.search+location.hash));throw error;}
+  }
   if (!tokens().access_token)
     throw new PlexError("请先在学习起点登录 PLEX 学生账号。", 401);
   try {
@@ -125,7 +131,7 @@ export async function plex<T>(
 }
 export async function login(username: string, password: string) {
   const value = await request<
-    PlexAccount & {
+    Omit<PlexAccount,'role'> & {
       role: string | { name: string };
       access_token: string;
       refresh_token: string;
@@ -156,6 +162,9 @@ export async function login(username: string, password: string) {
 }
 export async function logout() {
   await flushLearning();
+  if ((window as Window & {__PLEX_BOOK_SESSION__?:boolean}).__PLEX_BOOK_SESSION__) {
+    const response=await fetch("/__plex/logout",{method:"POST"});if(!response.ok)throw Error("退出失败，请重试");sessionStorage.removeItem(accountKey);sessionStorage.removeItem(tokenKey);location.assign("/sign-in");return;
+  }
   let notice = "";
   try {
     await plex("/auth/logout", { refresh_token: tokens().refresh_token });

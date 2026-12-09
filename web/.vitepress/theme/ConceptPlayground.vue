@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import {computed,onBeforeUnmount,ref} from 'vue';
+import {bookEvent,learningPrompt} from './book-activity';
+import {computed,onMounted,onBeforeUnmount,ref} from 'vue';
 import GraphOrbitMap from './GraphOrbitMap.vue';
 import {adjacency,traversalFrames,binaryFrames,insertionIndex,hashInsert,inversions,partitionValues,conceptTitles,conceptEntries,graphStations,initialGraphEdges,type ConceptId} from './concept-activities';
 const props=defineProps<{concept:ConceptId}>();
 const hint = computed(() => conceptEntries.find(entry => entry.id === props.concept)?.hint);
+onMounted(()=>{if(['binary','graph'].includes(props.concept))bookEvent('start',props.concept);});
+const prediction=ref(''),reflection=ref('');
+const notes=['mid = (left + right) // 2','if a[mid] == target: return mid','if a[mid] < target: left = mid + 1','else: right = mid - 1'];
 const names=graphStations.map(station => station.name);
 const edges=ref([...initialGraphEdges]);
 const matrix=computed(()=>adjacency(names.length,edges.value));
@@ -20,6 +24,7 @@ function chooseStation(station:number) {
   if (index < 0) edges.value.push([from,to]);
   else edges.value.splice(index,1);
   changedRoute.value = {from,to,connected:index < 0};
+  bookEvent('complete','graph');learningPrompt('graph-edge','为什么加一条双向航线，矩阵里会同时改变两个位置？');
 }
 function changedCell(row:number,column:number) {
   const route = changedRoute.value;
@@ -35,7 +40,7 @@ const graphStatus = computed(() => {
 const kind=ref<'bfs'|'dfs'>('bfs'),start=ref(0),step=ref(0);
 const traversal=computed(()=>traversalFrames(5,edges.value,start.value,kind.value));
 const walk=computed(()=>traversal.value[Math.min(step.value,traversal.value.length-1)]);
-const array=[1,3,3,5,7,9,11,13],target=ref(7),side=ref(false),inserted=ref(false);
+const array=props.concept==='binary'?Array.from({length:16},(_,i)=>i+1):[1,3,3,5,7,9,11,13],target=ref(props.concept==='binary'?11:7),side=ref(false),inserted=ref(false);
 const binary=computed(()=>binaryFrames(array,target.value));
 const search=computed(()=>binary.value[Math.min(step.value,binary.value.length-1)]);
 const binaryFound = ref(false);
@@ -80,8 +85,8 @@ onBeforeUnmount(() => {
   binaryReader?.style.removeProperty('--binary-pitch');
 });
 function compareMiddle() {
-  if (search.value.found >= 0) binaryFound.value = true;
-  else if (search.value.mid >= 0) step.value++;
+  if (search.value.found >= 0) {binaryFound.value=true;bookEvent('complete','binary');}
+  else if(search.value.mid>=0){step.value++;if(step.value===1)learningPrompt('binary-first','你凭什么确定目标不在刚折下的那一半？');if(search.value.mid<0)bookEvent('complete','binary');}
 }
 const position=computed(()=>insertionIndex(array,target.value,side.value));
 const slots=ref<(number|null)[]>(Array(7).fill(null)),capacity=ref(7),hashPath=ref<number[]>([]),hashMessage=ref('点击一个编号，把它放入哈希表。');
@@ -122,9 +127,10 @@ const points=graphStations;
   <div v-if="concept==='graph'" class="concept-representations"><table><caption>邻接矩阵</caption><thead><tr><th></th><th v-for="n in names" :key="n" scope="col">{{n}}</th></tr></thead><tbody><tr v-for="(row,a) in matrix" :key="a"><th scope="row">{{names[a]}}</th><td v-for="(v,b) in row" :key="b" :class="{filled:v,'changed-cell':changedCell(a,b)}">{{v}}</td></tr></tbody></table><div><h4>邻接表</h4><p v-for="(row,a) in matrix" :key="a" :class="{'changed-row':changedRoute?.from===a||changedRoute?.to===a}">{{names[a]}} → {{row.flatMap((v,i)=>v?[names[i]]:[]).join('、')||'空'}}</p></div></div>
  </template>
  <template v-else-if="concept==='binary'">
-  <div class="binary-spatial-controls">
+  <div class="handbook-spread"><article><h4>在 16 个星标里找 {{target}}</h4><p>星标从小到大排列。先比较中点，再决定哪一段还值得找。</p><label>第一次比较后，你会保留哪一边？<input v-model="prediction" placeholder="写下预测"/></label>
+<pre aria-label="二分查找步骤"><code v-for="(line,i) in notes" :key="line" class="code-line" :class="{'active-line':i===(binaryFound?1:step===0?0:array[binary[step-1]?.mid]<target?2:3)}">{{line}}</code></pre><label>为什么可以排除另一半？<input v-model="reflection" placeholder="用自己的话解释"/></label></article><div><h4>折页星标序列</h4><div class="binary-spatial-controls">
     <p role="status">{{binaryFound ? `找到目标 ${target}，下标是 ${search.mid}。` : search.mid<0 ? '区间为空，目标不在数组中。' : `查找区间 [${search.left}, ${search.right}] · 点亮起的中间格 ${array[search.mid]} 来比较。`}}</p>
-    <label>目标值 {{target}} <input v-model.number="target" aria-label="目标值" type="range" min="0" max="14" @input="step=0;binaryFound=false"/></label>
+    <label>目标值 {{target}} <input v-model.number="target" aria-label="目标值" type="range" min="0" max="17" @input="step=0;binaryFound=false"/></label>
     <button type="button" :disabled="step===0 && !binaryFound" @click="binaryFound ? binaryFound=false : step--">退一步</button>
     <button type="button" :disabled="search.mid<0 || binaryFound" @click="compareMiddle">比较中间格</button>
     <button type="button" @click="setBinaryView(0, 0)">视角回正</button>
@@ -143,7 +149,7 @@ const points=graphStations;
       </button>
     </div>
   </div>
- </template>
+ </div></div></template>
  <template v-else-if="concept==='insertion'">
   <label>目标值 {{target}}<input v-model.number="target" aria-label="目标值" type="range" min="0" max="14" @input="step=0;inserted=false"/></label>
   <label><input v-model="side" type="checkbox" @change="inserted=false"/> 放到相同元素的右侧（关闭时放到左侧）</label><div class="concept-tokens"><template v-for="(v,i) in array" :key="i"><span v-if="i===position" class="insertion-marker">{{inserted?target:'↓'}}</span><span>{{v}}</span></template><span v-if="position===array.length" class="insertion-marker">{{inserted?target:'↓'}}</span></div><p>插入下标 {{position}}。对比目标为 3 时，两种边界的区别。</p><button @click="inserted=!inserted">{{inserted?'收回新元素':'放入新元素'}}</button>

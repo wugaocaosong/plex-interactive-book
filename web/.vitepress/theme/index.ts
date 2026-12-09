@@ -25,3 +25,5 @@ import './adventure.css';
 import './stellar-redesign.css';
 
 import './book-material.css';
+import './handbook.css';
+import './paper-layout.css';
