@@ -61,6 +61,12 @@ export interface ActivityRecord {
 export interface SavedBookmark extends ReadingLocator {
   id?:string;groupId?:string;tags?:string[];importance?:string;createdAt?:string;
   title: string;
+  /** 定位处正文摘录，便于在书签列表里辨认 */
+  excerpt?: string;
+  /** 书签分类（三分类） */
+  tag?: BookmarkTag;
+  /** 打书签时写的一句备注 */
+  note?: string;
 }
 export interface SearchEntry {
   id: string;
@@ -82,10 +88,40 @@ export interface ReaderPreferences {
   width: "narrow" | "standard" | "wide";
   split: number;
 }
+export type MarkColor = "yellow" | "green" | "blue" | "pink" | "violet";
+
+/** 结构化学习笔记的固定栏目（笔记脚手架） */
+export interface NoteScaffold {
+  core: string; analogy: string; doubt: string; example: string; restate: string;
+}
+export const BLANK_SCAFFOLD: NoteScaffold = {
+  core: "", analogy: "", doubt: "", example: "", restate: "",
+};
+export const SCAFFOLD_FIELDS: { key: keyof NoteScaffold; label: string; hint: string }[] = [
+  { key: "core", label: "核心概念提炼", hint: "这一页最重要的概念，用一两句话说清" },
+  { key: "analogy", label: "我的理解 / 类比", hint: "像查字典、整理扑克牌…它让你想到什么" },
+  { key: "doubt", label: "遇到的困惑", hint: "哪里还没想通？写下来等弄懂" },
+  { key: "example", label: "新想到的例子 / 迁移想法", hint: "生活里还有哪里用到了它" },
+  { key: "restate", label: "自我检测", hint: "我能不能用自己的话复述一遍？" },
+];
+/** 书签分类：重点掌握 / 存疑待查 / 拓展思考 */
+export type BookmarkTag = "mastered" | "doubt" | "extend";
+export const BOOKMARK_TAGS: {
+  key: BookmarkTag; label: string; icon: string; hint: string;
+}[] = [
+  { key: "mastered", label: "重点掌握", icon: "✅", hint: "核心概念、必背知识点" },
+  { key: "doubt", label: "存疑待查", icon: "❓", hint: "看不懂、有疑问的内容" },
+  { key: "extend", label: "拓展思考", icon: "⭐", hint: "感兴趣、想延伸探究的内容" },
+];
+
 export interface AnnotationRecord {
   id: string;
   sectionId: string;
   kind: "highlight" | "underline" | "note";
+  /** 标记颜色；旧的批注没有这个字段，按黄色处理 */
+  color?: MarkColor;
+  /** 结构化学习笔记（页面笔记脚手架） */
+  scaffold?: NoteScaffold;
   start: ReadingLocator;
   end: ReadingLocator;
   exact: string;

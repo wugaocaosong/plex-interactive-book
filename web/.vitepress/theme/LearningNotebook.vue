@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import type { AnnotationRecord, ReadingLocator } from "./types";
+import type { AnnotationRecord, MarkColor, ReadingLocator } from "./types";
+import { SCAFFOLD_FIELDS } from "./types";
 import {
   allLearning,
   getLearning,
@@ -25,14 +26,100 @@ const notes = ref<AnnotationRecord[]>([]),
   query = ref(""),
   kind = ref(""),
   chapter = ref(""),
+  tag = ref(""),
+  colorFilter = ref<MarkColor | "">(""),
   message = ref(""),
   pending = ref<Backup>(),
   conflicts = ref<{ id: string; value: unknown }[]>([]);
+
+const COLORS: { key: MarkColor; name: string; hint: string }[] = [
+  { key: "yellow", name: "重点", hint: "画重点" },
+  { key: "green", name: "懂了", hint: "看明白了" },
+  { key: "blue", name: "存疑", hint: "还没想通" },
+  { key: "pink", name: "易错", hint: "容易踩坑" },
+  { key: "violet", name: "灵感", hint: "冒出的想法" },
+];
+const colorOf = (note: AnnotationRecord) => note.color || "yellow";
+const colorCount = computed(() => {
+  const counts: Record<string, number> = {};
+  for (const note of notes.value) counts[colorOf(note)] = (counts[colorOf(note)] || 0) + 1;
+  return counts;
+});
+const manifest = ref<{ pages: { id: string; title: string; group?: string }[] }>();
+
+/* 章节标题映射：把 sectionId 显示成书里的真实页名 */
+function sectionTitle(id: string) {
+  const page = manifest.value?.pages.find((p) => p.id === id);
+  return page ? `${page.group ? page.group + " · " : ""}${page.title}` : id;
+}
+function sectionGroup(id: string) {
+  return manifest.value?.pages.find((p) => p.id === id)?.group || "";
+}
+
+/* 智能标签：根据笔记内容自动归类 */
+type NoteTag = "疑问" | "易错" | "重点" | "灵感" | "随记";
+function smartTag(note: AnnotationRecord): NoteTag {
+  const text = note.note + note.exact;
+  if (/[？?]\s*$|[？?]|为什么|怎么|如何|是什么|区别/.test(note.note))
+    return "疑问";
+  if (/错|坑|陷阱|注意|小心|误|卡|踩/.test(text)) return "易错";
+  if (/重点|记住|核心|关键|考点|必|重要/.test(text)) return "重点";
+  if (/灵感|想法|试试|可以加|不如|idea/i.test(note.note)) return "灵感";
+  return "随记";
+}
+const kindLabel: Record<string, string> = {
+  highlight: "高亮",
+  underline: "划线",
+  note: "批注",
+};
+function relativeTime(iso?: string) {
+  if (!iso) return "";
+  const time = new Date(iso).getTime();
+  if (Number.isNaN(time)) return "";
+  const minutes = Math.floor((Date.now() - time) / 60000);
+  if (minutes < 1) return "刚刚";
+  if (minutes < 60) return `${minutes} 分钟前`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} 小时前`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days} 天前`;
+  return new Date(iso).toLocaleDateString("zh-CN");
+}
+
+/* 统计 */
+const stats = computed(() => {
+  const chapters = new Set(notes.value.map((n) => n.sectionId));
+  return {
+    total: notes.value.length,
+    highlight: notes.value.filter((n) => n.kind === "highlight").length,
+    underline: notes.value.filter((n) => n.kind === "underline").length,
+    note: notes.value.filter((n) => n.kind === "note").length,
+    chapters: chapters.size,
+  };
+});
+
+/* 标签筛选计数 */
+const tagCounts = computed(() => {
+  const counts: Record<string, number> = {};
+  for (const note of notes.value) {
+    const t = smartTag(note);
+    counts[t] = (counts[t] || 0) + 1;
+  }
+  return counts;
+});
+
+const sorted = computed(() =>
+  [...notes.value].sort((a, b) =>
+    (b.updatedAt || "").localeCompare(a.updatedAt || ""),
+  ),
+);
 const filtered = computed(() =>
-  notes.value.filter(
+  sorted.value.filter(
     (n) =>
       (!kind.value || n.kind === kind.value) &&
+      (!colorFilter.value || colorOf(n) === colorFilter.value) &&
       (!chapter.value || n.sectionId === chapter.value) &&
+      (!tag.value || smartTag(n) === tag.value) &&
       (n.exact + n.note).includes(query.value),
   ),
 );
@@ -97,10 +184,21 @@ async function useConflict(record: { id: string; value: unknown }) {
   emit("changed");
   message.value = "已采用所选版本，原版本仍保留。设置在刷新后生效。";
 }
-onMounted(() => load().catch((e) => (message.value = String(e))));
+onMounted(() => {
+  load().catch((e) => (message.value = String(e)));
+  fetch("/book/manifest.json")
+    .then((r) => r.json())
+    .then((m) => (manifest.value = m))
+    .catch(() => {});
+});
 </script>
 <template>
   <div class="notebook">
+    <div class="nb-stats" v-if="stats.total">
+      <b>{{ stats.total }}</b> 条笔记 · 高亮 {{ stats.highlight }} · 划线
+      {{ stats.underline }} · 批注 {{ stats.note }} · 覆盖
+      <b>{{ stats.chapters }}</b> 章
+    </div>
     <div class="notebook-tools">
       <input
         v-model="query"
@@ -113,13 +211,45 @@ onMounted(() => load().catch((e) => (message.value = String(e))));
         <option value="note">批注</option></select
       ><select v-model="chapter" aria-label="笔记章节">
         <option value="">全部章节</option>
-        <option
-          v-for="id in [...new Set(notes.map((n) => n.sectionId))]"
-          :key="id"
-        >
-          {{ id }}
+        <option v-for="id in [...new Set(notes.map((n) => n.sectionId))]" :key="id" :value="id">
+          {{ sectionTitle(id) }}
         </option>
       </select>
+    </div>
+    <div class="nb-colors" role="group" aria-label="按颜色筛选">
+      <button
+        class="nb-color"
+        :class="{ on: colorFilter === '' }"
+        @click="colorFilter = ''"
+      >
+        全部颜色
+      </button>
+      <button
+        v-for="tone in COLORS"
+        :key="tone.key"
+        class="nb-color"
+        :class="{ on: colorFilter === tone.key }"
+        :title="tone.hint"
+        @click="colorFilter = colorFilter === tone.key ? '' : tone.key"
+      >
+        <span class="nb-color-dot" :class="'dot-' + tone.key" />
+        {{ tone.name }}
+        <b v-if="colorCount[tone.key]">{{ colorCount[tone.key] }}</b>
+      </button>
+    </div>
+    <div class="nb-tags" role="group" aria-label="智能标签筛选">
+      <button
+        class="nb-tag"
+        :class="{ active: tag === '' }"
+        @click="tag = ''"
+      >全部</button>
+      <button
+        v-for="(count, name) in tagCounts"
+        :key="name"
+        class="nb-tag"
+        :class="['nb-tag-' + name, { active: tag === name }]"
+        @click="tag = tag === name ? '' : name"
+      >{{ name }} {{ count }}</button>
     </div>
     <div class="execution-actions">
       <button
@@ -149,17 +279,32 @@ onMounted(() => load().catch((e) => (message.value = String(e))));
       ><button @click="pending = undefined">取消</button>
     </div>
     <p v-if="!filtered.length" class="empty-note">
-      选择正文即可高亮、划线或写下批注。
+      选择正文即可高亮、划线或写下批注；笔记会按内容自动归类到「疑问 / 易错 / 重点 / 灵感 / 随记」。
     </p>
     <article v-for="note in filtered" :key="note.id" class="note-card">
-      <small
-        >{{ note.sectionId }} · {{ note.kind }}
-        <b v-if="note.status === 'orphan'">待重新定位</b></small
-      >
+      <small class="note-meta">
+        <span class="nb-color-dot" :class="'dot-' + colorOf(note)" aria-hidden="true" />
+        <span class="note-page">{{ sectionTitle(note.sectionId) }}</span>
+        · {{ kindLabel[note.kind] || note.kind }}
+        <span class="nb-badge" :class="'nb-badge-' + smartTag(note)">{{ smartTag(note) }}</span>
+        <span v-if="relativeTime(note.updatedAt)" class="note-time">{{ relativeTime(note.updatedAt) }}</span>
+        <b v-if="note.status === 'orphan'">待重新定位</b>
+      </small>
       <blockquote>{{ note.exact }}</blockquote>
+      <div v-if="note.scaffold" class="note-scaffold">
+        <p
+          v-for="field in SCAFFOLD_FIELDS.filter(
+            (f) => (note.scaffold?.[f.key] || '').trim(),
+          )"
+          :key="field.key"
+        >
+          <b>{{ field.label }}：</b>{{ note.scaffold?.[field.key] }}
+        </p>
+      </div>
       <textarea
         v-model="note.note"
         aria-label="编辑笔记"
+        placeholder="写下你的想法…（含「？」自动归为疑问，含「错/坑」归为易错，含「重点」归为重点）"
         @change="save(note)"
       />
       <div class="execution-actions">

@@ -21,7 +21,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   position: [place: ReadingLocator];
   section: [page: BookPage];
-  select: [root: HTMLElement];
+  select: [root: HTMLElement, event?: MouseEvent];
   action: [event: MouseEvent];
 }>();
 const root = ref<HTMLElement>(),
@@ -249,7 +249,7 @@ defineExpose({ go, root, position, turnScreen });
     aria-label="连续正文"
     @scroll="scroll"
     @click="emit('action', $event)"
-    @mouseup="root && emit('select', root)"
+    @mouseup="root && emit('select', root, $event)"
     @keyup.shift="root && emit('select', root)"
   >
     <button class="study-load" :disabled="busy" @click="extend(-1)">

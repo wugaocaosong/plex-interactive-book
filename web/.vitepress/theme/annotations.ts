@@ -162,6 +162,7 @@ export function markRange(
   end: number,
   kind: string,
   id: string,
+  color?: string,
 ) {
   const pieces: { node: Text; start: number; end: number }[] = [];
   let offset = Number(element.dataset.start || 0);
@@ -185,7 +186,7 @@ export function markRange(
     range.setStart(piece.node, piece.start);
     range.setEnd(piece.node, piece.end);
     const mark = document.createElement("mark");
-    mark.className = `annotation-${kind}`;
+    mark.className = `annotation-${kind}` + (color ? ` mark-${color}` : "");
     mark.dataset.annotation = id;
     range.surroundContents(mark);
   }
@@ -210,6 +211,7 @@ export function decorateAnnotations(
         i === end ? note.end.offset : Infinity,
         note.kind,
         note.id,
+        note.color,
       );
   }
 }
