@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {bookEvent} from './book-activity';
 import { computed, onMounted, ref } from 'vue';
 import { getLearning, putLearning } from './learning-store';
 import { chapterLearning } from './chapter-learning';
@@ -45,12 +46,12 @@ function choose(i: number, j: number) {
     const old = indices(i);
     setValue(i, old.includes(j) ? old.filter(v => v !== j) : [...old, j].sort((a,b) => a-b));
   } else {
-    responses.value[i] = { value: j, submitted: true }; persist();
+    responses.value[i] = { value: j, submitted: true }; bookEvent(correctQuizAnswer(chapter.value.questions[i],j)?'correct':'incorrect',chapter.value.questions[i].id,props.chapter);persist();
   }
 }
 function submit(i: number) {
   if (locked(i) || !canSubmitQuizAnswer(chapter.value.questions[i], value(i))) return;
-  responses.value[i] = { value: responses.value[i]!.value, submitted: true }; persist();
+  responses.value[i] = { value: responses.value[i]!.value, submitted: true };bookEvent(correctQuizAnswer(chapter.value.questions[i],value(i))?'correct':'incorrect',chapter.value.questions[i].id,props.chapter);persist();
 }
 function move(i: number, position: number, delta: number) {
   if (locked(i)) return;

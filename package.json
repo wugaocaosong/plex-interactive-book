@@ -18,7 +18,7 @@
     "typecheck": "vue-tsc --noEmit",
     "check": "npm run typecheck && npm run check:content && npm run check:inputs && npm run check:learning && npm test",
     "build": "npm run assets && npm run check:content && npm run check:learning && vitepress build web",
-    "preview": "vitepress preview web --host 127.0.0.1 --port 5190",
+    "preview": "node scripts/serve-dist.mjs --port 5190",
     "serve:dist": "node scripts/serve-dist.mjs",
     "prepackage": "npm run build",
     "package": "python scripts/package-release.py",
@@ -43,6 +43,7 @@
     "@vueuse/core": "12.8.2",
     "codemirror": "6.0.2",
     "echarts": "6.1.0",
+    "embla-carousel": "^8.6.0",
     "h5p-standalone": "3.8.2",
     "html-to-image": "1.11.13",
     "katex": "0.16.22",
@@ -51,6 +52,7 @@
     "page-flip": "2.0.7",
     "pyodide": "314.0.7",
     "quarks.core": "0.17.1",
+    "reka-ui": "^2.12.0",
     "roughjs": "4.6.6",
     "shiki": "2.5.0",
     "three": "0.187.0",
@@ -66,7 +68,9 @@
     "@types/katex": "0.16.7",
     "@types/node": "24.7.2",
     "@types/three": "0.187.0",
+    "@vitejs/plugin-vue": "5.2.4",
     "typescript": "5.9.3",
+    "vite": "5.4.21",
     "vue-tsc": "3.1.1"
   }
 }

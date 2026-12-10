@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import MontyScene from "./MontyScene3D.vue";
 import { registerLearningFlush } from "./learning-flush";
+import {bookEvent,learningPrompt} from './book-activity';
 import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { getLearning, updateLearning } from "./learning-store";
 import {
@@ -72,6 +73,7 @@ onBeforeUnmount(() => {
 });
 function pick(door: Door) {
   if(!loaded.value||view.value!==0||busy.value||session.value.round>=3)return;
+  bookEvent('start','monty','unit/monty');
   session.value = chooseFirst(session.value, door);
   busy.value=true;
   notice.value=`你选了 ${door+1} 号门。小E正在查看另外两扇门……`;
@@ -97,6 +99,7 @@ function revealResult() {
   displaySession.value=session.value;
   const result=nextRound(session.value);
   session.value=result;
+  bookEvent('complete','monty','unit/monty');learningPrompt('monty-result','主持人一定打开空门，这条规则怎样影响换门的胜率？');
   emit("completed");
   view.value=3;
   notice.value=session.value.round>=3?"第三轮结果已揭晓。查看三轮选择回顾。":`第 ${session.value.round} 轮完成，准备下一轮。`;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {composeHandbook,handlePaperFold} from './handbook-layout';
 import {
   computed,
   toRef,
@@ -283,6 +284,8 @@ function decorateTerms(root: HTMLElement) {
   injectExplorers(root);
   injectConceptActivities(root);
   injectChapterQuiz(root);
+  const entry = sections.value.find(s => s.id === root.dataset.section);
+  if (entry) composeHandbook(root, entry, sections.value);
   if (root.dataset.section) {
     for (const note of notes.value.filter(
       (n) => n.sectionId === root.dataset.section,
@@ -489,7 +492,7 @@ const panel = ref<
   | "expanded"
   | "learning"
   | "teaching"
-  | "concept"
+  | "graph-experiment"
   | "term"
   | "unit"
   | "chapter12"
@@ -533,7 +536,7 @@ const panelLabel = computed(
       expanded: "展开阅读",
       learning: "学习实验室",
       teaching: "算法教学演示",
-      concept: "知识点 · 动手观察",
+      "graph-experiment": "星航配送实验舱 · 建图",
       term: "术语解释",
       unit: "小E · 三门学习单元",
       chapter12: "分治 · 探险工作台",
@@ -869,6 +872,7 @@ const leafSections = ref<string[]>([]),
   windowPages = new Map<string, BookPage>(),
   prepared = new Map<string, Leaf[]>();
 let finishingFlip = false;
+let openingLeaf: number | undefined;
 function preparedKey(id: string) {
   return JSON.stringify([
     id,
@@ -956,6 +960,8 @@ function updateLeafAccessibility() {
 function activeLeafIndex() {
   const left = Math.max(0, Math.min(pageIndex.value, leaves.value.length - 1));
   const right = left + 1;
+  // Direct navigation keeps the requested page active anywhere on its opening spread.
+  if (openingLeaf === left || (desktop.value && openingLeaf === right)) return openingLeaf;
   // At a chapter boundary, the next chapter starts on the right-hand leaf.
   // Treat it as the active reading location so the route and progress follow
   // the page the reader has just turned to, without inserting a blank verso.
@@ -1336,7 +1342,7 @@ async function clickBook(event: MouseEvent) {
     event.preventDefault();
     event.stopPropagation();
     const value = action.dataset.action;
-    if (labEditorAction(action)) return;
+    if (handlePaperFold(action) || labEditorAction(action)) return;
     if (value === 'chapter-quiz') {
       const chapter = chapterLearning.find(c => c.id === action.dataset.chapter);
       if (chapter) { quizChapter.value = chapter.id; openPanel('chapter-quiz'); }
@@ -1357,7 +1363,12 @@ async function clickBook(event: MouseEvent) {
     }
     if(value==="lab-level"){await changeLabLevel(action.dataset.labLevel||"");return;}
     if(value==="explorer"&&action.dataset.target){await navigate(action.dataset.target);return;}
-    if(value==='concept'&&action.dataset.concept&&action.dataset.concept in conceptTitles){conceptId.value=action.dataset.concept as ConceptId;openPanel('concept');return;}
+    if(value==='concept'&&action.dataset.concept&&action.dataset.concept in conceptTitles){
+      conceptId.value=action.dataset.concept as ConceptId;
+      lastFocus = action;
+      openPanel('graph-experiment');
+      return;
+    }
     if(value === "teaching-scene"){teachingScene.value=action.dataset.scene as SceneId;openPanel("teaching");return;}
     if (value === "chapter12") {
       await chapterActivity(panelBlock.value?.sectionId || sectionId.value,action.dataset.mode || "route");
@@ -1517,7 +1528,7 @@ async function layout(place?: ReadingLocator) {
           );
   prepared.set(preparedKey(primary.id), primaryLeaves);
   const locationIndex = sections.value.findIndex((s) => s.id === primary.id),
-    pageStart = primary.id === "unit/monty/code-start"
+    pageStart = primary.id === "unit/monty/code-start" || primary.id === 'chapter_searching/binary_search' || primary.id.endsWith('/index') || (!place && primary.id.startsWith('chapter_'))
       ? locationIndex
       : Math.max(0, locationIndex - 1),
     entries = sections.value
@@ -1570,9 +1581,15 @@ async function layout(place?: ReadingLocator) {
     const el = document.createElement("div");
     el.className = "book-leaf";
     el.dataset.section = page.id;
+    if(page.id.endsWith('/index') && (i===0 || leafSections.value[i-1]!==page.id))el.dataset.opener='true';
+    if(['cover','back-cover'].includes(page.kind)) el.dataset.density='hard';
     const head = document.createElement("div");
     head.className = "leaf-header";
-    head.textContent = page.group + " / " + page.title;
+    const imprint = document.createElement('b');
+    imprint.textContent = '✧ PLEX';
+    const sectionLabel = document.createElement('span');
+    sectionLabel.textContent = page.group.replace(/\s+/g, ' ').trim();
+    head.append(imprint, document.createTextNode('星际科考手册'), sectionLabel);
     const content = document.createElement("div");
     content.className = "leaf-content";
     content.dataset.section = page.id;
@@ -1580,7 +1597,7 @@ async function layout(place?: ReadingLocator) {
     hydrateLabEditors(content);
     const foot = document.createElement("div");
     foot.className = "leaf-footer";
-    foot.textContent = `${i + 1} / ${leaves.value.length}　·　PLEX 星轨编程`;
+    foot.textContent = page.title + '　 /　' + String(i+1).padStart(2,'0');
     el.append(head, content, foot);
     node.append(el);
     return el;
@@ -1593,6 +1610,7 @@ async function layout(place?: ReadingLocator) {
       : place
         ? sectionStart + locateLeaf(primaryLeaves, place.blockId, place.offset)
         : sectionStart;
+  openingLeaf = target;
   flip = new PageFlip(node, {
     width: pageWidth.value,
     height: pageHeight.value,
@@ -1602,10 +1620,10 @@ async function layout(place?: ReadingLocator) {
     showCover: false,
     startPage: target,
     drawShadow: true,
-    maxShadowOpacity: 0.3,
+    maxShadowOpacity: 0.39,
     flippingTime: matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 1
-      : 720,
+      : (desktop.value ? 820 : 580),
     useMouseEvents: false,
     mobileScrollSupport: false,
     disableFlipByClick: true,
@@ -1725,15 +1743,15 @@ function keydown(event: KeyboardEvent) {
     closeOverlay();
     return;
   }
-  if (panel.value && !menu.value) return;
-  if (menu.value) {
+  if (panel.value && panel.value !== "graph-experiment" && !menu.value) return;
+  if (menu.value || panel.value === "graph-experiment") {
     if (event.key === "Tab") {
       const box = document.querySelector<HTMLElement>('[role="dialog"]');
       const focusable = [
         ...(box?.querySelectorAll<HTMLElement>(
           'button:not([disabled]),input,textarea,select,a[href],iframe,[tabindex="0"],[contenteditable=true]',
-        ) || []),
-      ].filter((e) => e.offsetParent !== null);
+      ) || []),
+      ].filter((e) => e.getClientRects().length > 0);
       const first = focusable[0],
         last = focusable.at(-1);
       if (!box?.contains(document.activeElement)) {
@@ -1868,7 +1886,8 @@ onBeforeUnmount(() => {
       'is-immersive': preferences.immersion,
       'font-serif-body': preferences.font === 'serif',
       'has-floating-window': overlayOpen,
-      'monty-stage-active': montyBookTransition || josephusBookTransition || josephusSceneReady || josephusCodeTransition || (panel === 'unit' && unitMode === 'story' && montySceneReady),
+      'graph-experiment-active': panel === 'graph-experiment',
+      'monty-stage-active': montyBookTransition || josephusBookTransition || josephusSceneReady || josephusCodeTransition || (panel === 'unit' && unitMode === 'story' && montySceneReady) || panel === 'graph-experiment',
       'monty-code-active': montyCodeReady || josephusCodeReady,
     }"
     :style="{
@@ -2134,6 +2153,14 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </main>
+    <Transition name="graph-stage">
+      <section v-if="panel === 'graph-experiment'" class="graph-experiment-stage" :class="{ 'book-concept-stage': conceptId !== 'graph', 'binary-spatial-stage': conceptId === 'binary' }" role="dialog" aria-modal="true" :aria-label="conceptId === 'graph' ? '星航配送实验舱 · 建图' : conceptTitles[conceptId]">
+        <div class="graph-experiment-console">
+          <button class="dialog-close graph-experiment-close" type="button" aria-label="返回电子书" @click="closeOverlay">×</button>
+          <ConceptPlayground :key="conceptId" :concept="conceptId" />
+        </div>
+      </section>
+    </Transition>
     <MontyBookLanding v-if="montyBookTransition" @landed="montySceneReady = true" />
     <MontyBookLanding v-if="montyCodeTransition" :carry-doors="false" @landed="montyCodeReady = true" />
     <MontyBookLanding v-if="josephusBookTransition" @landed="josephusSceneReady = true" />
@@ -2495,7 +2522,7 @@ onBeforeUnmount(() => {
       <button class="learning-tree-close" aria-label="关闭实验目录" @click="closeOverlay">×</button>
       <LearningHub :section-id="sectionId" :initial-josephus="learningJosephus" @monty="openMontyFromLab" />
     </div>
-    <FloatingToolWindow v-if="panel && panel!=='learning' && !(panel==='unit' && unitMode==='story')" :title="panelLabel" storage-key="activity-window" :direct-scroll="panel==='chapter-quiz'" mobile-fullscreen @close="closeOverlay">
+    <FloatingToolWindow v-if="panel && panel!=='learning' && panel!=='graph-experiment' && !(panel==='unit' && unitMode==='story')" :title="panelLabel" storage-key="activity-window" :direct-scroll="panel==='chapter-quiz'" mobile-fullscreen @close="closeOverlay">
       <section class="content-dialog movable-activity" :data-window="panel">
         <button
           v-if="
@@ -2512,7 +2539,6 @@ onBeforeUnmount(() => {
           @outcome="labOutcome"
           :fold-source-header="panelSource.html.includes('ch12-')"
         />
-        <ConceptPlayground v-if="panel==='concept'" :key="conceptId" :concept="conceptId"/>
         <TeachingScene v-if="panel==='teaching'" :key="teachingScene" :scene-id="teachingScene"/>
         <Chapter12Panel v-if="panel === 'chapter12'" :key="chapter12Mode" :mode="chapter12Mode" :section-id="sectionId" @activity="chapterActivity" />
         <ChapterQuiz v-if="panel === 'chapter-quiz'" :key="quizChapter" :chapter="quizChapter" @review="(id: string) => { closeOverlay(); navigate(id); }" />

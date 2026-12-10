@@ -1,0 +1,10 @@
+import {build} from 'vite';
+import vue from '@vitejs/plugin-vue';
+import {cp,writeFile} from 'node:fs/promises';
+import {bookIdentity} from './build-identity.mjs';
+import {resolve} from 'node:path';
+const root=resolve(import.meta.dirname,'..');
+const dist=resolve(root,process.argv[2]||'web/.vitepress/dist');
+await build({configFile:false,root:resolve(root,'gate'),base:'/gate/',plugins:[vue()],build:{outDir:resolve(dist,'gate'),emptyOutDir:true,rollupOptions:{output:{entryFileNames:'entry-[hash].js',assetFileNames:'entry-[hash][extname]'}}}});
+for(const name of ['poster','atlas','lab','guide'])await cp(resolve(root,'assets/design/handbook',name+'.jpg'),resolve(dist,'gate',name+'.jpg'));
+await writeFile(resolve(dist,'book-build.json'),JSON.stringify({...bookIdentity(root),builtAt:new Date().toISOString()}));

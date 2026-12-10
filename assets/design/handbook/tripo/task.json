@@ -1,0 +1,13 @@
+{
+  "task_id": "92c70f6c-53a8-41ca-bbca-89be70e77a17",
+  "type": "multiview_to_model",
+  "status": "success",
+  "credits_consumed": 30,
+  "model_version": "v3.1-20260211",
+  "views": [
+    "../tripo-views/front.png",
+    "../tripo-views/left.png",
+    "../tripo-views/back.png"
+  ],
+  "model": "model.glb"
+}

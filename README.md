@@ -2,6 +2,8 @@
 
 **Python 与算法的探索之旅** — 可从封面连续读到封底的 H5 交互式数字教材。
 
+**2026-12-09 电子教材更新**：本轮完成蓝色登录注册页、纸页与二分查找跨页、小 E 三维导学、学习记录和管理端设计原型。见 [技术总结、改版对照及复现步骤](docs/2026-12-09-ebook-technical-summary.md)。
+
 **2026-11-05 队友功能整合（功能分支）**：新增“星航驿站”六页综合实验、三档难度、15 个代码卡、旧草稿恢复、术语补充与可选沉浸阅读，保留当前银河和阅读界面。此项位于 `codex/ch12-teammate-integration`，尚未进入 main。查看 [整合清单、操作及验证](docs/TEAMMATE_INTEGRATION_2026-11-05.md)。
 
 **漫画银河首页**：在已确认的视觉稿上接入 Galaxy Explorer 的程序银河，支持星球点选、实体书旋转、封面点击和黑场睁眼入书。查看 [操作、开源来源与验收说明](docs/GALAXY_HOME_REDESIGN.md)。从首页开始体验；已有章节链接继续直达正文。
@@ -22,12 +24,14 @@
 
 **创作工具升级**：翻页笔支持单键进入／退出全屏；底部“小黑板”打开可拖动缩放的独立画板，每小节最多 10 块，支持命名、图片、多行文字、笔粗、图形、撤销和 PNG 导出。小艺（PLEX 小E）以可拖动的正面机器人角色出现，点击气泡聊天，支持本机离线语音转文字。见 [操作、数据兼容与接入说明](docs/CREATIVE_TOOLS_UPGRADE.md)。
 
+本地整书登录预览使用 Node 24+。运行 `npm run build`，启动 PLEX Flask 后端（默认 5100），再运行 `OPEN_BOOK.cmd`。发布时把 Nginx 流量交给 `node scripts/serve-dist.mjs --port 5192`，设置 `PLEX_BOOK_DIST` 为成品绝对路径、`PLEX_API_TARGET` 为 PLEX 后端地址，HTTPS 环境设置 `PLEX_COOKIE_SECURE=1`。直接托管静态目录会绕过账号入口。Vite 开发服务器仅用于开发。
+
 ## 本地启动
 
 推荐复现环境 **Node.js 24.14.1、Python 3.14.3**（仓库内提供版本文件）。首次安装需要网络；日常阅读、字体、图片、Python 与练习均由本地站点提供。完整 Windows / macOS / Linux 命令见 [克隆与复现](docs/REPRODUCIBILITY.md)。默认 `main` 为可验收版本。
 
 ```sh
-git clone https://github.com/yeniwu46-max/plex-interactive-book.git
+git clone https://github.com/wugaocaosong/plex-interactive-book.git
 cd plex-interactive-book
 npm ci
 npm run dev
