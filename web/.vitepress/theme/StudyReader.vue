@@ -261,7 +261,7 @@ defineExpose({ go, root, position, turnScreen });
       class="study-article leaf-content vp-raw"
       :data-section="item.id"
     >
-      <header>{{ item.group }} · {{ item.title }}</header>
+      <header class="study-running-head"><b>✧ PLEX</b> 星际科考手册 <span>{{ item.group }}</span></header>
       <div v-html="item.html" />
     </article>
     <p v-if="error" role="alert">

@@ -55,6 +55,7 @@ export function paginate(
   );
   for (let index = 0; index < queue.length; index++) {
     const element = queue[index];
+    if (element.dataset.paperBreak === 'before') flush();
     // Lists may continue on the next leaf, with numbering preserved.
     if (/^(UL|OL)$/.test(element.tagName) && element.children.length > 1) {
       const pieces = [...element.children].map((li, i) => {

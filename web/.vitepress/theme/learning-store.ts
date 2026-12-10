@@ -17,7 +17,7 @@ export const defaultPreferences: ReaderPreferences = {
   width: "standard",
   split: 40,
   labLevel: "basic",
-  font: "sans",
+  font: "serif",
   immersion: false,
 };
 export function sanitizePreferences(
@@ -187,6 +187,7 @@ export async function allLearning(): Promise<LearningRecord[]> {
     )
     .map((r) => ({ ...r, id: r.id.slice(learningScope.length) }));
 }
+export async function hasGuestLearning(){const records:LearningRecord[]=await transaction('readonly',s=>s.getAll());return records.some(r=>!r.id.startsWith('user:')&&!r.id.startsWith('migration:'));}
 export async function copyGuestLearning() {
   if (!learningScope) return;
   const records: LearningRecord[] = await transaction("readonly", (s) =>

@@ -1,0 +1,93 @@
+/* Running heads and body styles are shared with the pagination measuring nodes. */
+.reader {
+  --folio-blue:#254d91;
+  --folio-line:#adb9c1;
+  --folio-panel:#eae4d6;
+  --folio-ink:#172a41;
+}
+.reader.theme-dark {--folio-blue:#a9c8ff;--folio-line:#667688;--folio-panel:#28323c;--folio-ink:#e9edf5}
+.reader .book-leaf .leaf-header,.reader .study-article .study-running-head {
+  display:flex;align-items:center;gap:.65em;letter-spacing:.06em;
+  border:0;border-bottom:1px solid var(--folio-blue);
+  color:var(--folio-ink);font:600 11px/1.4 'Noto Serif SC',serif;
+}
+.reader:not(.theme-dark) .book-leaf[data-opener=true] .leaf-header {background:transparent;color:var(--folio-ink);padding:0}
+.reader :is(.leaf-header,.study-running-head) b {font:700 15px/1.1 Georgia,serif;color:var(--folio-blue)}
+.reader :is(.leaf-header,.study-running-head) span {margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.reader .book-leaf .leaf-footer {justify-content:flex-end;border-top:1px solid var(--folio-line);padding-top:4px;color:var(--folio-blue);font:11px/1.2 Georgia,'Noto Serif SC',serif}
+.reader .leaf-content[data-section^="chapter_"] h1.paper-title {
+  position:relative;font-family:'Noto Serif SC',serif;font-weight:600;font-size:1.95em;letter-spacing:.025em;line-height:1.22;
+  color:var(--folio-ink);border:0;border-bottom:2px solid var(--folio-blue);padding:0 0 .25em;margin:0 0 .42em;
+}
+.reader .paper-title::before {
+  content:attr(data-folio);display:block;font:600 11px/1.45 'Noto Sans SC',sans-serif;
+  color:var(--folio-blue);letter-spacing:.12em;margin:0 0 .42em
+}
+.reader .leaf-content[data-section^="chapter_"] :is(h2,h3):not(.admonition-title) {color:var(--folio-ink)}
+.reader .leaf-content[data-section^="chapter_"] h2 {display:flex;align-items:center;gap:.45em;font:600 1.23em/1.4 'Noto Serif SC',serif;margin:.72em 0 .35em}
+.reader .leaf-content[data-section^="chapter_"] h2::before {content:'✧';color:var(--folio-blue);font:700 1.05em/1 Georgia,serif}
+.reader .leaf-content[data-section^="chapter_"] h2::after {content:'';flex:1;min-width:1em;border-top:1px solid var(--folio-line)}
+.reader .leaf-content[data-section^="chapter_"] p {margin-block:.38em .6em}
+.reader .leaf-content[data-section^="chapter_"] figure {margin:.65em auto;padding:.45em 0 0;max-width:100%;break-inside:avoid}
+.reader .leaf-content figcaption[data-figure] {
+  display:block;text-align:start;line-height:1.45;color:var(--folio-ink);
+  border:0;border-top:1px solid var(--folio-line);margin:.45em 0 0;padding:.36em 0;font-size:.79em
+}
+.reader .leaf-content figcaption[data-figure]::before {content:attr(data-figure);font:700 .88em/1.1 'Noto Sans SC',sans-serif;color:var(--folio-blue);margin-right:.8em}
+.reader .leaf-content .chapter-plate img {width:100%;max-height:min(24vh,230px);object-fit:cover;object-position:center 48%}
+.reader .leaf-content .chapter-itinerary {margin:.6em 0;break-inside:avoid}
+.reader .chapter-itinerary ol {list-style:none;counter-reset:reading-section;padding:0;columns:2;column-gap:1em;margin:.4em 0}
+.reader .chapter-itinerary li {counter-increment:reading-section;break-inside:avoid;display:flex;gap:.6em;align-items:baseline;border-top:1px solid var(--folio-line);padding:.4em 0;font-size:.91em}
+.reader .chapter-itinerary li::before {content:counter(reading-section,decimal-leading-zero);font:italic 13px Georgia,serif;color:var(--folio-blue)}
+.reader .chapter-itinerary a {color:var(--folio-ink);text-decoration:underline;text-underline-offset:3px}
+.reader .leaf-content .chapter-itinerary h2 {font-size:1.06em}
+.reader .leaf-content .binary-example,.reader .leaf-content .binary-method {margin:.65em 0;break-inside:avoid}
+.binary-sample {display:grid;grid-template-columns:repeat(8,1fr);margin:.35em 0}
+.binary-sample span {display:grid;text-align:center;min-width:0}
+.binary-sample small {font:10px/1.6 monospace;color:var(--folio-blue)}
+.binary-sample b {font:600 1em/1.7 Georgia,serif;border:1px solid var(--folio-line);border-right:0}
+.binary-sample span:last-child b {border-right:1px solid var(--folio-line)}
+.binary-sample .sample-mid b {background:var(--folio-blue);color:var(--paper)}
+.reader .binary-method ol {padding-left:1.5em;margin:.2em 0}
+.reader .binary-method li {margin:.12em 0;line-height:1.55}
+.reader .binary-method li::marker {font-family:Georgia,serif;font-weight:bold;color:var(--folio-blue)}
+.reader .leaf-content .paper-lab {break-inside:avoid;color:var(--folio-ink)}
+.reader .leaf-content .paper-lab h2 {font-size:1.48em;margin:.1em 0 .3em}
+.beacon-plate {
+  position:relative;display:grid;align-items:center;min-height:clamp(110px,18vh,170px);
+  margin:.45em 0 0;background:linear-gradient(162deg,transparent 48%,#485f8817 49%,transparent 80%);
+  perspective:570px;
+}
+.beacon-fold {
+  display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;align-content:center;
+  margin-inline:4%;padding:0 .35em .55em;transform:rotateX(13deg) rotateZ(-3deg);transform-style:preserve-3d;
+  background:linear-gradient(180deg,transparent 45%,#b1a18a22 46%,var(--folio-panel) 95%);
+  border-bottom:3px double #a69884;box-shadow:0 10px 8px -9px #65523d9e
+}
+.beacon {
+  display:grid;position:relative;justify-items:center;align-content:end;gap:1px;height:clamp(38px,5.6vh,56px);
+  background:linear-gradient(75deg,#86819324,transparent 28%,#fff3);border-inline-end:1px solid #91897455;
+  transform-origin:50% 96%;transition:transform .45s ease,opacity .45s
+}
+.beacon b {font:700 .93em/1.1 Georgia,serif;color:var(--folio-ink)}
+.beacon i {display:block;width:clamp(8px,.8vw,13px);height:clamp(14px,2.3vh,24px);background:linear-gradient(90deg,#566f97 47%,#c9d8e4 49%,#eff4fc);clip-path:polygon(50% 0,100% 32%,68% 100%,32% 100%,0 32%)}
+.beacon.midpoint {outline:2px solid var(--folio-blue);outline-offset:-2px;background:#648de132}
+.beacon.folded {transform:rotateX(68deg);opacity:.28}
+.beacon-caption {display:flex;justify-content:space-between;border-bottom:1px solid var(--folio-line);padding:5px 0;font:12px/1.4 'Noto Sans SC',sans-serif;color:var(--folio-blue)}
+.reader .paper-lab .fold-status {font-size:.95em;line-height:1.5;margin:.7em 0}
+.fold-tools {display:flex;align-items:center;gap:12px}
+.reader .fold-tools button {border:1px solid var(--folio-blue);font:600 14px/1.4 'Noto Sans SC',sans-serif;padding:7px 12px;color:var(--folio-blue);background:transparent;border-radius:2px}
+.reader .fold-tools button:first-child {background:var(--folio-blue);color:var(--paper)}
+.reader .fold-tools button:disabled {opacity:.65}
+.reader .study-article[data-section$="/binary_search"] .paper-lab {padding:1em;margin:1.2em 0;border-block:1px solid var(--folio-line);background:var(--folio-panel)}
+.reader .study-article .study-running-head {padding-bottom:10px;margin-bottom:1em}
+@media(max-width:500px){.reader .leaf-content[data-section^="chapter_"] h1.paper-title{font-size:1.65em}.reader .chapter-itinerary ol{columns:1}.beacon-plate{min-height:98px}.reader .leaf-content .paper-lab h2{font-size:1.28em}}
+@media(prefers-reduced-motion:reduce){.beacon{transition:none}}
+.reader .leaf-content .chapter-abstract {border:0;border-block:1px solid var(--folio-line);background:transparent;padding:.55em 0}
+.reader .leaf-content .chapter-abstract .admonition-title {font:600 1.22em/1.4 'Noto Serif SC',serif;color:var(--folio-blue);margin:0 0 .3em}
+.reader .paper-lab .fold-question {border-top:1px solid var(--folio-line);margin-top:.85em;padding-top:.45em;font-size:.86em;color:var(--folio-ink)}
+.reader .fold-question::before {content:'思考　';color:var(--folio-blue);font-weight:700}
+.reader .beacon-plate {background:radial-gradient(ellipse at 56% 74%,#8c765e32,transparent 57%);overflow:clip}
+.reader .beacon-fold {background:repeating-linear-gradient(90deg,#f8f1df 0%,#f0e6d2 10.8%,#caba9c 12.1%,#fbf4e4 12.5%);border-radius:1px}
+.reader.theme-dark .beacon-fold {background:repeating-linear-gradient(90deg,#2d3646 0%,#3c4150 11.9%,#667383 12.2%,#2d3646 12.5%)}
+.reader .beacon i {width:clamp(11px,1.1vw,18px);height:clamp(16px,2.7vh,26px);background:conic-gradient(from 18deg at 48% 34%,#96cdeb 0 25%,#275c94 26% 49%,#527eb7 50% 72%,#d1edf6 73%);clip-path:polygon(50% 0,92% 31%,69% 82%,52% 100%,30% 80%,6% 32%)}

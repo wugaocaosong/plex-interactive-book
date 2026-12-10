@@ -1,0 +1,11 @@
+{
+  "id": "chapter_array_and_linkedlist/josephus-code",
+  "title": "用 Python 找到留下的人",
+  "kind": "chapter",
+  "group": "第 4 章   数组与链表",
+  "route": "/read/chapter_array_and_linkedlist/josephus-code",
+  "sourcePath": null,
+  "sourceCommit": null,
+  "html": "<h1 data-block=\"josephus-code-title\">让 Python 找到最后的探险员</h1><p data-block=\"josephus-code-intro\">刚才 7 位探险员依次报数，数到 3 的人离开。现在只填一个数字，让程序按同样的规则找出最后留下的人。</p><pre data-block=\"josephus-code-example\"><code class=\"language-python\">people = list(range(1, 8))\nindex = 0\nwhile len(people) &gt; 1:\n    index = (index + ____) % len(people)\n    print(\"离开：\", people.pop(index))\nprint(\"留下：\", people[0])</code></pre><p data-block=\"josephus-code-hint\">提示：从当前位置往后数到第 3 个人，需要前进几格？</p><div class=\"activity-invitation monty-rules-cta monty-code-cta\" data-block=\"josephus-code-cta\"><button class=\"monty-prize-cta\" data-action=\"josephus-code\">点进去写代码</button></div>",
+  "codeExamples": []
+}

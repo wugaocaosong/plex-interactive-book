@@ -1,0 +1,11 @@
+{
+  "id": "chapter_array_and_linkedlist/josephus",
+  "title": "动手实验：约瑟夫环",
+  "kind": "chapter",
+  "group": "第 4 章   数组与链表",
+  "route": "/read/chapter_array_and_linkedlist/josephus",
+  "sourcePath": null,
+  "sourceCommit": null,
+  "html": "<h1 data-block=\"josephus-title\">星舰探险 · 最后的席位</h1><p data-block=\"josephus-intro\">7 名探险员围成一圈。小 E 从 1 号开始报数，每数到 <strong>3</strong>，就有一人登上救援艇离开。报数持续进行，直到只剩一人。</p><div class=\"josephus-book-diagram\" data-block=\"josephus-diagram\" role=\"img\" aria-label=\"7 位探险员围成一圈，依次编号 1 到 7\"><div class=\"josephus-book-orbit\"></div><div class=\"josephus-book-person person-1\"><span class=\"josephus-book-avatar\" style=\"background-image: url('/assets/lab/josephus-person-1.png')\"></span><b>1</b></div><div class=\"josephus-book-person person-2\"><span class=\"josephus-book-avatar\" style=\"background-image: url('/assets/lab/josephus-person-2.png')\"></span><b>2</b></div><div class=\"josephus-book-person person-3\"><span class=\"josephus-book-avatar\" style=\"background-image: url('/assets/lab/josephus-person-3.png')\"></span><b>3</b></div><div class=\"josephus-book-person person-4\"><span class=\"josephus-book-avatar\" style=\"background-image: url('/assets/lab/josephus-person-4.png')\"></span><b>4</b></div><div class=\"josephus-book-person person-5\"><span class=\"josephus-book-avatar\" style=\"background-image: url('/assets/lab/josephus-person-5.png')\"></span><b>5</b></div><div class=\"josephus-book-person person-6\"><span class=\"josephus-book-avatar\" style=\"background-image: url('/assets/lab/josephus-person-6.png')\"></span><b>6</b></div><div class=\"josephus-book-person person-7\"><span class=\"josephus-book-avatar\" style=\"background-image: url('/assets/lab/josephus-person-7.png')\"></span><b>7</b></div></div><p data-block=\"josephus-question\"><strong>最后留下的是几号探险员？</strong></p><div class=\"activity-invitation monty-rules-cta\" data-block=\"josephus-cta\"><button class=\"monty-prize-cta\" data-action=\"josephus-lab\">进入约瑟夫环实验</button></div>",
+  "codeExamples": []
+}

@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import {bookIdentity} from './build-identity.mjs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createStaticServer } from './serve-dist.mjs';
 import { probePreview, monitorPreview } from './preview-health.mjs';
@@ -8,6 +9,11 @@ if (!existsSync(resolve(root, 'index.html'))) {
   console.error('Build missing. Run npm run build in the book folder.');
   process.exit(1);
 }
+try {
+  const source=bookIdentity(resolve(root,'../../..'));
+  const build=JSON.parse(readFileSync(resolve(root,'book-build.json'),'utf8'));
+  if(build.fingerprint!==source.fingerprint) console.warn('当前预览落后于源码，请运行 npm run build。');
+} catch { console.warn('此构建没有可验证的版本记录；请在源码目录运行 npm run build。'); }
 let server;
 let port;
 for (let candidate = 5192; candidate <= 5199; candidate++) {

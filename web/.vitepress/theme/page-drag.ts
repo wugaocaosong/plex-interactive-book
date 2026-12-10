@@ -84,7 +84,7 @@ export function bindPageDrag(element: HTMLElement, options: {
     if (!ended.boundary && !ended.reduced && options.flip) {
       // Returning the fold to its starting edge guarantees cancellation on blur/resize/Escape.
       if (cancelled) options.flip.getFlipController().fold(ended.origin)
-      options.flip.userStop(ended.origin)
+      options.flip.userStop(cancelled || !event ? ended.origin : point(event))
       resetStyle()
       return
     }

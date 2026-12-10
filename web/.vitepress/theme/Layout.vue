@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {composeHandbook,handlePaperFold} from './handbook-layout';
 import {
   computed,
   toRef,
@@ -9,6 +10,7 @@ import {
   watch,
   defineAsyncComponent,
 } from "vue";
+import JosephusScene from "./JosephusScene.vue";
 import { useData, useRouter } from "vitepress";
 import {
   ArrowLeft,
@@ -135,9 +137,15 @@ const montySceneReady = ref(false);
 const montyBookTransition = ref(false);
 const montyCodeTransition = ref(false);
 const montyCodeReady = ref(false);
+const josephusCodeTransition = ref(false);
+const josephusCodeReady = ref(false);
+const JosephusCodeStage = defineAsyncComponent(() => import('./JosephusCodeStage.vue'));
 const CodePanel = defineAsyncComponent(() => import("./CodePanel.vue"));
 const H5PPanel = defineAsyncComponent(() => import("./H5PPanel.vue"));
 const LearningHub = defineAsyncComponent(() => import("./LearningHub.vue"));
+const learningJosephus = ref(false);
+const josephusBookTransition = ref(false);
+const josephusSceneReady = ref(false);
 import { decorateGlossary, type GlossaryEntry } from "./glossary";
 import { injectChapterQuiz, chapterLearning } from './chapter-learning';
 import { hydrateLabEditors, labEditorAction } from './lab-inline';
@@ -466,6 +474,8 @@ function decorateTerms(root: HTMLElement) {
   injectExplorers(root);
   injectConceptActivities(root);
   injectChapterQuiz(root);
+  const entry = sections.value.find(s => s.id === root.dataset.section);
+  if (entry) composeHandbook(root, entry, sections.value);
   if (root.dataset.section) {
     for (const note of notes.value.filter(
       (n) => n.sectionId === root.dataset.section,
@@ -724,7 +734,7 @@ const panel = ref<
   | "chapter-quiz"
   | null
 >(null);
-const overlayOpen = computed(() => !!(menu.value || panel.value || montyCodeTransition.value || montyCodeReady.value));
+const overlayOpen = computed(() => !!(menu.value || panel.value || montyCodeTransition.value || montyCodeReady.value || josephusBookTransition.value || josephusSceneReady.value || josephusCodeTransition.value || josephusCodeReady.value));
 const windowExpanded = ref(false);
 watch(() => [sectionId.value, pageIndex.value, menu.value, panel.value], hideTermHover);
 let previousBodyOverflow = "";
@@ -1097,6 +1107,7 @@ const leafSections = ref<string[]>([]),
   windowPages = new Map<string, BookPage>(),
   prepared = new Map<string, Leaf[]>();
 let finishingFlip = false;
+let openingLeaf: number | undefined;
 function preparedKey(id: string) {
   return JSON.stringify([
     id,
@@ -1184,6 +1195,8 @@ function updateLeafAccessibility() {
 function activeLeafIndex() {
   const left = Math.max(0, Math.min(pageIndex.value, leaves.value.length - 1));
   const right = left + 1;
+  // Direct navigation keeps the requested page active anywhere on its opening spread.
+  if (openingLeaf === left || (desktop.value && openingLeaf === right)) return openingLeaf;
   // At a chapter boundary, the next chapter starts on the right-hand leaf.
   // Treat it as the active reading location so the route and progress follow
   // the page the reader has just turned to, without inserting a blank verso.
@@ -1499,12 +1512,20 @@ async function openLesson(id:string){
   await navigate(id);
   openUnit(page?.mode||'profile',id);
 }
+let montyLabDelay: ReturnType<typeof setTimeout> | undefined;
 async function openMontyFromLab(){
+  if (montyLabDelay) clearTimeout(montyLabDelay);
   await flushLearning();
   panel.value=null;
   await nextTick();
   await navigate('unit/monty/rules');
-  await openUnit('story','unit/monty/rules',true);
+  if (navigationFailure.value || sectionId.value !== 'unit/monty/rules') return;
+  montyLabDelay = setTimeout(() => {
+    montyLabDelay = undefined;
+    if (sectionId.value === 'unit/monty/rules' && !panel.value && !menu.value) {
+      void openUnit('story','unit/monty/rules',true);
+    }
+  }, 3000);
 }
 async function openUnit(mode?:string, id = sectionId.value, animateBook = false) {
   searchOpen.value = false;
@@ -1532,6 +1553,13 @@ async function openUnit(mode?:string, id = sectionId.value, animateBook = false)
   openPanel("unit");
 }
 function closeOverlay() {
+  learningJosephus.value = false;
+  josephusBookTransition.value = false;
+  josephusSceneReady.value = false;
+  josephusCodeTransition.value = false;
+  josephusCodeReady.value = false;
+  if (montyLabDelay) clearTimeout(montyLabDelay);
+  montyLabDelay = undefined;
   montySceneReady.value = false;
   montyBookTransition.value = false;
   montyCodeTransition.value = false;
@@ -1633,10 +1661,23 @@ async function clickBook(event: MouseEvent) {
     event.preventDefault();
     event.stopPropagation();
     const value = action.dataset.action;
-    if (labEditorAction(action)) return;
+    if (handlePaperFold(action) || labEditorAction(action)) return;
     if (value === 'chapter-quiz') {
       const chapter = chapterLearning.find(c => c.id === action.dataset.chapter);
       if (chapter) { quizChapter.value = chapter.id; openPanel('chapter-quiz'); }
+      return;
+    }
+    if (value === 'josephus-lab') {
+      menu.value = null;
+      panel.value = null;
+      josephusSceneReady.value = false;
+      josephusBookTransition.value = true;
+      return;
+    }
+    if (value === 'josephus-code') {
+      menu.value = null; panel.value = null;
+      josephusCodeReady.value = false;
+      josephusCodeTransition.value = true;
       return;
     }
     if(value==="lab-level"){await changeLabLevel(action.dataset.labLevel||"");return;}
@@ -1806,7 +1847,7 @@ async function layout(place?: ReadingLocator) {
           );
   prepared.set(preparedKey(primary.id), primaryLeaves);
   const locationIndex = sections.value.findIndex((s) => s.id === primary.id),
-    pageStart = primary.id === "unit/monty/code-start"
+    pageStart = primary.id === "unit/monty/code-start" || primary.id === 'chapter_searching/binary_search' || primary.id.endsWith('/index') || (!place && primary.id.startsWith('chapter_'))
       ? locationIndex
       : Math.max(0, locationIndex - 1),
     entries = sections.value
@@ -1859,9 +1900,15 @@ async function layout(place?: ReadingLocator) {
     const el = document.createElement("div");
     el.className = "book-leaf";
     el.dataset.section = page.id;
+    if(page.id.endsWith('/index') && (i===0 || leafSections.value[i-1]!==page.id))el.dataset.opener='true';
+    if(['cover','back-cover'].includes(page.kind)) el.dataset.density='hard';
     const head = document.createElement("div");
     head.className = "leaf-header";
-    head.textContent = page.group + " / " + page.title;
+    const imprint = document.createElement('b');
+    imprint.textContent = '✧ PLEX';
+    const sectionLabel = document.createElement('span');
+    sectionLabel.textContent = page.group.replace(/\s+/g, ' ').trim();
+    head.append(imprint, document.createTextNode('星际科考手册'), sectionLabel);
     const content = document.createElement("div");
     content.className = "leaf-content";
     content.dataset.section = page.id;
@@ -1869,7 +1916,7 @@ async function layout(place?: ReadingLocator) {
     hydrateLabEditors(content);
     const foot = document.createElement("div");
     foot.className = "leaf-footer";
-    foot.textContent = `${i + 1} / ${leaves.value.length}　·　PLEX 星轨编程`;
+    foot.textContent = page.title + '　 /　' + String(i+1).padStart(2,'0');
     el.append(head, content, foot);
     node.append(el);
     return el;
@@ -1882,6 +1929,7 @@ async function layout(place?: ReadingLocator) {
       : place
         ? sectionStart + locateLeaf(primaryLeaves, place.blockId, place.offset)
         : sectionStart;
+  openingLeaf = target;
   flip = new PageFlip(node, {
     width: pageWidth.value,
     height: pageHeight.value,
@@ -1891,10 +1939,10 @@ async function layout(place?: ReadingLocator) {
     showCover: false,
     startPage: target,
     drawShadow: true,
-    maxShadowOpacity: 0.3,
+    maxShadowOpacity: 0.39,
     flippingTime: matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 1
-      : 720,
+      : (desktop.value ? 820 : 580),
     useMouseEvents: false,
     mobileScrollSupport: false,
     disableFlipByClick: true,
@@ -2138,6 +2186,7 @@ onMounted(async () => {
   document.addEventListener("mouseout", onBookMouseOut);
 });
 onBeforeUnmount(() => {
+  if (montyLabDelay) clearTimeout(montyLabDelay);
   window.removeEventListener('plex-pet-login',petLogin);
   petHost.suspended=false;
   if (overlayOpen.value) document.body.style.overflow = previousBodyOverflow;
@@ -2177,8 +2226,8 @@ onBeforeUnmount(() => {
       'font-serif-body': preferences.font === 'serif',
       'has-floating-window': overlayOpen,
       'graph-experiment-active': panel === 'graph-experiment',
-      'monty-stage-active': montyBookTransition || (panel === 'unit' && unitMode === 'story' && montySceneReady) || panel === 'graph-experiment',
-      'monty-code-active': montyCodeReady,
+      'monty-stage-active': montyBookTransition || josephusBookTransition || josephusSceneReady || josephusCodeTransition || (panel === 'unit' && unitMode === 'story' && montySceneReady) || panel === 'graph-experiment',
+      'monty-code-active': montyCodeReady || josephusCodeReady,
     }"
     :style="{
       '--page-width': pageWidth + 'px',
@@ -2252,7 +2301,7 @@ onBeforeUnmount(() => {
       <section
         v-else
         class="open-book-scene"
-        :class="{ 'monty-active': montyBookTransition || montyCodeTransition }"
+        :class="{ 'monty-active': montyBookTransition || montyCodeTransition || josephusBookTransition || josephusCodeTransition }"
         aria-label="电子书阅读区"
         :aria-busy="loading"
       >
@@ -2453,6 +2502,18 @@ onBeforeUnmount(() => {
     </Transition>
     <MontyBookLanding v-if="montyBookTransition" @landed="montySceneReady = true" />
     <MontyBookLanding v-if="montyCodeTransition" :carry-doors="false" @landed="montyCodeReady = true" />
+    <MontyBookLanding v-if="josephusBookTransition" @landed="josephusSceneReady = true" />
+    <MontyBookLanding v-if="josephusCodeTransition" @landed="josephusCodeReady = true" />
+    <Transition name="monty-enter"><JosephusCodeStage v-if="josephusCodeReady" /></Transition>
+    <button v-if="josephusCodeReady" class="monty-experience-close monty-code-close" aria-label="返回电子书" @click="closeOverlay">×</button>
+    <Transition name="monty-enter">
+      <section v-if="josephusSceneReady" class="josephus-book-stage" aria-label="约瑟夫环实验">
+        <button class="monty-experience-close" aria-label="返回电子书" @click="closeOverlay">×</button>
+        <div class="josephus-book-stage-content">
+          <JosephusScene />
+        </div>
+      </section>
+    </Transition>
     <Transition name="monty-enter"><MontyCodeStage v-if="montyCodeReady" /></Transition>
     <button v-if="montyCodeReady" class="monty-experience-close monty-code-close" aria-label="返回电子书" @click="closeOverlay">×</button>
     <Transition name="monty-enter">
@@ -2481,7 +2542,7 @@ onBeforeUnmount(() => {
       <div class="rail-heading" aria-hidden="true"><Orbit :size="30"/><small>CREATE</small></div>
       <button @click="fullscreen"><Expand :size="21"/><span>全屏体验</span></button>
       <button @click="openBoard()"><BookOpen :size="21"/><span>随手黑板</span></button>
-      <button @click="openPanel('learning')"><FlaskConical :size="21"/><span>实验室</span></button>
+      <button @click="learningJosephus = false; openPanel('learning')"><FlaskConical :size="21"/><span>实验室</span></button>
       <button @click="openPet()"><MessageCircle :size="21"/><span>呼唤小E</span></button><i class="rail-status" aria-hidden="true"/>
     </nav>
     <nav class="bottom-navigation" aria-label="阅读主导航" :inert="(overlayOpen && !montySceneReady && !montyCodeReady) || loading" @click.capture="leaveMontyStageForNavigation">
@@ -2902,7 +2963,7 @@ onBeforeUnmount(() => {
     </div>
     <div v-if="panel==='learning'" class="learning-tree-overlay" @click.self="closeOverlay">
       <button class="learning-tree-close" aria-label="关闭实验目录" @click="closeOverlay">×</button>
-      <LearningHub :section-id="sectionId" @monty="openMontyFromLab" />
+      <LearningHub :section-id="sectionId" :initial-josephus="learningJosephus" @monty="openMontyFromLab" />
     </div>
     <FloatingToolWindow v-if="panel && panel!=='learning' && panel!=='graph-experiment' && !(panel==='unit' && unitMode==='story')" :title="panelLabel" storage-key="activity-window" :direct-scroll="panel==='chapter-quiz'" mobile-fullscreen @close="closeOverlay">
       <section class="content-dialog movable-activity" :data-window="panel">
