@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { onMounted, ref, computed } from "vue";
+import { onMounted, ref, computed, defineAsyncComponent } from "vue";
 import type { ExerciseDefinition } from "./types";
 import { labGroups } from "./algorithm-labs";
 import AlgorithmLab from "./AlgorithmLab.vue";
 import CodePanel from "./CodePanel.vue";
-const props = defineProps<{ sectionId: string }>();
+const props = defineProps<{ sectionId: string; initialJosephus?: boolean }>();
 const emit = defineEmits<{ monty: [] }>();
+const JosephusScene = defineAsyncComponent(() => import('./JosephusScene.vue'));
+const josephusOpen = ref(!!props.initialJosephus);
 const experiments = [
   { number: "01", eyebrow: "实验一", title: "三门问题", available: true },
-  { number: "02", eyebrow: "实验二", title: "即将开放", available: false },
+  { number: "02", eyebrow: "实验二", title: "约瑟夫环", available: true },
   { number: "03", eyebrow: "实验三", title: "即将开放", available: false },
   { number: "04", eyebrow: "实验四", title: "即将开放", available: false },
 ];
@@ -47,12 +49,20 @@ onMounted(async () => {
       <h2>实验之树</h2>
       <div class="learning-tree-scene">
         <img class="learning-tree-image" src="/assets/lab/experiment-tree.png" alt="" />
-        <button v-for="experiment in experiments" :key="experiment.number" class="learning-tree-bottle" :class="'bottle-'+experiment.number" :aria-disabled="!experiment.available" :aria-label="experiment.eyebrow+'：'+experiment.title" @click="experiment.available && emit('monty')">
-          <img src="/assets/lab/monty-message-bottle.png" alt="" />
+        <button v-for="experiment in experiments" :key="experiment.number" class="learning-tree-bottle" :class="'bottle-'+experiment.number" :disabled="!experiment.available" :aria-label="experiment.eyebrow+'：'+experiment.title" @click="experiment.number === '02' ? josephusOpen = true : emit('monty')">
+          <img src="/assets/lab/monty-message-bottle-no-branch.png" alt="" />
           <span class="learning-bottle-tooltip">{{ experiment.eyebrow }} · {{ experiment.title }}</span>
+          <span class="learning-bottle-number">{{ experiment.number }}</span>
         </button>
       </div>
-      <p>将鼠标移到漂流瓶上，发现枝头的实验</p>
+      <p>树上的每个漂流瓶都是一项实验。点击亮起的漂流瓶进入实验。</p>
+    </section>
+    <section v-if="josephusOpen" class="josephus-overlay" aria-label="约瑟夫环实验预览">
+      <div class="josephus-panel">
+        <header><span>实验二 · 约瑟夫环</span><button class="josephus-back" aria-label="返回实验树" @click="josephusOpen = false">← 返回实验树</button></header>
+        <JosephusScene />
+        <p>先看 7 位探险员的环形站位。按住甲板拖动视角。</p>
+      </div>
     </section>
     <div class="view-tabs">
       <button :class="{ active: mode === 'labs' }" @click="mode = 'labs'">

@@ -401,6 +401,24 @@
       "sourceCommit": "350f483801b2badb95180047aa82cadb825852a2"
     },
     {
+      "id": "chapter_array_and_linkedlist/josephus",
+      "title": "动手实验：约瑟夫环",
+      "kind": "chapter",
+      "group": "第 4 章   数组与链表",
+      "route": "/read/chapter_array_and_linkedlist/josephus",
+      "sourcePath": null,
+      "sourceCommit": null
+    },
+    {
+      "id": "chapter_array_and_linkedlist/josephus-code",
+      "title": "用 Python 找到留下的人",
+      "kind": "chapter",
+      "group": "第 4 章   数组与链表",
+      "route": "/read/chapter_array_and_linkedlist/josephus-code",
+      "sourcePath": null,
+      "sourceCommit": null
+    },
+    {
       "id": "chapter_array_and_linkedlist/ram_and_cache",
       "title": "4.4   内存与缓存 *",
       "kind": "chapter",

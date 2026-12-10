@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import MontyScene from "./MontySceneImmersive.vue";
+import MontyScene from "./MontyScene3D.vue";
 import { registerLearningFlush } from "./learning-flush";
 import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { getLearning, updateLearning } from "./learning-store";

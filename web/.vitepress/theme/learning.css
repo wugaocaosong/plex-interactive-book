@@ -10,24 +10,32 @@
 .learning-hub {
   overflow: auto;
 }
-.learning-tree-overlay{position:fixed;inset:0;z-index:900;display:grid;place-items:center;background:transparent;pointer-events:auto}
-.learning-tree-overlay .learning-hub{width:min(850px,94vw);height:min(90vh,850px);overflow:visible}
+.learning-tree-overlay{position:fixed;inset:0;z-index:900;display:grid;place-items:center;background:rgb(4 15 25 / 18%);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);pointer-events:auto}
+.josephus-overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgb(6 21 34 / 68%);backdrop-filter:blur(2px);padding:20px}
+.josephus-panel{width:min(1100px,96vw);color:#e7f3f4;border:1px solid #3b7181;background:#0a1c2c;box-shadow:0 28px 70px #0009}
+.josephus-panel header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid #3b7181;font:600 18px 'Noto Serif SC',serif}
+.josephus-panel header .josephus-back{font:500 14px 'Noto Sans SC',sans-serif;line-height:1.4;color:#cde9ed;border:1px solid #547e8c;border-radius:4px;padding:8px 12px}
+.josephus-panel p{margin:0;padding:12px 20px;color:#a9c6d0;font-size:13px}
+.josephus-canvas{display:block;width:100%;height:min(68vh,650px);touch-action:none;cursor:grab}
+.josephus-canvas:active{cursor:grabbing}
+.learning-tree-overlay .learning-hub{width:min(1120px,96vw);height:min(96vh,1100px);overflow:visible}
 .learning-tree-close{position:absolute;right:3vw;top:3vh;color:#fff;font-size:40px;line-height:1;background:#071522a8;border:1px solid #8bd4db;border-radius:50%;width:52px;height:52px;cursor:pointer}
 .learning-tree-overlay .view-tabs,.learning-tree-overlay .algorithm-lab,.learning-tree-overlay .exercise-catalog,.learning-tree-overlay .back-exercises{display:none}
 .learning-tree-overlay .learning-experiments{margin:0;text-align:center;color:#f7f6e8}
 .learning-tree-overlay .learning-experiments h2{margin:0;font:600 27px 'Noto Serif SC',serif;text-shadow:0 2px 12px #001b16}
 .learning-tree-overlay .learning-experiments p{font-size:13px;text-shadow:0 2px 8px #001b16}
-.learning-tree-scene{position:relative;width:min(760px,82vw);height:min(72vh,640px);margin:auto}
+.learning-tree-scene{position:relative;width:min(960px,88vw,78vh);aspect-ratio:1;height:auto;margin:auto}
 .learning-tree-image{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 16px #0009)}
-.learning-tree-bottle{position:absolute;width:13%;height:20%;padding:0;border:0;background:none;cursor:pointer;transition:transform .2s;transform:translate(-50%,-50%)}
+.learning-tree-bottle{position:absolute;width:16%;height:23%;padding:0;border:0;background:none;cursor:pointer;transition:transform .2s;transform:translate(-50%,-50%)}
 .learning-tree-bottle img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px #0009)}
 .learning-tree-bottle:hover,.learning-tree-bottle:focus-visible{transform:translate(-50%,-50%) scale(1.2);z-index:2;outline:none}
-.learning-tree-bottle[aria-disabled=true]{cursor:help;opacity:.7}
-.learning-tree-bottle[aria-disabled=true]:hover{opacity:1}
+.learning-tree-bottle:disabled{cursor:default;opacity:.75}
+.learning-tree-bottle:disabled:hover{opacity:.9;transform:translate(-50%,-50%)}
 .learning-bottle-tooltip{position:absolute;left:50%;bottom:95%;transform:translateX(-50%);min-width:120px;padding:8px 12px;color:#fff;background:#092331e8;border:1px solid #7ad9ec;border-radius:5px;white-space:nowrap;font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s}
 .learning-tree-bottle:hover .learning-bottle-tooltip,.learning-tree-bottle:focus-visible .learning-bottle-tooltip{opacity:1}
+.learning-bottle-number{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);color:#fff5d8;font:700 clamp(13px,2vw,23px) 'JetBrains Mono',monospace;text-shadow:0 2px 5px #001b27}
 .bottle-01{left:27%;top:37%}.bottle-02{left:68%;top:31%}.bottle-03{left:23%;top:62%}.bottle-04{left:76%;top:59%}
-@media(max-width:640px){.learning-tree-scene{width:94vw;height:62vh}.learning-tree-bottle{width:18%;height:22%}}
+@media(max-width:640px){.learning-tree-scene{width:min(94vw,75vh);height:auto}.learning-tree-bottle{width:19%;height:27%}}
 .learning-experiments { margin: 18px 26px 12px; }
 .learning-experiments-heading { display:flex; align-items:baseline; gap:12px; margin:0 0 12px; color:#e8f4f5; }
 .learning-experiments-heading span { color:#78dce9; font:10px 'JetBrains Mono',monospace; letter-spacing:.16em; }
@@ -1393,3 +1401,24 @@
 }
 
 .navigation-dialog.qa-dialog{width:min(900px,100%)}
+.josephus-book-stage{position:fixed;inset:0;z-index:660;pointer-events:none;color:#e8f5f6}
+.josephus-book-stage>.monty-experience-close{pointer-events:auto;z-index:2;cursor:pointer}
+.josephus-book-stage-content{position:relative;width:min(1040px,calc(100vw - 180px));margin:clamp(105px,13vh,160px) auto 0;pointer-events:auto}
+.josephus-book-stage-content header{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 22px;font:600 18px 'Noto Serif SC',serif;text-shadow:0 2px 10px #00121d}
+.josephus-book-stage-content header strong{font:500 13px 'Noto Sans SC',sans-serif;color:#a7d8e0}
+.josephus-book-stage-content .josephus-canvas{height:min(55vh,520px)}
+.josephus-play{position:relative}
+.josephus-number-tag{position:absolute;z-index:2;transform:translate(-50%,-50%);width:24px;height:24px;border:1px solid #8cdbe4;border-radius:50%;background:#0b3041e8;color:#fff;text-align:center;font:700 14px/22px 'JetBrains Mono',monospace;pointer-events:none}
+.josephus-count-prompt{position:absolute;z-index:2;transform:translate(-50%,-100%);padding:6px 12px;border:1px solid #9be2e7;border-radius:999px;background:#0c3146e8;color:#f6fcfb;white-space:nowrap;font-weight:700;pointer-events:none;box-shadow:0 4px 18px #00101a88}
+.josephus-exit-log{position:absolute;right:0;top:58px;display:flex;flex-direction:column;gap:5px;min-width:150px;padding:9px 12px;border:1px solid #5a98a8;background:#0b2a3abd;color:#f0fbfb;font:600 14px 'JetBrains Mono',monospace}.josephus-exit-log small{font:500 11px 'Noto Sans SC',sans-serif;color:#a8d8df}
+.josephus-final-result{position:absolute;z-index:5;left:50%;top:49%;width:min(580px,84%);padding:26px 34px;transform:translate(-50%,-50%);border:1px solid #80dce6;background:linear-gradient(145deg,#092536f2,#0d3b4bf0);box-shadow:0 20px 70px #000a,0 0 28px #69d4e933;color:#f5fcfb;text-align:center;animation:josephus-result-appear .5s cubic-bezier(.2,.8,.2,1) both}
+.josephus-final-result small{display:block;margin-bottom:14px;color:#92dce5;letter-spacing:.2em}
+.josephus-final-order{font-size:16px}.josephus-final-order strong{display:block;margin:10px 0 17px;font:700 clamp(22px,3vw,36px) 'JetBrains Mono',monospace;color:#fff2c7;white-space:nowrap}
+.josephus-final-survivor{font-size:19px}.josephus-final-survivor strong{color:#8ee8f0;font-size:25px}
+@keyframes josephus-result-appear{from{opacity:0;transform:translate(-50%,-44%) scale(.82)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.josephus-play-controls{display:flex;align-items:center;justify-content:center;gap:20px;margin:4px auto;color:#e6f6f7;font-size:16px;text-shadow:0 2px 8px #00121d}
+.josephus-play-controls{position:absolute;right:0;top:0;margin:0}
+.josephus-play-controls button{padding:10px 22px;border:1px solid #83dce5;border-radius:999px;background:#123b4bcf;color:#f1fcfc;font-weight:700;cursor:pointer}
+.josephus-play-controls button:disabled{opacity:.55;cursor:default}
+.josephus-book-stage-content p{margin:0;padding:9px 22px;color:#d1e5e8;font-size:13px;text-shadow:0 2px 8px #00121d}
+@media(max-width:700px){.josephus-book-stage-content{width:calc(100vw - 28px);margin-top:68px}.josephus-book-stage-content .josephus-canvas{height:42vh}.josephus-book-stage-content header{font-size:15px;padding:10px 14px}.josephus-book-stage-content header strong{font-size:11px}}
