@@ -173,6 +173,7 @@ const menu = ref<
   "contents" | "bookmarks" | "settings" | "notes" | "more" | "controls" | "qa" | "products" | null
 >(null);
 const mapView = ref(true);
+const recommendedSectionId = ref<string>();
 const query = ref("");
 const index = ref<SearchEntry[]>([]);
 const searchMode = ref<"exact" | "ai">("exact");
@@ -1146,6 +1147,11 @@ async function openMenu(type: typeof menu.value) {
   await nextTick();
   (document.querySelector<HTMLInputElement>(".search-input") || document.querySelector<HTMLButtonElement>(".dialog-close"))?.focus();
 }
+async function openRecommendedChapter(id: string) {
+  recommendedSectionId.value = id;
+  closeOverlay();
+  await navigate(id);
+}
 async function focusSmartSearch() {
   menu.value = null;
   panel.value = null;
@@ -2114,7 +2120,7 @@ onBeforeUnmount(() => {
     </Transition>
     <MontyBookLanding v-if="montyBookTransition" @landed="montySceneReady = true" />
     <MontyBookLanding v-if="montyCodeTransition" :carry-doors="false" @landed="montyCodeReady = true" />
-    <Transition name="monty-enter"><MontyCodeStage v-if="montyCodeReady" /></Transition>
+    <Transition name="monty-enter"><MontyCodeStage v-if="montyCodeReady" @navigate="openRecommendedChapter" /></Transition>
     <button v-if="montyCodeReady" class="monty-experience-close monty-code-close" aria-label="返回电子书" @click="closeOverlay">×</button>
     <Transition name="monty-enter">
       <section v-if="panel==='unit' && unitMode==='story' && montySceneReady" class="monty-experience" aria-label="三门问题沉浸实验">
@@ -2243,7 +2249,7 @@ onBeforeUnmount(() => {
             >
               三扇门挑战 · 游戏规则 →
             </button>
-            <StarMap v-if="mapView" :sections="sections" :current="sectionId" @navigate="navigate" />
+            <StarMap v-if="mapView" :sections="sections" :current="sectionId" :recommended="recommendedSectionId" @navigate="navigate" />
             <div v-if="!mapView || !desktop" class="chapter-directory">
               <section v-for="[group, items] in groups" :key="group">
                 <h3>{{ group }}</h3>
