@@ -10,3 +10,6 @@
 
 .solar-stage{container-type:inline-size}
 @container(max-width:650px){.solar-labels button{width:44px;height:44px;min-width:44px;border-radius:50%;justify-content:center;padding:0}.solar-labels button span{display:none}.solar-labels button b{font-size:12px}}
+
+.solar-labels button.is-recommended{border-color:#f2c979;background:#41361f;box-shadow:0 0 0 2px #f2c97948,0 0 24px #eaba5b88;z-index:3}.solar-labels button.is-recommended em{color:#ffe2a4;font-size:9px;font-style:normal;font-weight:700}
+.solar-stage:has(.solar-labels .is-recommended) .solar-labels button:not(.is-recommended){opacity:.2!important;filter:brightness(.35) saturate(.45)!important}.solar-stage:has(.solar-labels .is-recommended) canvas{filter:brightness(.55) saturate(.65)}.solar-labels button.is-recommended{opacity:1!important;filter:none!important;animation:recommended-pulse 1.8s ease-in-out infinite;border:2px solid #ffe18a!important;background:#59451d!important;box-shadow:0 0 0 4px #ffd96a55,0 0 30px 12px #ffcf4d99!important;z-index:8}.solar-labels button.is-recommended em{display:block;color:#fff0bd;font-size:10px;font-style:normal;font-weight:800;white-space:nowrap}@keyframes recommended-pulse{50%{box-shadow:0 0 0 7px #ffd96a22,0 0 38px 16px #ffcf4d66}}

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import {composeHandbook,handlePaperFold} from './handbook-layout';
 import {
   computed,
   toRef,
@@ -10,7 +9,6 @@ import {
   watch,
   defineAsyncComponent,
 } from "vue";
-import JosephusScene from "./JosephusScene.vue";
 import { useData, useRouter } from "vitepress";
 import {
   ArrowLeft,
@@ -53,12 +51,8 @@ import type {
   SavedBookmark,
   SearchEntry,
   AnnotationRecord,
-  MarkColor,
-  NoteScaffold,
-  BookmarkTag,
   ReaderPreferences,
 } from "./types";
-import { BLANK_SCAFFOLD, BOOKMARK_TAGS, SCAFFOLD_FIELDS } from "./types";
 import { paginate, locateLeaf, type Leaf } from "./pagination";
 import { readStore, saveStore } from "./storage";
 import { bindPageDrag } from "./page-drag";
@@ -122,10 +116,6 @@ async function chapterActivity(id:string, mode:string) {
   chapter12Mode.value=mode;panelSource.value=current.value;openPanel("chapter12");
 }
 import LearningNotebook from "./LearningNotebook.vue";
-import MarkBubble from "./MarkBubble.vue";
-import QuickPad from "./QuickPad.vue";
-import ScaffoldNote from "./ScaffoldNote.vue";
-import BookmarkPicker from "./BookmarkPicker.vue";
 const UnitPanel = defineAsyncComponent(() => import("./UnitPanel.vue"));
 import {blankProgress,upgradeProgress} from "./lesson-state";
 import type {LearningUnitDefinition} from "./unit-types";
@@ -137,15 +127,9 @@ const montySceneReady = ref(false);
 const montyBookTransition = ref(false);
 const montyCodeTransition = ref(false);
 const montyCodeReady = ref(false);
-const josephusCodeTransition = ref(false);
-const josephusCodeReady = ref(false);
-const JosephusCodeStage = defineAsyncComponent(() => import('./JosephusCodeStage.vue'));
 const CodePanel = defineAsyncComponent(() => import("./CodePanel.vue"));
 const H5PPanel = defineAsyncComponent(() => import("./H5PPanel.vue"));
 const LearningHub = defineAsyncComponent(() => import("./LearningHub.vue"));
-const learningJosephus = ref(false);
-const josephusBookTransition = ref(false);
-const josephusSceneReady = ref(false);
 import { decorateGlossary, type GlossaryEntry } from "./glossary";
 import { injectChapterQuiz, chapterLearning } from './chapter-learning';
 import { hydrateLabEditors, labEditorAction } from './lab-inline';
@@ -159,7 +143,6 @@ import {
   putLearning,
   updateLearning,
   allLearning,
-  removeLearning,
   migrateLegacy,
   migrateLessonData,
 } from "./learning-store";
@@ -190,6 +173,7 @@ const menu = ref<
   "contents" | "bookmarks" | "settings" | "notes" | "more" | "controls" | "qa" | "products" | null
 >(null);
 const mapView = ref(true);
+const recommendedSectionId = ref<string>();
 const query = ref("");
 const index = ref<SearchEntry[]>([]);
 const searchMode = ref<"exact" | "ai">("exact");
@@ -208,191 +192,10 @@ const preferences = ref<ReaderPreferences>({ ...defaultPreferences }),
   study = ref<InstanceType<typeof StudyReader>>(),
   studyPlace = ref<ReadingLocator>(),
   notes = ref<AnnotationRecord[]>([]),
-  /** 最近删掉的标记，Ctrl+Z 可逐条恢复 */
-  removedNotes = ref<AnnotationRecord[]>([]),
   selection = ref<AnnotationRecord>(),
   noteText = ref(""),
   rebindNote = ref<AnnotationRecord>(),
   storageMessage = ref("");
-
-/* ===== 从旧版移植：笔记气泡 / 脚手架 / 随手记抽屉 / 书签分类 ===== */
-const markBubble = ref<{ x: number; y: number; placement: "above" | "below" }>();
-const padOpen = ref(false);
-
-/* 随手记悬浮球：可拖到顺手的位置，位置记住 */
-const fabEl = ref<HTMLElement>();
-const fabPos = ref<{ x: number; y: number } | null>(
-  readStore<{ x: number; y: number } | null>("padfab-pos", null),
-);
-const fabStyle = computed(() =>
-  fabPos.value
-    ? { left: `${fabPos.value.x}px`, top: `${fabPos.value.y}px`, right: "auto", bottom: "auto" }
-    : undefined,
-);
-let fabDrag: { moved: boolean; sx: number; sy: number; ox: number; oy: number } | undefined;
-let suppressFabClick = false;
-function fabDown(event: PointerEvent) {
-  const el = fabEl.value;
-  if (!el) return;
-  el.setPointerCapture?.(event.pointerId);
-  const rect = el.getBoundingClientRect();
-  fabDrag = { moved: false, sx: event.clientX, sy: event.clientY, ox: rect.left, oy: rect.top };
-}
-function fabMove(event: PointerEvent) {
-  if (!fabDrag) return;
-  const el = fabEl.value;
-  if (!el) return;
-  const dx = event.clientX - fabDrag.sx;
-  const dy = event.clientY - fabDrag.sy;
-  if (Math.abs(dx) > 5 || Math.abs(dy) > 5) fabDrag.moved = true;
-  if (!fabDrag.moved) return;
-  fabPos.value = {
-    x: Math.min(Math.max(8, fabDrag.ox + dx), window.innerWidth - el.offsetWidth - 8),
-    y: Math.min(Math.max(8, fabDrag.oy + dy), window.innerHeight - el.offsetHeight - 8),
-  };
-}
-function fabUp() {
-  if (!fabDrag) return;
-  if (fabDrag.moved && fabPos.value) {
-    saveStore("padfab-pos", fabPos.value);
-    suppressFabClick = true;
-  }
-  fabDrag = undefined;
-}
-function togglePad() {
-  if (suppressFabClick) { suppressFabClick = false; return; }
-  padOpen.value = !padOpen.value;
-  if (padOpen.value) nextTick(() => pad?.value?.focusWriter());
-}
-
-/** 页面笔记脚手架草稿 */
-const scaffoldDraft = ref<NoteScaffold>({ ...BLANK_SCAFFOLD });
-const bookmarkPicker = ref(false);
-const bookmarkDraft = ref<{ tag: BookmarkTag; note: string }>({ tag: "mastered", note: "" });
-const bookmarkFilter = ref<BookmarkTag | "">("");
-const bookmarkOpenId = ref("");
-function tagOf(mark: SavedBookmark): BookmarkTag { return mark.tag || "mastered"; }
-function tagInfo(tag: BookmarkTag) { return BOOKMARK_TAGS.find((i) => i.key === tag) || BOOKMARK_TAGS[0]; }
-const pageMark = computed<SavedBookmark | undefined>(() =>
-  bookmarks.value.filter((b) => b.sectionId === sectionId.value)
-    .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))[0],
-);
-const pageTag = computed<BookmarkTag | undefined>(() => pageMark.value ? tagOf(pageMark.value) : undefined);
-const tagMenu = ref<{ x: number; y: number } | null>(null);
-const tagNote = ref("");
-const tagMenuStyle = computed(() => {
-  if (!tagMenu.value) return {};
-  const width = 240, height = 250;
-  return {
-    left: Math.max(8, Math.min(tagMenu.value.x - width, window.innerWidth - width - 10)) + "px",
-    top: Math.min(tagMenu.value.y, Math.max(8, window.innerHeight - height - 10)) + "px",
-  };
-});
-function openTagMenu(anchor: HTMLElement) {
-  const rect = anchor.getBoundingClientRect();
-  tagNote.value = pageMark.value?.note || "";
-  tagMenu.value = { x: rect.right, y: rect.bottom + 8 };
-}
-function toggleTagMenu(event: MouseEvent) {
-  if (tagMenu.value) { tagMenu.value = null; return; }
-  const el = event.currentTarget as HTMLElement | null;
-  if (el) openTagMenu(el);
-}
-function pickPageTag(tag: BookmarkTag) {
-  if (!current.value) return;
-  const note = tagNote.value.trim() || undefined;
-  const existing = pageMark.value;
-  if (existing) {
-    existing.tag = tag; existing.note = note;
-    saveStore("bookmarks", bookmarks.value);
-    flash("书签分类已更新");
-  } else {
-    const place = locator();
-    const blockEl =
-      stage.value?.querySelector(`[data-block="${CSS.escape(place.blockId)}"]`) ||
-      host.value?.querySelector(`[data-block="${CSS.escape(place.blockId)}"]`) ||
-      study.value?.root?.querySelector(`[data-block="${CSS.escape(place.blockId)}"]`);
-    const excerpt = (blockEl?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
-    bookmarks.value.push({
-      ...place, title: current.value.title || "书签",
-      excerpt: excerpt || undefined, createdAt: new Date().toISOString(), tag, note,
-    });
-    saveStore("bookmarks", bookmarks.value);
-    flash("已收进书签");
-  }
-  tagMenu.value = null;
-}
-function removePageBookmark() {
-  const rest = bookmarks.value.filter((b) => b.sectionId !== sectionId.value);
-  if (rest.length !== bookmarks.value.length) {
-    bookmarks.value = rest;
-    saveStore("bookmarks", bookmarks.value);
-    flash("已取消本页书签");
-  }
-  tagMenu.value = null;
-}
-function scaffoldSummary(scaffold?: NoteScaffold) {
-  if (!scaffold) return "";
-  return SCAFFOLD_FIELDS.filter((field) => (scaffold[field.key] || "").trim())
-    .map((field) => `${field.label}：${scaffold[field.key].trim()}`).join("\n");
-}
-const pad = ref<InstanceType<typeof QuickPad>>();
-const toast = ref("");
-let toastTimer: ReturnType<typeof setTimeout> | undefined;
-function flash(message: string) {
-  toast.value = message;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (toast.value = ""), 1800);
-}
-const pageNotes = computed(() => notes.value.filter((note) => note.sectionId === sectionId.value));
-function closeBubble() {
-  markBubble.value = undefined;
-  selection.value = undefined;
-  noteText.value = "";
-}
-function dismissBubble(event: Event) {
-  if (tagMenu.value) {
-    if (event.type === "mousedown") {
-      const target = event.target as HTMLElement | null;
-      if (target?.closest(".block-tag-menu") || target?.closest(".bookmark-page")) return;
-    }
-    tagMenu.value = null;
-  }
-  if (!markBubble.value) return;
-  if (event.type === "mousedown") {
-    const target = event.target as HTMLElement | null;
-    if (target?.closest(".mark-bubble")) return;
-  }
-  markBubble.value = undefined;
-}
-function selectionRect(): DOMRect | undefined {
-  const selection = getSelection();
-  if (!selection?.rangeCount) return;
-  const range = selection.getRangeAt(0);
-  const node = range.startContainer.nodeType === 3
-    ? range.startContainer.parentElement
-    : (range.startContainer as HTMLElement);
-  const block = (node?.closest("[data-block]") ?? node) as HTMLElement | null;
-  return block?.getBoundingClientRect() ?? undefined;
-}
-function placeBubble(at?: { x: number; y: number }) {
-  let x: number, y: number, above = true;
-  if (at && (at.x > 0 || at.y > 0)) {
-    x = at.x; y = at.y; above = y > 130;
-  } else {
-    const box = selectionRect();
-    if (box && box.top > 0 && box.top < window.innerHeight - 60) {
-      x = box.left + box.width / 2; y = box.top; above = y > 130;
-    } else {
-      x = window.innerWidth / 2; y = window.innerHeight * 0.35;
-    }
-  }
-  markBubble.value = {
-    x: Math.min(Math.max(x, 170), window.innerWidth - 170),
-    y: above ? y - 12 : y + 12,
-    placement: above ? "above" : "below",
-  };
-}
 const systemDark = ref(false),
   dark = computed(
     () =>
@@ -474,8 +277,6 @@ function decorateTerms(root: HTMLElement) {
   injectExplorers(root);
   injectConceptActivities(root);
   injectChapterQuiz(root);
-  const entry = sections.value.find(s => s.id === root.dataset.section);
-  if (entry) composeHandbook(root, entry, sections.value);
   if (root.dataset.section) {
     for (const note of notes.value.filter(
       (n) => n.sectionId === root.dataset.section,
@@ -520,71 +321,29 @@ async function loadNotes() {
     .filter((r) => r.id.startsWith("annotation:"))
     .map((r) => r.value as AnnotationRecord);
 }
-async function annotate(kind: AnnotationRecord["kind"], color?: MarkColor) {
+async function annotate(kind: AnnotationRecord["kind"]) {
   if (!selection.value) return;
-  const scaffoldMode = !!(selection.value.blockNote || rebindNote.value);
-  const scaffold = scaffoldMode ? { ...scaffoldDraft.value } : undefined;
-  const hasScaffold = !!scaffold && SCAFFOLD_FIELDS.some((field) => (scaffold[field.key] || "").trim());
-  const record: AnnotationRecord = {
-    ...selection.value,
-    kind,
-    note: scaffoldMode ? scaffoldSummary(scaffold) : noteText.value,
-  };
-  if (hasScaffold) record.scaffold = scaffold;
-  if (color) record.color = color;
-  else if (selection.value.color) record.color = selection.value.color;
+  const record = { ...selection.value, kind, note: noteText.value };
   if (rebindNote.value) {
     record.id = rebindNote.value.id;
+    record.note = rebindNote.value.note;
     record.kind = rebindNote.value.kind;
-    record.color = rebindNote.value.color;
     record.createdAt = rebindNote.value.createdAt;
-    if (!hasScaffold) {
-      record.note = rebindNote.value.note;
-      record.scaffold = rebindNote.value.scaffold;
-    }
     record.updatedAt = new Date().toISOString();
     rebindNote.value = undefined;
   }
   try { await putLearning("annotation:" + record.id, {...record,updatedAt:new Date().toISOString()}); }
   catch {storageMessage.value="批注保存失败，文字仍保留，请重试或复制备份。";return;}
   storageMessage.value="";
-  markBubble.value = undefined;
   selection.value = undefined;
   noteText.value = "";
-  scaffoldDraft.value = { ...BLANK_SCAFFOLD };
   getSelection()?.removeAllRanges();
   await loadNotes();
   await layout(locator());
-  flash(kind === "underline" ? "已划线" : kind === "note" ? "学习笔记已保存" : color ? "已标记" : "已保存");
 }
-async function copySelection() {
-  const text = selection.value?.exact || "";
-  try { await navigator.clipboard.writeText(text); flash("已复制"); }
-  catch { flash("复制失败，请手动选择"); }
-  markBubble.value = undefined;
-}
-async function removeNote(note: AnnotationRecord) {
-  removedNotes.value.push(note);
-  if (removedNotes.value.length > 10) removedNotes.value.shift();
-  await removeLearning("annotation:" + note.id);
-  await loadNotes();
-  await layout(locator());
-  flash("已删除这条标记，按 Ctrl+Z 可恢复");
-}
-async function restoreRemovedNote(note: AnnotationRecord) {
-  await putLearning("annotation:" + note.id, note);
-  await loadNotes();
-  await layout(locator());
-  flash("已恢复刚删除的标记");
-}
-function startRebind(note: AnnotationRecord) {
-  rebindNote.value = note;
-  scaffoldDraft.value = note.scaffold ? { ...note.scaffold } : { ...BLANK_SCAFFOLD };
-  closeOverlay();
-  flash("请重新选中原文位置，再点「保存」完成关联");
-}
-async function selectText(root: HTMLElement, anchorEvent?: MouseEvent) {
-  const anchor = anchorEvent ? { x: anchorEvent.clientX, y: anchorEvent.clientY } : undefined;
+async function selectText(root: HTMLElement) {
+  const nativeSelection=getSelection();
+  if(nativeSelection?.rangeCount)positionAnnotation(nativeSelection.getRangeAt(0).getBoundingClientRect());
   const selected = getSelection()?.anchorNode;
   const id =
     (selected?.nodeType === 3
@@ -619,7 +378,6 @@ async function selectText(root: HTMLElement, anchorEvent?: MouseEvent) {
   captured.suffix = last.slice(captured.end.offset, captured.end.offset + 32);
   noteText.value="";
   selection.value = captured;
-  placeBubble(anchor);
   if(id.startsWith('chapter_divide_and_conquer/'))getSelection()?.removeAllRanges();
 }
 async function blockNote(place: ReadingLocator = locator()) {
@@ -631,8 +389,6 @@ async function blockNote(place: ReadingLocator = locator()) {
     `[data-block="${CSS.escape(place.blockId)}"]`,
   );
   const now = new Date().toISOString();
-  scaffoldDraft.value = { ...BLANK_SCAFFOLD };
-  markBubble.value = undefined;
   selection.value = {
     id: crypto.randomUUID(),
     sectionId: place.sectionId,
@@ -648,7 +404,7 @@ async function blockNote(place: ReadingLocator = locator()) {
     createdAt: now,
     updatedAt: now,
   };
-  nextTick(() => document.querySelector<HTMLTextAreaElement>('.scaffold-note textarea')?.focus());
+  nextTick(() => document.querySelector<HTMLInputElement>('.selection-tools input')?.focus());
 }
 async function updatePreferences() {
   const place = locator();
@@ -734,7 +490,7 @@ const panel = ref<
   | "chapter-quiz"
   | null
 >(null);
-const overlayOpen = computed(() => !!(menu.value || panel.value || montyCodeTransition.value || montyCodeReady.value || josephusBookTransition.value || josephusSceneReady.value || josephusCodeTransition.value || josephusCodeReady.value));
+const overlayOpen = computed(() => !!(menu.value || panel.value || montyCodeTransition.value || montyCodeReady.value));
 const windowExpanded = ref(false);
 watch(() => [sectionId.value, pageIndex.value, menu.value, panel.value], hideTermHover);
 let previousBodyOverflow = "";
@@ -1107,7 +863,6 @@ const leafSections = ref<string[]>([]),
   windowPages = new Map<string, BookPage>(),
   prepared = new Map<string, Leaf[]>();
 let finishingFlip = false;
-let openingLeaf: number | undefined;
 function preparedKey(id: string) {
   return JSON.stringify([
     id,
@@ -1195,8 +950,6 @@ function updateLeafAccessibility() {
 function activeLeafIndex() {
   const left = Math.max(0, Math.min(pageIndex.value, leaves.value.length - 1));
   const right = left + 1;
-  // Direct navigation keeps the requested page active anywhere on its opening spread.
-  if (openingLeaf === left || (desktop.value && openingLeaf === right)) return openingLeaf;
   // At a chapter boundary, the next chapter starts on the right-hand leaf.
   // Treat it as the active reading location so the route and progress follow
   // the page the reader has just turned to, without inserting a blank verso.
@@ -1357,103 +1110,19 @@ function next() {
   const entry = sections.value[sectionIndex.value + 1];
   if (entry) navigate(entry.id);
 }
-const pendingBookmark = ref<SavedBookmark>();
-function bookmarkKey(mark: SavedBookmark) {
-  return `${mark.sectionId}|${mark.blockId}|${mark.offset}`;
-}
 function addBookmark() {
   const place = locator();
-  const existing = bookmarks.value.findIndex((b) => bookmarkKey(b) === bookmarkKey({ ...place, title: "" } as SavedBookmark));
+  const existing = bookmarks.value.findIndex(
+    (b) =>
+      b.sectionId === place.sectionId &&
+      b.blockId === place.blockId,
+  );
   if (existing >= 0) {
     bookmarks.value.splice(existing, 1);
-    saveStore("bookmarks", bookmarks.value);
-    flash("已取消书签");
-    return;
-  }
-  const blockEl =
-    stage.value?.querySelector(`[data-block="${CSS.escape(place.blockId)}"]`) ||
-    host.value?.querySelector(`[data-block="${CSS.escape(place.blockId)}"]`) ||
-    study.value?.root?.querySelector(`[data-block="${CSS.escape(place.blockId)}"]`);
-  const excerpt = (blockEl?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
-  bookmarkDraft.value = { tag: "mastered", note: "" };
-  pendingBookmark.value = {
-    ...place,
-    title: current.value?.title || "书签",
-    excerpt: excerpt || undefined,
-    createdAt: new Date().toISOString(),
-  };
-  bookmarkPicker.value = true;
-}
-function confirmBookmark(pick: { tag: BookmarkTag; note: string }) {
-  if (!pendingBookmark.value) return;
-  bookmarks.value.push({
-    ...pendingBookmark.value,
-    id: crypto.randomUUID(),
-    bookId: "plex-programming",
-    groupId: "",
-    tags: [],
-    importance: "normal",
-    tag: pick.tag,
-    note: pick.note.trim() || undefined,
-  });
-  saveStore("bookmarks", bookmarks.value);
-  pendingBookmark.value = undefined;
-  bookmarkPicker.value = false;
-  flash("已收进书签");
-}
-const bookmarkQuery = ref("");
-const bookmarkSort = ref<"recent" | "chapter">("recent");
-function confirmClear() {
-  if (!window.confirm("确定清空全部书签？此操作不可恢复。")) return;
-  bookmarks.value = [];
-  saveStore("bookmarks", bookmarks.value);
-  flash("已清空书签");
-}
-function sectionGroup(id: string) {
-  return sections.value.find((s) => s.id === id)?.group || id;
-}
-function relativeTime(iso?: string) {
-  if (!iso) return "旧书签";
-  const diff = Date.now() - new Date(iso).getTime();
-  const min = Math.floor(diff / 60000);
-  if (min < 1) return "刚刚";
-  if (min < 60) return `${min} 分钟前`;
-  const h = Math.floor(min / 60);
-  if (h < 24) return `${h} 小时前`;
-  return `${Math.floor(h / 24)} 天前`;
-}
-const sortedBookmarks = computed(() => {
-  let rows = bookmarks.value;
-  if (bookmarkQuery.value) {
-    const q = bookmarkQuery.value.toLowerCase();
-    rows = rows.filter((b) => (b.title + (b.excerpt || "") + (b.note || "")).toLowerCase().includes(q));
-  }
-  const list = [...rows];
-  if (bookmarkSort.value === "chapter") {
-    list.sort((a, b) => sectionGroup(a.sectionId).localeCompare(sectionGroup(b.sectionId)) || (b.createdAt || "").localeCompare(a.createdAt || ""));
   } else {
-    list.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+    bookmarks.value.push({...organizeBookmarks([{...place,title:current.value?.title||"书签"}])[0],id:crypto.randomUUID(),createdAt:new Date().toISOString()});
   }
-  return list;
-});
-const filteredBookmarks = computed(() =>
-  bookmarkFilter.value ? sortedBookmarks.value.filter((b) => tagOf(b) === bookmarkFilter.value) : sortedBookmarks.value,
-);
-const groupedBookmarks = computed(() => {
-  const groups = new Map<string, SavedBookmark[]>();
-  for (const b of filteredBookmarks.value) {
-    const g = sectionGroup(b.sectionId);
-    groups.set(g, [...(groups.get(g) || []), b]);
-  }
-  return [...groups.entries()];
-});
-function sectionNotes(sectionId: string) {
-  return notes.value.filter((n) => n.sectionId === sectionId && (n.note || n.scaffold)).slice(0, 3);
-}
-function removeBookmark(mark: SavedBookmark) {
-  bookmarks.value = bookmarks.value.filter((b) => bookmarkKey(b) !== bookmarkKey(mark));
   saveStore("bookmarks", bookmarks.value);
-  flash("已删除书签");
 }
 async function openMenu(type: typeof menu.value) {
   if (type === "contents") {
@@ -1477,6 +1146,11 @@ async function openMenu(type: typeof menu.value) {
   menu.value = type;
   await nextTick();
   (document.querySelector<HTMLInputElement>(".search-input") || document.querySelector<HTMLButtonElement>(".dialog-close"))?.focus();
+}
+async function openRecommendedChapter(id: string) {
+  recommendedSectionId.value = id;
+  closeOverlay();
+  await navigate(id);
 }
 async function focusSmartSearch() {
   menu.value = null;
@@ -1512,20 +1186,12 @@ async function openLesson(id:string){
   await navigate(id);
   openUnit(page?.mode||'profile',id);
 }
-let montyLabDelay: ReturnType<typeof setTimeout> | undefined;
 async function openMontyFromLab(){
-  if (montyLabDelay) clearTimeout(montyLabDelay);
   await flushLearning();
   panel.value=null;
   await nextTick();
   await navigate('unit/monty/rules');
-  if (navigationFailure.value || sectionId.value !== 'unit/monty/rules') return;
-  montyLabDelay = setTimeout(() => {
-    montyLabDelay = undefined;
-    if (sectionId.value === 'unit/monty/rules' && !panel.value && !menu.value) {
-      void openUnit('story','unit/monty/rules',true);
-    }
-  }, 3000);
+  await openUnit('story','unit/monty/rules',true);
 }
 async function openUnit(mode?:string, id = sectionId.value, animateBook = false) {
   searchOpen.value = false;
@@ -1553,13 +1219,6 @@ async function openUnit(mode?:string, id = sectionId.value, animateBook = false)
   openPanel("unit");
 }
 function closeOverlay() {
-  learningJosephus.value = false;
-  josephusBookTransition.value = false;
-  josephusSceneReady.value = false;
-  josephusCodeTransition.value = false;
-  josephusCodeReady.value = false;
-  if (montyLabDelay) clearTimeout(montyLabDelay);
-  montyLabDelay = undefined;
   montySceneReady.value = false;
   montyBookTransition.value = false;
   montyCodeTransition.value = false;
@@ -1661,23 +1320,10 @@ async function clickBook(event: MouseEvent) {
     event.preventDefault();
     event.stopPropagation();
     const value = action.dataset.action;
-    if (handlePaperFold(action) || labEditorAction(action)) return;
+    if (labEditorAction(action)) return;
     if (value === 'chapter-quiz') {
       const chapter = chapterLearning.find(c => c.id === action.dataset.chapter);
       if (chapter) { quizChapter.value = chapter.id; openPanel('chapter-quiz'); }
-      return;
-    }
-    if (value === 'josephus-lab') {
-      menu.value = null;
-      panel.value = null;
-      josephusSceneReady.value = false;
-      josephusBookTransition.value = true;
-      return;
-    }
-    if (value === 'josephus-code') {
-      menu.value = null; panel.value = null;
-      josephusCodeReady.value = false;
-      josephusCodeTransition.value = true;
       return;
     }
     if(value==="lab-level"){await changeLabLevel(action.dataset.labLevel||"");return;}
@@ -1847,7 +1493,7 @@ async function layout(place?: ReadingLocator) {
           );
   prepared.set(preparedKey(primary.id), primaryLeaves);
   const locationIndex = sections.value.findIndex((s) => s.id === primary.id),
-    pageStart = primary.id === "unit/monty/code-start" || primary.id === 'chapter_searching/binary_search' || primary.id.endsWith('/index') || (!place && primary.id.startsWith('chapter_'))
+    pageStart = primary.id === "unit/monty/code-start"
       ? locationIndex
       : Math.max(0, locationIndex - 1),
     entries = sections.value
@@ -1900,15 +1546,9 @@ async function layout(place?: ReadingLocator) {
     const el = document.createElement("div");
     el.className = "book-leaf";
     el.dataset.section = page.id;
-    if(page.id.endsWith('/index') && (i===0 || leafSections.value[i-1]!==page.id))el.dataset.opener='true';
-    if(['cover','back-cover'].includes(page.kind)) el.dataset.density='hard';
     const head = document.createElement("div");
     head.className = "leaf-header";
-    const imprint = document.createElement('b');
-    imprint.textContent = '✧ PLEX';
-    const sectionLabel = document.createElement('span');
-    sectionLabel.textContent = page.group.replace(/\s+/g, ' ').trim();
-    head.append(imprint, document.createTextNode('星际科考手册'), sectionLabel);
+    head.textContent = page.group + " / " + page.title;
     const content = document.createElement("div");
     content.className = "leaf-content";
     content.dataset.section = page.id;
@@ -1916,7 +1556,7 @@ async function layout(place?: ReadingLocator) {
     hydrateLabEditors(content);
     const foot = document.createElement("div");
     foot.className = "leaf-footer";
-    foot.textContent = page.title + '　 /　' + String(i+1).padStart(2,'0');
+    foot.textContent = `${i + 1} / ${leaves.value.length}　·　PLEX 星轨编程`;
     el.append(head, content, foot);
     node.append(el);
     return el;
@@ -1929,7 +1569,6 @@ async function layout(place?: ReadingLocator) {
       : place
         ? sectionStart + locateLeaf(primaryLeaves, place.blockId, place.offset)
         : sectionStart;
-  openingLeaf = target;
   flip = new PageFlip(node, {
     width: pageWidth.value,
     height: pageHeight.value,
@@ -1939,10 +1578,10 @@ async function layout(place?: ReadingLocator) {
     showCover: false,
     startPage: target,
     drawShadow: true,
-    maxShadowOpacity: 0.39,
+    maxShadowOpacity: 0.3,
     flippingTime: matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 1
-      : (desktop.value ? 820 : 580),
+      : 720,
     useMouseEvents: false,
     mobileScrollSupport: false,
     disableFlipByClick: true,
@@ -2047,14 +1686,6 @@ function keydown(event: KeyboardEvent) {
     const root=(node?.nodeType===3?node.parentElement:node as HTMLElement)?.closest<HTMLElement>('[data-section]');
     if(root?.dataset.section?.startsWith('chapter_divide_and_conquer/')&&!native?.isCollapsed){event.preventDefault();void selectText(root);return;}
   }
-  // Ctrl+Z：恢复最近一条被删掉的标记（放在 ch12 早退之前）
-  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'&&!event.shiftKey&&!editing){
-    const canvas=document.querySelector<HTMLElement>('.blackboard-canvas');
-    if(canvas&&canvas.offsetParent!==null)return;
-    const note=removedNotes.value.pop();
-    if(note){event.preventDefault();void restoreRemovedNote(note);}
-    return;
-  }
   if(event.key==='Escape'&&selection.value?.sectionId.startsWith('chapter_divide_and_conquer/')){selection.value=undefined;event.preventDefault();return;}
   if(selection.value?.sectionId.startsWith('chapter_divide_and_conquer/'))return;
   if (
@@ -2066,13 +1697,6 @@ function keydown(event: KeyboardEvent) {
     return;
   }
   if (event.key === "Escape") {
-    if (tagMenu.value || markBubble.value || bookmarkPicker.value) {
-      tagMenu.value = null;
-      markBubble.value = undefined;
-      bookmarkPicker.value = false;
-      selection.value = undefined;
-      return;
-    }
     searchOpen.value = false;
     closeOverlay();
     return;
@@ -2129,8 +1753,6 @@ onMounted(async () => {
   window.addEventListener('plex-pet-login',petLogin);
   mounted = true;
   document.addEventListener("pointerdown", dismissSearch);
-  window.addEventListener("scroll", dismissBubble, true);
-  document.addEventListener("mousedown", dismissBubble, true);
   void fetch("/learning/monty-unit.json").then(r=>r.json()).then(d=>unitDefinition.value=d).catch(()=>{});
   desktop.value = window.innerWidth >= 1024 && actualReaderWidth.value >= 800;
   ready.value = true;
@@ -2186,16 +1808,12 @@ onMounted(async () => {
   document.addEventListener("mouseout", onBookMouseOut);
 });
 onBeforeUnmount(() => {
-  if (montyLabDelay) clearTimeout(montyLabDelay);
   window.removeEventListener('plex-pet-login',petLogin);
   petHost.suspended=false;
   if (overlayOpen.value) document.body.style.overflow = previousBodyOverflow;
   ++serial;
   if (semanticSearchTimer) clearTimeout(semanticSearchTimer);
   document.removeEventListener("pointerdown", dismissSearch);
-  window.removeEventListener("scroll", dismissBubble, true);
-  document.removeEventListener("mousedown", dismissBubble, true);
-  clearTimeout(toastTimer);
   disposeDrag?.();
   flip?.destroy();
   stopAnimation();
@@ -2226,8 +1844,8 @@ onBeforeUnmount(() => {
       'font-serif-body': preferences.font === 'serif',
       'has-floating-window': overlayOpen,
       'graph-experiment-active': panel === 'graph-experiment',
-      'monty-stage-active': montyBookTransition || josephusBookTransition || josephusSceneReady || josephusCodeTransition || (panel === 'unit' && unitMode === 'story' && montySceneReady) || panel === 'graph-experiment',
-      'monty-code-active': montyCodeReady || josephusCodeReady,
+      'monty-stage-active': montyBookTransition || (panel === 'unit' && unitMode === 'story' && montySceneReady) || panel === 'graph-experiment',
+      'monty-code-active': montyCodeReady,
     }"
     :style="{
       '--page-width': pageWidth + 'px',
@@ -2301,7 +1919,7 @@ onBeforeUnmount(() => {
       <section
         v-else
         class="open-book-scene"
-        :class="{ 'monty-active': montyBookTransition || montyCodeTransition || josephusBookTransition || josephusCodeTransition }"
+        :class="{ 'monty-active': montyBookTransition || montyCodeTransition }"
         aria-label="电子书阅读区"
         :aria-busy="loading"
       >
@@ -2388,12 +2006,12 @@ onBeforeUnmount(() => {
           </div
           ><button
             class="bookmark-page"
-            :class="[pageTag ? 'tag-' + pageTag : '', { 'is-bookmarked': currentBookmarked }]"
-            :aria-pressed="!!pageTag"
-            :aria-label="pageTag ? '修改本页书签分类' : '收藏当前页'"
-            @click="toggleTagMenu"
+            :class="{ 'is-bookmarked': currentBookmarked }"
+            :aria-pressed="currentBookmarked"
+            :aria-label="currentBookmarked ? '取消当前页书签' : '收藏当前页'"
+            @click="addBookmark"
           >
-            <Bookmark :size="17" :fill="pageTag ? 'currentColor' : 'none'" />
+            <Bookmark :size="17" fill="currentColor" />
           </button>
         </div>
         <StudyReader
@@ -2407,14 +2025,14 @@ onBeforeUnmount(() => {
           :revision="labRevision"
           @position="studyPosition"
           @section="studySection"
-          @select="(root: HTMLElement, e?: MouseEvent) => selectText(root, e)"
+          @select="selectText"
           @action="clickBook"
         />
         <div
           v-show="preferences.mode === 'flip'"
           class="book-holder"
           :class="{ loading }"
-          @mouseup="host && selectText(host, $event)"
+          @mouseup="host && selectText(host)"
           @keyup.shift="host && selectText(host)"
           @click="
             ($event.target as HTMLElement).closest('[data-action=star-map]')
@@ -2502,19 +2120,7 @@ onBeforeUnmount(() => {
     </Transition>
     <MontyBookLanding v-if="montyBookTransition" @landed="montySceneReady = true" />
     <MontyBookLanding v-if="montyCodeTransition" :carry-doors="false" @landed="montyCodeReady = true" />
-    <MontyBookLanding v-if="josephusBookTransition" @landed="josephusSceneReady = true" />
-    <MontyBookLanding v-if="josephusCodeTransition" @landed="josephusCodeReady = true" />
-    <Transition name="monty-enter"><JosephusCodeStage v-if="josephusCodeReady" /></Transition>
-    <button v-if="josephusCodeReady" class="monty-experience-close monty-code-close" aria-label="返回电子书" @click="closeOverlay">×</button>
-    <Transition name="monty-enter">
-      <section v-if="josephusSceneReady" class="josephus-book-stage" aria-label="约瑟夫环实验">
-        <button class="monty-experience-close" aria-label="返回电子书" @click="closeOverlay">×</button>
-        <div class="josephus-book-stage-content">
-          <JosephusScene />
-        </div>
-      </section>
-    </Transition>
-    <Transition name="monty-enter"><MontyCodeStage v-if="montyCodeReady" /></Transition>
+    <Transition name="monty-enter"><MontyCodeStage v-if="montyCodeReady" @navigate="openRecommendedChapter" /></Transition>
     <button v-if="montyCodeReady" class="monty-experience-close monty-code-close" aria-label="返回电子书" @click="closeOverlay">×</button>
     <Transition name="monty-enter">
       <section v-if="panel==='unit' && unitMode==='story' && montySceneReady" class="monty-experience" aria-label="三门问题沉浸实验">
@@ -2542,7 +2148,7 @@ onBeforeUnmount(() => {
       <div class="rail-heading" aria-hidden="true"><Orbit :size="30"/><small>CREATE</small></div>
       <button @click="fullscreen"><Expand :size="21"/><span>全屏体验</span></button>
       <button @click="openBoard()"><BookOpen :size="21"/><span>随手黑板</span></button>
-      <button @click="learningJosephus = false; openPanel('learning')"><FlaskConical :size="21"/><span>实验室</span></button>
+      <button @click="openPanel('learning')"><FlaskConical :size="21"/><span>实验室</span></button>
       <button @click="openPet()"><MessageCircle :size="21"/><span>呼唤小E</span></button><i class="rail-status" aria-hidden="true"/>
     </nav>
     <nav class="bottom-navigation" aria-label="阅读主导航" :inert="(overlayOpen && !montySceneReady && !montyCodeReady) || loading" @click.capture="leaveMontyStageForNavigation">
@@ -2581,84 +2187,25 @@ onBeforeUnmount(() => {
     </div>
     <ChapterTermNote :context="sectionId + ':' + pageIndex + ':' + preferences.mode" @note="chapterTermNote" />
     <ChapterAnnotation v-if="selection?.sectionId.startsWith('chapter_divide_and_conquer/')" :key="selection.id" :record="selection" :point="annotationPoint" :error="storageMessage" @save="(kind,text)=>{noteText=text;annotate(kind)}" @close="selection=undefined" />
-    <!-- 页面笔记脚手架：本段笔记 / 重新关联 时打开 -->
-    <ScaffoldNote
-      v-if="selection && (selection.blockNote || rebindNote)"
-      :title="current?.title || '本页笔记'"
-      :draft="scaffoldDraft"
-      @save="annotate('note')"
-      @cancel="() => { selection = undefined; rebindNote = undefined; scaffoldDraft = { ...BLANK_SCAFFOLD }; }"
-    />
-    <!-- 选中文字冒出的五色气泡 -->
-    <MarkBubble
-      v-if="markBubble && selection && !selection.blockNote && !rebindNote"
-      :text="selection.exact"
-      :x="markBubble.x"
-      :y="markBubble.y"
-      :placement="markBubble.placement"
-      @color="(tone) => annotate('highlight', tone)"
-      @underline="(tone) => annotate('underline', tone)"
-      @note="(text) => { noteText = text; annotate('note'); }"
-      @copy="copySelection"
-      @close="closeBubble"
-    />
-    <!-- 随手记悬浮球 -->
-    <button
-      v-if="!cover && !backCover"
-      ref="fabEl"
-      class="pad-fab"
-      :class="{ on: padOpen }"
-      :style="fabStyle"
-      aria-label="打开随手记"
-      @pointerdown="fabDown"
-      @pointermove="fabMove"
-      @pointerup="fabUp"
-      @click="togglePad"
-    >✎</button>
-    <QuickPad
-      v-if="padOpen && !cover && !backCover"
-      ref="pad"
-      :section-id="sectionId"
-      :section-title="current?.title || ''"
-      :notes="pageNotes"
-      @close="padOpen = false"
-      @jump="(note: AnnotationRecord) => { closeOverlay(); navigate(note.start.sectionId, note.start); }"
-      @remove="removeNote"
-      @bookmark="addBookmark"
-    />
-    <!-- 书签分类弹层：打书签时选分类、写备注 -->
-    <BookmarkPicker
-      v-if="bookmarkPicker && pendingBookmark"
-      :title="pendingBookmark.title"
-      :tag="bookmarkDraft.tag"
-      :note="bookmarkDraft.note"
-      @save="confirmBookmark"
-      @cancel="() => { bookmarkPicker = false; pendingBookmark = undefined; }"
-    />
-    <!-- 右上角书签分类小弹层 -->
-    <div v-if="tagMenu" class="block-tag-menu" :style="tagMenuStyle" @mousedown.stop>
-      <div class="btm-head">
-        <strong>{{ pageTag ? '修改书签分类' : '收进书签' }}</strong>
-        <button class="btm-close" aria-label="关闭" @click="tagMenu = null">×</button>
-      </div>
-      <p class="btm-cur" v-if="pageTag">当前：{{ tagInfo(pageTag).icon }} {{ tagInfo(pageTag).label }}</p>
-      <button
-        v-for="item in BOOKMARK_TAGS"
-        :key="item.key"
-        class="btm-tag"
-        :class="['btm-' + item.key, { on: pageTag === item.key }]"
-        @click="pickPageTag(item.key)"
-      >
-        <b>{{ item.icon }} {{ item.label }}</b>
-        <small>{{ item.hint }}</small>
-      </button>
-      <input v-model="tagNote" class="btm-note" placeholder="写一句备注（可留空）" />
-      <div class="btm-foot">
-        <button class="btm-remove" v-if="pageTag" @click="removePageBookmark">取消本页书签</button>
-        <span class="btm-hint">点分类即收藏</span>
-      </div>
+    <div
+      v-else-if="selection"
+      class="selection-tools"
+      role="region"
+      aria-label="选区批注"
+    >
+      <span>{{
+        rebindNote ? "选择新位置后保存关联" : selection.exact.slice(0, 45)
+      }}</span
+      ><input
+        v-model="noteText"
+        aria-label="批注内容"
+        placeholder="写下你的想法…"
+      /><button @click="annotate('highlight')">高亮</button
+      ><button @click="annotate('underline')">划线</button
+      ><button @click="annotate('note')">
+        {{ rebindNote ? "保存关联" : "保存批注" }}</button
+      ><button @click="selection = undefined">取消</button>
     </div>
-    <p v-if="toast" class="reader-toast">{{ toast }}</p>
 
     <div v-if="menu" class="overlay" :data-window="menu" @click.self="closeOverlay">
       <section
@@ -2702,7 +2249,7 @@ onBeforeUnmount(() => {
             >
               三扇门挑战 · 游戏规则 →
             </button>
-            <StarMap v-if="mapView" :sections="sections" :current="sectionId" @navigate="navigate" />
+            <StarMap v-if="mapView" :sections="sections" :current="sectionId" :recommended="recommendedSectionId" @navigate="navigate" />
             <div v-if="!mapView || !desktop" class="chapter-directory">
               <section v-for="[group, items] in groups" :key="group">
                 <h3>{{ group }}</h3>
@@ -2905,65 +2452,20 @@ onBeforeUnmount(() => {
           v-if="menu === 'notes'"
           @navigate="(place) => navigate(place.sectionId, place)"
           @changed="refreshNotes"
-          @rebind="startRebind"
+          @rebind="
+            (note) => {
+              rebindNote = note;
+              closeOverlay();
+              storageMessage = '请重新选择原文，然后保存关联。';
+            }
+          "
         />
-        <section v-if="menu === 'bookmarks'" class="bookmark-panel">
-          <div class="bookmark-tools">
-            <input v-model="bookmarkQuery" aria-label="搜索书签" placeholder="搜索标题、摘录或备注" />
-            <select v-model="bookmarkSort" aria-label="书签排序">
-              <option value="recent">最近收藏</option>
-              <option value="chapter">按章节</option>
-            </select>
-            <button class="bookmark-clear" @click="confirmClear">清空</button>
-          </div>
-          <div class="bookmark-filters">
-            <button :class="{ on: bookmarkFilter === '' }" @click="bookmarkFilter = ''">全部</button>
-            <button
-              v-for="item in BOOKMARK_TAGS"
-              :key="item.key"
-              :class="['bf-' + item.key, { on: bookmarkFilter === item.key }]"
-              @click="bookmarkFilter = item.key"
-            >{{ item.icon }} {{ item.label }}</button>
-          </div>
-          <p v-if="!filteredBookmarks.length" class="bookmark-empty">还没有书签。点页面右上角的书签图标收藏当前页。</p>
-          <template v-for="[group, marks] in groupedBookmarks" :key="group">
-            <h4 class="bookmark-chapter">{{ group }}</h4>
-            <article
-              v-for="mark in marks"
-              :key="bookmarkKey(mark)"
-              class="bookmark-item"
-              :class="{ open: bookmarkOpenId === bookmarkKey(mark) }"
-              @click="bookmarkOpenId = bookmarkOpenId === bookmarkKey(mark) ? '' : bookmarkKey(mark)"
-            >
-              <div class="bookmark-side">
-                <span class="bookmark-badge" :class="'bb-' + tagOf(mark)">{{ tagInfo(tagOf(mark)).icon }}</span>
-              </div>
-              <div class="bookmark-main">
-                <strong class="bookmark-title">{{ mark.title }}</strong>
-                <p class="bookmark-excerpt" v-if="mark.excerpt">{{ mark.excerpt }}</p>
-                <p class="bookmark-note" v-if="mark.note">📝 {{ mark.note }}</p>
-                <small class="bookmark-meta">{{ relativeTime(mark.createdAt) }}</small>
-                <div class="bookmark-detail" v-if="bookmarkOpenId === bookmarkKey(mark)">
-                  <div v-if="sectionNotes(mark.sectionId).length" class="bookmark-snippets">
-                    <p v-for="n in sectionNotes(mark.sectionId)" :key="n.id" class="bookmark-snippet">
-                      <template v-if="n.scaffold">
-                        <b v-for="f in SCAFFOLD_FIELDS" :key="f.key">{{ f.label }}：{{ n.scaffold[f.key] }} </b>
-                      </template>
-                      <template v-else>{{ n.note }}</template>
-                    </p>
-                  </div>
-                  <button class="bookmark-go" @click.stop="closeOverlay(); navigate(mark.sectionId, mark)">回到原文 →</button>
-                  <button class="bookmark-go" @click.stop="removeBookmark(mark)">删除</button>
-                </div>
-              </div>
-            </article>
-          </template>
-        </section>
+        <BookmarkLibrary v-if="menu==='bookmarks'" :marks="bookmarks" :sections="sections" @update="bookmarks=$event" @navigate="(mark) => { closeOverlay(); navigate(mark.sectionId, mark); }"/>
       </section>
     </div>
     <div v-if="panel==='learning'" class="learning-tree-overlay" @click.self="closeOverlay">
       <button class="learning-tree-close" aria-label="关闭实验目录" @click="closeOverlay">×</button>
-      <LearningHub :section-id="sectionId" :initial-josephus="learningJosephus" @monty="openMontyFromLab" />
+      <LearningHub :section-id="sectionId" @monty="openMontyFromLab" />
     </div>
     <FloatingToolWindow v-if="panel && panel!=='learning' && panel!=='graph-experiment' && !(panel==='unit' && unitMode==='story')" :title="panelLabel" storage-key="activity-window" :direct-scroll="panel==='chapter-quiz'" mobile-fullscreen @close="closeOverlay">
       <section class="content-dialog movable-activity" :data-window="panel">
