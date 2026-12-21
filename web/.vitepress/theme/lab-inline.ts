@@ -1,9 +1,11 @@
 import { getLearning, putLearning } from './learning-store';
 import { learningScope } from './learning-scope';
+import { snapshotVersion } from './code-context';
+import { labResultText, type LabRunResult } from './route-lab';
 const hydrated = new WeakSet<HTMLElement>();
 const starters = new Map<string,string>();
 const drafts = new Map<string,ReturnType<typeof setTimeout>>();
-let active: {card:HTMLElement; worker:Worker; timer:ReturnType<typeof setTimeout>; id:number} | undefined;
+let active: {codeVersion:string;card:HTMLElement; worker:Worker; timer:ReturnType<typeof setTimeout>; id:number} | undefined;
 let sequence = 0;
 const areaOf = (card:HTMLElement) => card.querySelector<HTMLTextAreaElement>('.lab-editor-code');
 function status(card:HTMLElement,text:string) {
@@ -29,6 +31,12 @@ export function hydrateLabEditors(root:HTMLElement) {
     hydrated.add(card);
     if(!starters.has(key))starters.set(key,area.defaultValue);
     const before=area.value, scope=learningScope;
+    const initialStatus=card.querySelector('.lab-editor-status')?.textContent;
+    void getLearning<LabRunResult|undefined>('lab-run:'+key,undefined).then(result=>{
+      if(scope===learningScope && result?.key===key && active?.card!==card &&
+         card.querySelector('.lab-editor-status')?.textContent===initialStatus)
+        status(card,labResultText(result));
+    }).catch(()=>{});
     void getLearning<{code?:string}>('draft:lab-editor:'+key,{}).then(draft=>{
       if(scope!==learningScope||area.value!==before)return;
       if(typeof draft.code==='string'){area.value=draft.code;area.textContent=draft.code;}
@@ -54,8 +62,15 @@ if(typeof document!=='undefined') {
     area.dispatchEvent(new Event('input',{bubbles:true}));
   });
 }
-function finish(card:HTMLElement,text:string) {
-  if(active?.card===card){clearTimeout(active.timer);active.worker.terminate();active=undefined;}
+function finish(card:HTMLElement,text:string,state:LabRunResult['state']='stopped') {
+  if(active?.card===card){
+    const key=card.dataset.labKey
+    if(key){
+      const result:LabRunResult={key,codeVersion:active.codeVersion,state,updatedAt:new Date().toISOString()}
+      void putLearning('lab-run:'+key,result).catch(()=>{if(active?.card!==card)status(card,text+' · 记录未保存')})
+    }
+    clearTimeout(active.timer);active.worker.terminate();active=undefined;
+  }
   const run=card.querySelector<HTMLButtonElement>('[data-action="lab-run"]');if(run)run.disabled=false;
   status(card,text);
 }
@@ -81,7 +96,7 @@ export function labEditorAction(action:HTMLElement):boolean {
   try{worker=new Worker('/python-worker.js',{type:'module'});}catch(error){output(card,String(error));status(card,'Python 环境启动失败');return true;}
   const run=card.querySelector<HTMLButtonElement>('[data-action="lab-run"]');if(run)run.disabled=true;
   const code=(card.dataset.codePrefix||'')+'\n\n'+area.value;
-  active={card,worker,id,timer:setTimeout(()=>{if(active?.id!==id)return;output(card,'Python 环境加载超时，请重试。');finish(card,'启动超时');},90000)};
+  active={card,worker,id,codeVersion:snapshotVersion(area.value),timer:setTimeout(()=>{if(active?.id!==id)return;output(card,'Python 环境加载超时，请重试。');finish(card,'启动超时');},90000)};
   status(card,'正在加载 Python 环境…');
   worker.onmessage=({data})=>{
     if(active?.id!==id||data.runId!==id)return;
@@ -90,10 +105,10 @@ export function labEditorAction(action:HTMLElement):boolean {
       active.timer=setTimeout(()=>{if(active?.id!==id)return;output(card,'\n运行超过 15 秒，已停止。',true);finish(card,'超时停止');},15000);
       worker.postMessage({type:'run',path:'chapter_lab/inline_editor.py',code,stdin:'',requestId:id,runId:id,echoLastExpression:true});
     } else if(data.type==='stdout'||data.type==='stderr')output(card,(data.text||'')+'\n',true);
-    else if(data.type==='done')finish(card,'运行完成');
-    else if(data.type==='error'){output(card,data.text||'运行失败',true);finish(card,'运行出错，请修改后再试');}
+    else if(data.type==='done')finish(card,'运行完成','done');
+    else if(data.type==='error'){output(card,data.text||'运行失败',true);finish(card,'运行出错，请修改后再试','error');}
   };
-  worker.onerror=event=>{if(active?.id!==id)return;output(card,event.message||'Python 环境启动失败');finish(card,'运行失败');};
+  worker.onerror=event=>{if(active?.id!==id)return;output(card,event.message||'Python 环境启动失败');finish(card,'运行失败','error');};
   worker.postMessage({type:'init',requestId:id,runId:id});
   return true;
 }

@@ -1,0 +1,246 @@
+/* Technical plates. The source stage, page measurer and two reading modes
+   use identical type metrics. Leave lab editors and floating windows alone. */
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) {
+  --plate-dim: color-mix(in srgb, var(--atlas-ink) 76%, var(--atlas-paper));
+  --plate-wash: color-mix(in srgb, var(--atlas-blue) 6%, transparent);
+  --plate-violet: #5843a7;
+  --plate-turquoise: #006770;
+}
+.reader.theme-dark .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) {
+  --plate-violet: #c7baff;
+  --plate-turquoise: #7eddd6;
+}
+
+/* Python. No fixed-height clipping: paginate() measures whole lines.
+   A continuation note is only present on genuinely shortened previews. */
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) .code-example {
+  margin: .68em 0;
+  border: 0;
+  border-top: 2px solid var(--atlas-blue);
+  border-bottom: 1px solid var(--atlas-line);
+  color: var(--atlas-ink);
+  background: transparent;
+  border-radius: 0;
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) .code-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 4px 0;
+  min-height: 42px;
+  color: var(--plate-dim);
+  border-bottom: 1px solid var(--atlas-line);
+  background: transparent;
+  font: 500 13px/1.5 var(--atlas-sans);
+  letter-spacing: normal;
+}
+.reader .leaf-content .code-caption > span {
+  flex: 1 1 110px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reader .leaf-content .atlas-language {
+  display: inline-block;
+  padding: 2px 8px;
+  color: var(--atlas-blue);
+  background: var(--atlas-tint);
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) .code-caption button {
+  flex: none;
+  min-height: 34px;
+  padding: 5px 12px;
+  color: var(--atlas-paper);
+  background: var(--atlas-blue);
+  border: 0;
+  border-radius: 2px;
+  font: 500 13px/1.4 var(--atlas-sans);
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) .code-caption button:hover {
+  color: var(--atlas-paper);
+  background: var(--atlas-ink);
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) :is(.code-example > pre, pre[data-block]) {
+  margin: 0;
+  padding: 9px 10px;
+  border: 0;
+  max-height: none;
+  background: var(--plate-wash);
+  color: var(--atlas-ink);
+  font: 400 clamp(12px, .76em, 17px)/1.6 var(--atlas-mono);
+  letter-spacing: normal;
+  tab-size: 4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-align: left;
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) pre[data-block] {
+  margin-block: .55em;
+  border-inline-start: 3px solid var(--atlas-blue);
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) :is(.code-example > pre, pre[data-block]) > code {
+  font: inherit;
+  color: inherit;
+  white-space: inherit;
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) :is(p, li, td, th) > code {
+  color: var(--atlas-blue);
+  background: var(--plate-wash);
+  font: 400 max(12px, .86em)/1.4 var(--atlas-mono);
+  padding: .06em .25em;
+  border: none;
+  border-radius: 2px;
+}
+.reader .leaf-content .py-keyword { color: var(--atlas-blue); font-weight: 700 }
+.reader .leaf-content .py-value { color: var(--plate-turquoise) }
+.reader .leaf-content .py-name { color: var(--plate-violet) }
+.reader .leaf-content .py-comment { color: var(--plate-dim) }
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) .code-example::after {
+  content: none;
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) .code-example[data-preview]::after {
+  content: attr(data-preview);
+  display: block;
+  color: var(--atlas-blue);
+  background: var(--plate-wash);
+  font: 500 12px/1.5 var(--atlas-sans);
+  padding: 4px 10px 8px;
+  border: 0;
+}
+
+/* Python Tutor is a secondary source action, not a second code card. */
+.reader .leaf-content[data-section^="chapter_"] .tutor-trace {
+  margin: .3em 0 .6em;
+  padding: 0;
+  color: var(--atlas-blue);
+  font: 500 14px/1.4 var(--atlas-sans);
+  background: transparent;
+  border: 0;
+}
+.reader .leaf-content[data-section^="chapter_"] .tutor-trace a {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+  gap: 0 .55em;
+}
+.reader .leaf-content[data-section^="chapter_"] .tutor-trace small {
+  color: var(--plate-dim);
+  font-family: var(--atlas-sans);
+}
+.reader .leaf-content[data-section^="chapter_"] .tutor-trace button {
+  font-size: 13px;
+  width: auto;
+}
+
+/* Tables use book rules and tabular figures rather than boxed cells. */
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) p.atlas-table-label {
+  color: var(--atlas-blue);
+  font: 700 clamp(12px, .8em, 16px)/1.5 var(--atlas-sans);
+  text-align: left;
+  margin: .65em 0 .3em;
+  padding-inline-start: 17px;
+  background: linear-gradient(107deg, transparent 4px, var(--atlas-blue) 4px 8px, transparent 8px) left .32em / 12px .9em no-repeat;
+  break-after: avoid;
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) p.atlas-table-label id {
+  color: var(--atlas-ink);
+  font-weight: 500;
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) table[data-block] {
+  color: var(--atlas-ink);
+  font: 400 clamp(12px, .79em, 18px)/1.56 var(--atlas-sans);
+  font-variant-numeric: tabular-nums;
+  margin: .8em 0;
+  border-block: 1px solid var(--atlas-blue);
+  text-align: left;
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) .atlas-table-label + table[data-block] {
+  margin-block-start: .3em;
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) table[data-block] :is(td, th) {
+  vertical-align: middle;
+  border: 0;
+  padding: .48em .6em;
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) table[data-block] th {
+  background: var(--atlas-tint);
+  color: var(--atlas-ink);
+  text-align: left;
+  font-weight: 700;
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) table[data-block] tr + tr td {
+  border-top: 1px solid var(--atlas-line);
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) table[data-block] tbody tr:hover {
+  background: var(--plate-wash);
+}
+
+/* Regular figure captions, frame controls, and display math. */
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) figure:not(.chapter-plate) > figcaption[data-figure] {
+  text-align: start;
+  color: var(--atlas-ink);
+  border: 0;
+  border-top: 1px solid var(--atlas-line);
+  font: 500 clamp(12px, .8em, 16px)/1.5 var(--atlas-sans);
+  margin: .55em 0 0;
+  padding: .4em 0;
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) figure:not(.chapter-plate) > figcaption[data-figure]::before {
+  display: inline-block;
+  background: linear-gradient(107deg, transparent 4px, var(--atlas-blue) 4px 8px, transparent 8px) left center / 12px .9em no-repeat;
+  padding-left: 17px;
+  color: var(--atlas-blue);
+  font: 700 .95em/1.4 var(--atlas-sans);
+}
+.reader .leaf-content[data-section^="chapter_"] .step-player .step-frame-caption {
+  color: var(--plate-dim);
+  font: 400 max(12px, .78em)/1.5 var(--atlas-sans);
+}
+.reader .leaf-content[data-section^="chapter_"] figure.step-player figcaption[data-figure] button {
+  border: 1px solid var(--atlas-line);
+  color: var(--atlas-blue);
+  font-size: 13px;
+  border-radius: 2px;
+}
+.reader .leaf-content[data-section^="chapter_"] figure.step-player figcaption[data-figure] button:is([data-action="step-play"],:hover) {
+  color: var(--atlas-paper);
+  background: var(--atlas-blue);
+  border-color: var(--atlas-blue);
+}
+.reader .leaf-content[data-section^="chapter_"] figure.step-player figcaption[data-figure] [data-step-label] {
+  font: 400 13px/1.4 var(--atlas-mono);
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) .arithmatex {
+  color: var(--atlas-blue);
+}
+.reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) div.arithmatex .katex-display {
+  margin: .6em 0;
+  padding: .35em 0;
+  border-block: 1px solid var(--atlas-line);
+}
+@media (max-width: 540px), (pointer: coarse) {
+  .reader .leaf-content[data-section^="chapter_"]:not(.expanded-viewer) .code-caption button {
+    min-height: 44px;
+  }
+  .reader .leaf-content[data-section^="chapter_"] .tutor-trace a {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+  }
+}
+
+/* Keep the short fill-in exercise, hint and launch key on one phone leaf.
+   Preserve the reader's type preference for surrounding paragraphs. */
+@media (max-width: 540px) {
+  .reader .leaf-content[data-section$="/josephus-code"]:not(.expanded-viewer) pre[data-block] {
+    font-size:clamp(12px,.665em,16px);line-height:1.52;padding:8px 7px;margin-block:.4em;
+  }
+  .reader .leaf-content[data-section$="/josephus-code"] p[data-block] {
+    margin:.3em 0;line-height:max(1.5,calc(var(--reader-line) - .12));
+  }
+  .reader .leaf-content[data-section$="/josephus-code"] .monty-code-cta {padding:3px 0}
+}

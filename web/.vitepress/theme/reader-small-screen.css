@@ -1,0 +1,184 @@
+/* The JS page flipper can use one leaf even in a narrow desktop window. */
+.reader.single-leaf .book-host { width: var(--page-width); }
+.reader.single-leaf .book-holder::after { display: none; }
+/* Together with the page labels and footer, fit Layout's 240px allowance. */
+.reader:not(.is-cover) .reader-toolbar { height: 60px; }
+.reader .section-heading > button { flex-shrink: 0; white-space: nowrap; }
+
+/* On desktop keep a fresh quick-note button in the margin, away from the
+   page and the companion. User-positioned buttons keep their saved position. */
+@media (min-width: 1120px) and (min-height: 712px) {
+  .reader .pad-fab:not([style]) {
+    left: clamp(24px, 4vw, 62px);
+    right: auto !important;
+    bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+    padding: 0;
+    width: 44px;
+    height: 44px;
+    font-size: 19px;
+  }
+}
+
+/* Match the docking breakpoint in EbookPet and Layout's fabDown. The two
+   slots reuse the existing bottom bar and don't reduce pagination height. */
+@media (max-width: 1119px), (max-height: 711px) {
+  .reader, .ebook-pet.docked {
+    --dock-slot: clamp(48px, 14vw, 66px);
+    --dock-h: 68px;
+    --dock-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom));
+  }
+
+  .reader .bottom-navigation {
+    height: var(--dock-bottom);
+    padding: 5px var(--dock-slot) calc(5px + env(safe-area-inset-bottom));
+    gap: 0;
+  }
+  .reader .bottom-navigation > button {
+    min-width: min(44px, 13.75vw);
+    padding-inline: 0;
+    white-space: nowrap;
+  }
+  .reader .bottom-navigation > .bottom-progress {
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(9px, 2.65vw, 12px);
+  }
+
+  .reader .pad-fab,
+  .ebook-pet.docked .pet-anchor {
+    bottom: calc(env(safe-area-inset-bottom) + (var(--dock-h) - 44px) / 2) !important;
+    width: 44px !important;
+    height: 44px;
+  }
+  .reader .pad-fab {
+    top: auto !important;
+    left: calc((var(--dock-slot) - 44px) / 2) !important;
+    right: auto !important;
+    padding: 0;
+    font-size: 19px;
+    touch-action: manipulation;
+    cursor: pointer;
+    z-index: 491;
+    filter: none;
+  }
+  .ebook-pet.docked .pet-anchor {
+    right: calc((var(--dock-slot) - 44px) / 2);
+  }
+  .ebook-pet.docked .pet-anchor .pet-character,
+  .ebook-pet.docked .pet-anchor .pet-character:is(:hover,:focus,:active) {
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .ebook-pet.docked .pet-character .handbook-robot {
+    height: min(53px, var(--dock-h));
+    top: calc((44px - min(53px, var(--dock-h))) / 2);
+  }
+  .ebook-pet.docked .pet-mini-tools {
+    right: 6px;
+    width: auto;
+    bottom: calc(var(--dock-bottom) + 3px);
+  }
+  .ebook-pet.docked .pet-bubble {
+    inset: auto 8px calc(var(--dock-bottom) + 52px) auto;
+    height: min(520px, calc(100dvh - var(--dock-bottom) - 60px));
+    overflow-y: auto;
+  }
+  .ebook-pet.docked .pet-settings {
+    bottom: calc(var(--dock-bottom) + 52px);
+    right: 8px;
+    max-height: calc(100dvh - var(--dock-bottom) - 60px);
+    overflow-y: auto;
+  }
+  .reader .quickpad .qp-head { clip-path: none; }
+  .reader .quickpad .qp-head > div { min-width: 0; }
+  .reader .quickpad .qp-head h3 {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.6;
+    text-shadow: none !important;
+  }
+  .reader .quickpad .qp-head h3::first-letter { font-size: inherit; text-shadow: none !important; }
+  .reader .quickpad .qp-head::after { display: none; }
+  .reader .quickpad .qp-close { min-width: 44px; min-height: 44px; }
+  div:has(> .reader > .quickpad) + .ebook-pet.docked { visibility: hidden; }
+
+  /* The space below the last page also serves as the exit row in immersion. */
+  .reader.is-immersed .reading-main { min-height: 0; }
+  .reader.is-immersed .immersion-exit { inset: auto 50% calc(env(safe-area-inset-bottom) + 8px) auto; transform: translateX(50%); }
+  .reader.is-immersed .edge-nav { display: none; }
+  .reader[data-mode="study"] .open-book-scene { height: 100%; }
+  .reader[data-mode="study"] .study-reader { min-height: 0; flex: 1; }
+  .reader .section-heading, .reader .page-navigation { flex-shrink: 0; }
+  .reader .section-heading > button { min-width: 44px; min-height: 44px; }
+}
+.reader .section-heading .cir-search__field {
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #edf8ff;
+  font-size: 16px;
+}
+
+@media (max-width: 1023px) {
+  .reader .smart-search-anchor { position: static; }
+  .reader .smart-search-popover {
+    right: 0;
+    width: min(560px, 100%);
+    max-height: min(62dvh, 520px);
+  }
+}
+
+@media (max-width: 600px) {
+  .reader .section-heading {
+    gap: 3px;
+    width: 100%;
+  }
+  .reader .section-heading > button { padding-inline: 4px; }
+  .reader .section-heading > .bookmark-page { padding: 0; }
+  .reader .section-heading > h1 { flex: 1; }
+  .reader .section-heading .smart-search-anchor { flex: 0 0 100px; min-width: 0; }
+  .reader .section-heading .smart-search-anchor:focus-within { flex: 1 0 100px; }
+  .reader .cir-search__field::placeholder { font-size: 14px; }
+  .reader .page-navigation { gap: 6px; }
+  .reader .edge-nav { width: 44px; }
+}
+
+@media (max-height: 600px) {
+  .reader, .ebook-pet.docked { --dock-h: 54px; }
+  .reader:not(.is-cover) { padding-bottom: calc(var(--dock-bottom) + 5px); }
+  .reader:not(.is-cover) .reader-toolbar { height: 44px; }
+  .reader:not(.is-cover) .reading-main {
+    align-items: safe center;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .reader .section-heading .smart-search-popover {
+    max-height: min(62dvh, calc(100dvh - 168px - env(safe-area-inset-bottom)));
+  }
+  .reader .quickpad .qp-head { padding-block: 4px !important; }
+  .reader .bottom-navigation { padding-block: 3px calc(3px + env(safe-area-inset-bottom)); }
+  .reader .bottom-navigation > button { padding-block: 0; }
+}
+@media (max-height: 600px) and (min-width: 500px) {
+  .ebook-pet.docked .pet-bubble {
+    bottom: calc(var(--dock-bottom) + 4px);
+    height: calc(100dvh - var(--dock-bottom) - 12px);
+  }
+  .ebook-pet.docked .pet-mini-tools { right: 398px; }
+  .ebook-pet.docked .pet-bubble-heading { padding-block: 4px; }
+  .ebook-pet.docked .pet-bubble-heading span { display: none; }
+  .ebook-pet.docked .pet-context { margin-block: 3px; }
+  .ebook-pet.docked .pet-compose { padding: 4px 8px; }
+  .ebook-pet.docked .pet-compose textarea { min-height: 44px; height: 44px; font-size: 16px; }
+  .ebook-pet.docked .pet-actions { margin: 3px 0; }
+  .ebook-pet.docked .pet-compose > small { display: none; }
+}
+@media (max-height: 370px) and (min-width: 500px) {
+  .ebook-pet.docked .pet-compose { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+  .ebook-pet.docked .pet-compose textarea { flex: 1; min-width: 0; }
+  .ebook-pet.docked .pet-compose .pet-label { position: absolute; clip-path: inset(50%); }
+}

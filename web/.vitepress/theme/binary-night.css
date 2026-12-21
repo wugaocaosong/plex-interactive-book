@@ -1,0 +1,161 @@
+/* The left-hand moon and the right-hand sky extend behind the running heads. */
+.bs-sheet .bsn-mission,
+.bs-sheet .bsn-console {
+  display: flex; flex-direction: column;
+  font-family: var(--atlas-serif);
+}
+.bs-sheet .bsn-mission {
+  width: 84%; height: 90%; margin: 5cqh 0;
+  align-items: flex-start; justify-content: space-evenly;
+}
+.bs-sheet .bsn-mission .bs-title i,
+.bs-sheet .bsn-console .bs-title i {
+  font: italic 700 1.13em/1 Georgia, serif;
+  color: var(--bs-blue);
+}
+.bs-sheet .bsn-mission .bs-title { margin: 0; white-space: nowrap }
+.bs-sheet .bsn-heading {
+  color: var(--bs-blue);
+  font: 600 clamp(18px,min(5.7cqw,5.5cqh),27px)/1.4 var(--atlas-serif);
+}
+.bsn-heading::after {
+  content: ""; display: block; width: 2.2em; height: 2px;
+  margin-top: .34em;
+  background: linear-gradient(to right,currentColor,transparent);
+}
+.bs-sheet .bsn-mission .bs-copy {
+  font-size: clamp(14px,min(4.1cqw,4.2cqh),20px);
+  line-height: 1.62; margin: 0;
+  text-wrap: pretty;
+}
+.bs-sheet .bsn-horizon {
+  width: 91%; height: 15cqh; color: var(--bs-blue); opacity: .86;
+}
+.bs-sheet .bsn-goals {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  width: min(100%,310px); gap: 2cqw;
+}
+.reader .leaf-content .bs-sheet [data-bsn] {
+  cursor:pointer; margin:0; box-sizing:border-box; touch-action:manipulation;
+  padding: 0 .2em; min-height:clamp(33px,7cqh,44px);
+  font: 600 clamp(14px,min(4.2cqw,4cqh),19px)/1.35 var(--atlas-serif);
+  color: inherit; letter-spacing: normal; white-space: nowrap;
+  background: transparent; border:1px solid currentColor; border-radius: 6px;
+  transition: color .2s, background-color .2s, box-shadow .2s;
+}
+.reader .leaf-content .bs-sheet [data-bsn]:focus-visible {
+  outline: 2px solid currentColor; outline-offset: 3px;
+}
+.reader .leaf-content .bsn-goals [data-bsn] {
+  color: var(--bs-blue); border-color: var(--bs-rule);
+  font: bold clamp(17px,5cqw,22px)/1.3 Georgia,serif;
+  border-radius: 2px;
+}
+.reader .leaf-content .bsn-goals [data-bsn]:hover { background: var(--bs-tint) }
+.reader .leaf-content .bsn-goals [aria-pressed=true] {
+  border-color: var(--bs-blue);
+  background:var(--bs-blue); color:var(--bs-paper);
+}
+.reader .leaf-content .bsn-goals [aria-pressed=true]:focus-visible { outline-color: var(--bs-blue) }
+
+.bs-sheet .bsn-console {
+  color: #f7faff; width: 100%; height: 100%; text-align: center;
+  text-shadow: 0 1px 4px #010a25;
+}
+.reader .leaf-content .bs-sheet .bsn-console .bs-title {
+  color: #f7faff; text-align: left; margin: 4cqh 0 0;
+  font-size: clamp(23px,min(8.3cqw,7.4cqh),42px);
+}
+.reader .bs-sheet .bsn-console .bs-title i { color: #cfecff }
+.bsn-map {
+  position: relative; height: 33cqh; width: 100%;
+  pointer-events: none;
+}
+.bsn-map::before {
+  position:absolute; content:""; inset: 31% 19% 0 0;
+  border-top: 1px solid #a2d2ff64; border-radius: 100%;
+  transform: rotate(-13deg);
+}
+.bs-sheet .bsn-satellite {
+  /* The lens is at (80,54) in a 160 × 66 viewBox. Anchor it at the beam origin. */
+  position: absolute; width: min(29cqw,29cqh); height: auto;
+  left: 60%; top: 36%; transform:translate(-50%,-81.818%);
+  filter: drop-shadow(0 0 5px #71b5ff62);
+}
+.bsn-beam {
+  position:absolute; inset: 36% 0 0;
+  background:linear-gradient(to bottom,#c6fcff,#41baff85 38%,#36c0ff1f);
+  clip-path:polygon(59.4% 0,60.6% 0,calc(var(--bsn-point) + 4.7%) 100%,calc(var(--bsn-point) - 4.7%) 100%);
+  transition:clip-path .52s cubic-bezier(.22,.72,.24,1),opacity .3s;
+}
+.bsn-reticle {
+  position:absolute; top:100%; left:var(--bsn-point);
+  transform:translate(-50%,-50%); width:9.6%; aspect-ratio:1;
+  box-shadow:0 0 12px #1fceff77,inset 0 0 10px #0888ff7a;
+  border:1px solid #c6f4ff; border-radius:50%;
+  transition:left .52s cubic-bezier(.22,.72,.24,1),opacity .3s;
+}
+.bsn-reticle::before,.bsn-reticle::after {
+  position:absolute;content:"";inset:50% auto auto 50%;width:146%;height:2px;
+  transform:translate(-50%,-50%);
+  background:linear-gradient(to right,#43fffd 22%,transparent 22% 78%,#43fffd 78%);
+}
+.bsn-reticle::after { transform:translate(-50%,-50%) rotate(90deg) }
+.bsn-empty .bsn-reticle,.bsn-empty .bsn-beam { opacity:0 }
+.bsn-stars {
+  display:grid; grid-template-columns: repeat(8,1fr);
+  position:relative;
+  font:600 clamp(17px,min(5.6cqw,5cqh),28px)/1.1 Georgia,serif;
+}
+.bsn-stars::before {
+  content:""; position:absolute; inset:0 0 auto; height:1px;
+  background:linear-gradient(to right,transparent,#a9ceff 8% 92%,transparent);
+}
+.bsn-stars span {
+  position:relative; padding-top:5.5cqw;
+  transition:opacity .38s,color .38s;
+}
+.bsn-stars span::before,.bsn-stars span::after {
+  content:""; position:absolute; left:50%; top:0;
+  transform:translate(-50%,-50%); width:1.45cqw; aspect-ratio:1;
+  border-radius:50%; background:#fff;
+  box-shadow:0 0 5px 2px #d5ebff,0 0 16px 5px #438fff;
+}
+.bsn-stars span::after {
+  width:4cqw; clip-path:var(--atlas-star);
+}
+.bsn-stars .bsn-out { opacity:.28 }
+.bsn-stars [aria-current=true] { color:#8af9ff }
+.bsn-stars [aria-current=true]::before {
+  box-shadow:0 0 4px 2px #91feff,0 0 14px 5px #06cdff,0 0 22px 7px #006dfc;
+  animation: bsn-twinkle 2.8s ease-in-out infinite alternate;
+}
+@keyframes bsn-twinkle { to { transform:translate(-50%,-50%) scale(1.38) } }
+.bs-sheet .bsn-prompt {
+  display: grid; place-items: center; text-wrap: balance;
+  min-height: 3em; margin: 2cqh 0 1cqh;
+  font: 600 clamp(15px,min(4.7cqw,4.5cqh),23px)/1.43 var(--atlas-serif);
+}
+.bsn-prompt[data-error=true] { color:#ffdfac }
+.bsn-actions,.bsn-tools { display:flex; gap:2.6cqw; justify-content:center }
+.reader .leaf-content .bsn-actions [data-bsn] {
+  min-width: 29%; padding: 0 .5em;
+  box-shadow: inset 0 0 9px #67aeff32,0 0 9px #67aeff24;
+  background-color:#081c42a1;
+}
+.reader .leaf-content .bsn-actions [data-bsn=hit] { min-width:20% }
+.reader .leaf-content .bsn-actions [data-bsn]:hover:not(:disabled) {
+  background-color:#2073bb84; box-shadow:0 0 10px #208fff;
+}
+.reader .leaf-content .bsn-actions [data-bsn]:disabled { opacity:.45; cursor:default }
+.bsn-tools { margin-top:1.6cqh }
+.reader .leaf-content .bsn-tools [data-bsn] {
+  border:0; color:#bfddff;
+  background:#06133370; padding:0 .65em;
+  font:500 clamp(13px,3.4cqw,15px)/1.3 var(--atlas-sans);
+}
+.reader .leaf-content .bsn-tools [data-bsn]:hover { color:#fff; text-decoration:underline }
+@media (prefers-reduced-motion:reduce) {
+  .bsn-beam,.bsn-reticle,.bsn-stars span,.reader .leaf-content .bs-sheet [data-bsn] { transition:none }
+  .bsn-stars [aria-current=true]::before { animation:none }
+}

@@ -1,0 +1,185 @@
+/* A fixed pair is part of the book's regular leaf sequence. Small windows
+   can scroll a short leaf independently without clipping the experiment. */
+.bs-sheet {
+  --bs-blue:var(--atlas-blue); --bs-paper:var(--atlas-paper);
+  --bs-ink:var(--atlas-ink); --bs-rule:var(--atlas-line); --bs-tint:var(--atlas-tint);
+  display:flex; flex-direction:column; width:100%; height:var(--content-height);
+  margin:0; padding:0; container-type:size; position:relative;
+  overflow:auto; scrollbar-width:thin; color:var(--bs-ink); text-align:left;
+  font-family:var(--atlas-serif); letter-spacing:normal;
+}
+.reader .study-article .bs-sheet {
+  width:min(100%,590px);height:clamp(470px,82vh,690px);margin:1.2em auto 1.8em;
+  border-block:1px solid var(--bs-rule);padding:1em 0;
+}
+.bs-sheet > * {flex-shrink:0}
+.reader .leaf-content .bs-sheet :is(h1,h2,.bs-copy) {
+  margin:0; padding:0; border:0; background:none; text-align:start; color:inherit; display:block;
+}
+.reader .leaf-content .bs-sheet :is(h1,h2)::before,
+.reader .leaf-content .bs-sheet :is(h1,h2)::after {content:none}
+.reader .leaf-content .bs-sheet .bs-title {
+  font:600 clamp(20px,min(7cqw,7cqh),36px)/1.24 var(--atlas-serif); letter-spacing:.015em; text-wrap:balance;
+}
+.bs-sheet .bs-title i {color:var(--bs-blue);font:italic 700 1.1em/1 Georgia,serif}
+.reader .leaf-content .bs-sheet .bs-copy {
+  font:400 clamp(15px,min(4.2cqw,4.8cqh),19px)/1.7 var(--reader-body,var(--atlas-serif));
+  text-wrap:pretty;
+}
+.bs-sheet .bs-aside {color:var(--bs-ink);font:400 clamp(13px,min(3.75cqw,3.8cqh),17px)/1.55 var(--atlas-serif)}
+.bs-sheet .bs-kicker {font:500 clamp(13px,3.6cqw,16px)/1.4 var(--atlas-sans);color:var(--bs-blue);letter-spacing:.12em}
+.bs-sheet .bs-kicker::before {content:'✦';margin-right:.55em}
+.reader .leaf-content .bs-sheet .bs-rule {
+  display:flex;align-items:center;gap:.7em;color:var(--bs-blue);
+  font:600 clamp(17px,min(5.75cqw,5.6cqh),28px)/1.35 var(--atlas-serif);
+}
+.reader .leaf-content .bs-sheet .bs-rule::after {
+  content:'';flex:1 1 6%;height:1px;background:var(--bs-rule);border:none;
+}
+.bs-sheet .bs-prompt {font:600 clamp(15px,min(4.8cqw,4.7cqh),22px)/1.45 var(--atlas-serif);text-align:center}
+.bs-sheet .bs-actions {display:flex;gap:2.2cqw;align-items:center;justify-content:center;flex-wrap:wrap}
+.bs-sheet .bs-actions button {
+  display:inline-flex;justify-content:center;align-items:center;cursor:pointer;color:var(--bs-blue);
+  font:600 clamp(14px,min(4.4cqw,4.2cqh),19px)/1.35 var(--atlas-serif);
+  min-height:clamp(32px,7cqh,42px);padding:.2em 1.3em;margin:0;
+  border:1px solid var(--bs-blue);background:transparent;border-radius:4px;box-shadow:none;
+  transition:background .2s,color .2s;
+}
+.bs-sheet .bs-actions button.bs-reset {padding:0;border:0;font:400 23px/1 var(--atlas-sans);width:36px}
+.bs-sheet .bs-actions button:hover:enabled,.bs-sheet .bs-actions button:focus-visible {
+  color:var(--bs-paper);background:var(--bs-blue);
+}
+.bs-sheet .bs-actions button:disabled {opacity:.45;cursor:default}
+.bs-sheet .bs-values {
+  display:grid;grid-template-columns:repeat(8,1fr);font:500 clamp(19px,min(6.2cqw,5.5cqh),31px)/1.4 Georgia,serif;
+  text-align:center; font-variant-numeric:lining-nums tabular-nums;border-bottom:1px solid var(--bs-rule);
+}
+.bs-sheet .bs-values span {transition:color .25s,background .25s,opacity .25s}
+.bs-sheet .bs-values .is-focus {background:var(--bs-blue);color:var(--bs-paper)}
+.bs-sheet .bs-values .is-out {opacity:.35}
+
+/* Horizon is painted in page coordinates, so the ridge meets across the binding. */
+.reader .book-host .book-leaf:has(.bs-sky-left,.bs-sky-right) {
+  --bs-align:left;
+  background-image:url('/atlas/horizon.webp'),var(--atlas-tooth);
+  background-size:200% clamp(30%,calc(58% - 96px),48%),152px 152px;
+  background-repeat:no-repeat,repeat;
+  background-position:var(--bs-align) 40%,0 0;
+  background-blend-mode:multiply,multiply;
+}
+.reader .book-host .book-leaf:has(.bs-sky-right) {--bs-align:right}
+.bs-sheet:is(.bs-sky-left,.bs-sky-right) {justify-content:flex-start}
+.reader .leaf-content .bs-sky-left .bs-title {font-size:clamp(24px,min(10.2cqw,7.9cqh),51px)}
+.bs-question {font:600 clamp(15px,min(5cqw,4.6cqh),24px)/1.4 var(--atlas-serif);margin-top:1cqh}
+.bs-window {flex:1 1 auto;min-height:22cqh}
+.bs-passage {display:flex;flex-direction:column;min-height:31%;gap:1.35cqh;justify-content:space-evenly}
+.bs-choose .bs-values {margin-bottom:1cqh}
+.bs-choose .bs-values .is-focus {position:relative}
+.bs-choose .bs-values .is-focus::after {
+  content:'';width:0;height:0;border:6px solid transparent;border-bottom-color:var(--bs-blue);
+  position:absolute;top:calc(100% - 4px);left:50%;transform:translateX(-50%);
+}
+.bs-index {display:flex;align-items:center;justify-content:flex-end;gap:3cqw;line-height:1;z-index:1}
+.reader .leaf-content .bs-index a {
+  padding:.5em 0;color:var(--bs-blue);text-decoration:none;font:500 clamp(13px,3.6cqw,17px)/1.45 var(--atlas-sans);
+}
+.bs-index a:hover {text-decoration:underline!important}
+.bs-index a + a::before {content:'·';margin-right:3cqw;color:var(--bs-rule)}
+.reader:is(.single-leaf,.theme-dark) .book-host .book-leaf:has(.bs-window) {
+  background-image:var(--atlas-tooth);background-color:var(--atlas-paper);background-blend-mode:multiply;
+}
+:is(.study-article,.single-leaf) .bs-window {
+  background:url('/atlas/horizon.webp') no-repeat left center/contain;mix-blend-mode:multiply;
+}
+:is(.study-article,.single-leaf) .bs-sky-right .bs-window {background-position:right center;background-size:auto 94%}
+:is(.study-article,.single-leaf) .bs-sky-left .bs-window {background-size:auto 91%}
+.theme-dark .bs-window,.theme-dark .bs-lenses {filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
+.reader.theme-dark:not(.single-leaf) .book-host .book-leaf:has(.bs-window)::before {
+  content:'';position:absolute;inset:0;z-index:0;opacity:1;pointer-events:none;
+  background:url('/atlas/horizon.webp') var(--bs-align) 40%/200% clamp(30%,calc(58% - 96px),48%) no-repeat;
+  filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen;
+}
+
+.bs-sheet:is(.bs-fold-left,.bs-fold-right,.bs-trace-left,.bs-trace-right) {justify-content:space-evenly;gap:1.8cqh}
+.bs-hinge {width:95%;align-self:center;height:38cqh;min-height:55px;flex-shrink:1;color:var(--bs-blue)}
+.bs-wing {transform-origin:0 0;transition:transform .6s ease}
+.bs-fold-left:hover .bs-wing {transform:rotate(6deg)}
+.bs-diorama {width:min(100%,103cqh);align-self:center;position:relative;min-height:90px;max-height:79cqw;flex:1 1 auto;display:flex;align-items:center;justify-content:center}
+.reader .leaf-content .bs-diorama img {
+  position:absolute;width:100%;height:100%;max-height:none;object-fit:fill;inset:0;border:0;
+  box-shadow:none;pointer-events:none;filter:drop-shadow(0 5px 3px #1a2a4830);
+}
+.bs-keys {display:flex;position:absolute;bottom:7%;width:96%;height:22%;perspective:850px}
+.bs-flap {
+  color:#14284e;position:relative;flex:1 0 12.5%;font:600 clamp(17px,min(6cqw,6.5cqh),33px)/1.1 Georgia,serif;
+  background:linear-gradient(108deg,#fffbf1,#f4ead9);display:grid;place-items:center;
+  border:1px solid #fff8;transform:skewY(-6deg);box-shadow:0 4px 7px #05152d66;
+  transform-origin:50% 100%;transition:transform .55s cubic-bezier(.3,.2,.2,1),opacity .5s,background .3s;
+}
+.bs-flap:nth-child(even){background:linear-gradient(78deg,#d4c3ae,#fff6e6);transform:skewY(6deg)}
+.bs-keys .is-focus {color:white;background:linear-gradient(145deg,#164fc7,#142d81);transform:translateY(-12%) scaleY(1.18)}
+.bs-keys .is-out {transform:rotateX(-80deg);opacity:.32}
+.bs-instrument {display:grid;gap:1.8cqh}
+.bs-fold-right .bs-actions button:not(.bs-reset)::before {
+  content:'';display:inline-block;width:1em;height:.68em;border:1px solid currentColor;
+  background:linear-gradient(60deg,var(--bs-rule) 0 40%,transparent 41%);transform:skew(-9deg);margin-right:.4em
+}
+.bs-fold-right .bs-actions button:nth-child(2)::before {transform:scaleX(-1) skew(-9deg)}
+.reader .leaf-content .bs-trace-left .bs-lenses {
+  width:100%;height:48cqh;min-height:65px;flex-shrink:1;object-fit:contain;max-height:none;mix-blend-mode:multiply;
+  border:none;cursor:zoom-in
+}
+.reader.theme-dark .leaf-content .bs-trace-left .bs-lenses {mix-blend-mode:screen}
+.bs-trace {display:flex;flex:1;flex-direction:column;justify-content:space-evenly;gap:2cqh}
+.bs-row {transition:opacity .3s}
+.bs-row.is-pending {opacity:.09}
+.bs-row-head {display:flex;align-items:baseline;gap:1em;font:500 clamp(13px,3.5cqw,17px)/1.35 var(--atlas-sans);margin-bottom:1cqh}
+.bs-row-head strong {color:var(--bs-paper);background:var(--bs-blue);padding:.2em .8em;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);font:inherit}
+.bs-row-head b {margin-left:auto;color:var(--bs-blue);font:600 1.25em/1 Georgia,serif}
+.bs-trace .bs-values {background:linear-gradient(90deg,transparent 99%,var(--bs-rule) 99%) 0 0/12.5% 100%}
+.bs-trace .bs-prompt {font-size:clamp(18px,min(5.7cqw,5.6cqh),28px);color:var(--bs-blue)}
+
+.reader .book-host .book-leaf:has(.bs-night-right),.reader .study-article .bs-night-right {
+  --atlas-blue:#b4e7ff;--atlas-line:#9ab5de;--atlas-ink:white;
+  background:#071537 url('/atlas/night.webp') center/100% 100% no-repeat;background-blend-mode:normal;
+}
+.reader .study-article .bs-night-right {padding:1em}
+.reader .book-host .book-leaf:has(.bs-night-left) {
+  background-image:radial-gradient(ellipse 107% 74% at -9% 50%,var(--atlas-paper) 99.7%,transparent 100%),url('/atlas/night.webp');
+  background-size:100% 100%;background-blend-mode:normal;background-color:#071537;
+}
+.reader .book-leaf:has(.bs-night-left) :is(.leaf-footer b,.leaf-header::after) {color:#c5e0ff;--atlas-blue:#c5e0ff}
+@container (max-width:380px) {
+  .bs-sheet .bs-actions button {padding-inline:.75em}
+  .bs-fold-right .bs-actions button:not(.bs-reset)::before{display:none}
+  .bs-passage {gap:2cqh;min-height:33%}
+}
+@container (max-height:430px) {
+  .bs-passage {gap:1.2cqh;min-height:32%}
+  .bs-passage .bs-copy {font-size:15px!important;line-height:1.52!important}
+  .bs-passage .bs-rule {font-size:18px!important}
+  .bs-sheet .bs-kicker {display:none}
+  .bs-trace {gap:1.2cqh}
+}
+@media (prefers-reduced-motion:reduce) {
+  .bs-sheet * {animation:none!important;transition:none!important}
+}
+@media(max-height:710px) and (min-width:1024px) {
+  .reader .book-host .book-leaf:has(.bs-window) {background-image:var(--atlas-tooth);background-size:152px 152px}
+  .reader.theme-dark:not(.single-leaf) .book-host .book-leaf:has(.bs-window)::before {display:none}
+  .bs-window {background:url('/atlas/horizon.webp') no-repeat left center/200% 100%;mix-blend-mode:multiply}
+  .bs-sky-right .bs-window {background-position:right center}
+}
+@container (max-height:330px) {
+  .bs-hinge {display:none}
+  .bs-sheet .bs-aside {font-size:12px}
+  .bs-sheet .bs-rule {font-size:15px!important}
+  .reader .leaf-content .bs-sheet .bs-copy {font-size:14px;line-height:1.45}
+  .reader .leaf-content .bs-sheet .bs-lenses {min-height:30px}
+  .bs-sheet .bs-trace {gap:2px}
+  .bs-sheet .bs-row-head {font-size:12px;margin-bottom:1px}
+  .bs-sheet .bs-values {font-size:16px}
+  .bs-sheet .bs-window {min-height:15cqh}
+  .bs-sheet .bs-passage {gap:2px}
+  .bs-sheet .bs-question {font-size:14px}
+}

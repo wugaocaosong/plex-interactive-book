@@ -2,7 +2,7 @@ import type {BookSection} from './types'
 import {binaryFrames} from './concept-activities'
 import {bookEvent} from './book-activity'
 
-const binarySection = 'chapter_searching/binary_search'
+import {binarySection} from './binary-spreads'
 const beacons = Array.from({length:16}, (_, i) => i + 1)
 const target = 11
 const frames = binaryFrames(beacons, target)

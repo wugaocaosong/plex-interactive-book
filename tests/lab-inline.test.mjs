@@ -11,7 +11,7 @@ function runtime(draft={}) {
   terminate(){this.terminated=true;}
   emit(type,extra={}){this.onmessage({data:{type,runId:this.sent[0].runId,...extra}});}
  }
- const context={Worker,setTimeout,clearTimeout,getLearning:async()=>draft,putLearning:async(...args)=>writes.push(args),learningScope:'',exports:{}};
+ const context={snapshotVersion:code=>code,labResultText:r=>r.state,Worker,setTimeout,clearTimeout,getLearning:async()=>draft,putLearning:async(...args)=>writes.push(args),learningScope:'',exports:{}};
  const source=readFileSync('web/.vitepress/theme/lab-inline.ts','utf8').replace(/^import .*;\r?\n/gm,'');
  vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,context);
  const area={value:'print(1)',defaultValue:'print(1)',textContent:'print(1)'},out={textContent:'',scrollHeight:0},status={textContent:''},run={disabled:false};
@@ -28,6 +28,7 @@ test('inline editor restores drafts, runs current code in place and resets to au
  assert.match(worker.sent[1].code,/def helper/);assert.match(worker.sent[1].code,/print\(42\)/);
  assert.equal(worker.sent[1].echoLastExpression,true);
  worker.emit('stdout',{text:'42'});worker.emit('done');
+ assert.equal(r.writes.at(-1)[0],'lab-run:test');assert.equal(r.writes.at(-1)[1].state,'done');
  assert.equal(r.out.textContent,'42\n');assert.equal(r.run.disabled,false);assert.equal(worker.terminated,true);
  r.act('lab-reset');assert.equal(r.area.value,'print(1)');assert.equal(r.writes.at(-1)[1].code,'print(1)');
 });

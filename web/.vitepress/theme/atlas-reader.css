@@ -1,0 +1,64 @@
+/* Reader chrome: keep the tools accessible but subordinate to the printed spread. */
+.reader:not(.is-cover) .reader-toolbar {
+  background:none; border:0; box-shadow:none;
+}
+.reader:not(.is-cover) .reader-masthead button {
+  color:#bed7ff;background:transparent;border-color:#7694b95e;box-shadow:none;
+  border-radius:4px;
+}
+.reader:not(.is-cover) .reader-masthead button:hover{background:#164478;color:white}
+.reader:not(.is-cover) .bookmark-page:not(.is-bookmarked),
+.reader:not(.is-cover) .pad-fab:not(.on){
+  clip-path:none!important; border:1px solid #7397bf65!important;
+  border-radius:7px!important; box-shadow:none!important;
+  background:#0c223a!important; color:#b8dbff!important; transform:none;
+}
+.reader:not(.is-cover) .bookmark-page:not(.is-bookmarked):hover,
+.reader:not(.is-cover) .pad-fab:not(.on):hover{background:#134579!important;color:white!important}
+.reader:not(.is-cover) .bottom-navigation {
+  background:#041225f7;border-top:1px solid #89baff59; box-shadow:none;
+}
+.reader:not(.is-cover) .bottom-navigation > button {border:0;background:none;color:#cbdefb}
+.reader:not(.is-cover) .bottom-navigation > button:hover{color:white;background:#16365d}
+.reader:not(.is-cover) .bottom-navigation > .bottom-progress meter::-webkit-meter-optimum-value{background:#548eff}
+.reader:not(.is-cover) .page-navigation button{color:#cbddfb}
+.reader:not(.is-cover) .edge-nav {border-color:#80baff38;color:#aaccfa;background:#09223f63;border-radius:5px}
+.reader:not(.is-cover) .edge-nav:hover{background:#1a4b88;color:white}
+@media (min-width:1120px) and (min-height:712px) {
+  .reader:not(.is-cover):not(.is-immersed) {padding-bottom:60px}
+  .reader:not(.is-cover) .reader-toolbar { height:50px }
+  .reader:not(.is-cover) .section-heading {height:44px}
+  .reader:not(.is-cover) .section-heading h1 {font-size:14px;color:#f1f5ff}
+  .reader:not(.is-cover) .section-heading > span {font-size:12px;color:#a2b8d4}
+  .reader:not(.is-cover) .section-heading > button {font-size:13px;color:#d0e0fb}
+  .reader:not(.is-cover) .section-heading .cir-search {height:34px;border-color:#92b8df4a}
+  .reader:not(.is-cover) .section-heading .cir-search__field {font-size:14px}
+  .reader:not(.is-cover) .bookmark-page {height:34px;flex:0 0 34px}
+  .reader:not(.is-cover) .brand {font-size:26px}
+  .reader:not(.is-cover) .reader-masthead button {font-size:12px;padding:6px 12px}
+  .reader:not(.is-cover) .page-navigation {height:46px;padding-top:9px;font-size:12px}
+  .reader:not(.is-cover) .bottom-navigation {height:56px;padding-block:4px;justify-content:center}
+  .reader:not(.is-cover) .bottom-navigation > button {height:46px;min-height:44px;max-width:184px;gap:9px;font-size:14px}
+  .reader:not(.is-cover) .reader-rail {
+    padding:8px 6px;width:76px; height:auto;min-height:0;
+    gap:7px;background:transparent;border:none;box-shadow:none;backdrop-filter:none;
+    clip-path:none;
+  }
+  .reader:not(.is-cover) .reader-rail :is(.rail-heading,.rail-status),
+  .reader:not(.is-cover) .reader-rail::before,.reader:not(.is-cover) .reader-rail::after{display:none}
+  .reader:not(.is-cover) .reader-rail button {
+    width:64px;min-height:66px;height:66px;gap:6px;
+    color:#bbd4f7;background:transparent;border:none;box-shadow:none;font:400 12px/1.4 var(--atlas-sans);
+  }
+  .reader:not(.is-cover) .reader-rail button svg {
+    width:25px;height:25px; padding:0; color:inherit;
+    background:transparent;border:0; border-radius:0;box-shadow:none;filter:none;
+  }
+  .reader:not(.is-cover) .reader-rail button span{color:inherit;font-size:12px;letter-spacing:.04em;font-weight:400}
+  .reader:not(.is-cover) .reader-rail button:hover{color:white;background:#3e72be38;border-radius:7px}
+  .reader:not(.is-cover) .edge-nav {width:34px;border:0;background:none}
+}
+@media (min-width:1600px) and (min-height:840px){
+  .reader:not(.is-cover) .reader-rail-left{left:calc((100vw - var(--page-width) * 2) / 4 - 42px)}
+  .reader:not(.is-cover) .reader-rail-right{right:calc((100vw - var(--page-width) * 2) / 4 - 42px)}
+}

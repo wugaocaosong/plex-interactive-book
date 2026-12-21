@@ -15,6 +15,7 @@ Thumbs.db
 __pycache__/
 .venv/
 web/.vitepress/cache/
+web/.vitepress/theme/generated/plex-flip.js
 web/public/vendor/
 web/public/h5p/
 web/public/images/

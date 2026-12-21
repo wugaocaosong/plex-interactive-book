@@ -10,7 +10,21 @@ export default defineConfig({
   lang: 'zh-CN', cleanUrls: true, lastUpdated: false,
   srcExclude: ['public/**'],
   head: [['meta', { name: 'theme-color', content: '#131315' }], ['link', {rel:'icon',type:'image/svg+xml',href:'/favicon.svg'}]],
-  vite: { cacheDir: process.env.PLEX_VITE_CACHE_DIR ?? '.vitepress/cache/vite', server: { proxy, fs: { allow: ['..'] }, watch: { ignored: ['**/.vitepress/dist/**'] } }, preview:{proxy}, optimizeDeps: process.env.PLEX_SKIP_OPTIMIZE === '1' ? { disabled: true } : { include: ['@huggingface/transformers', '@orama/orama'], exclude: ['h5p-standalone'] } },
+  vite: {
+    cacheDir: process.env.PLEX_VITE_CACHE_DIR ?? '.vitepress/cache/vite',
+    server: { proxy, fs: { allow: ['..'] }, watch: { ignored: ['**/.vitepress/dist/**', '**/.vitepress/.temp/**'] } },
+    preview: {proxy},
+    // Late optimization reloads the reader and closes the first code window.
+    optimizeDeps: process.env.PLEX_SKIP_OPTIMIZE === '1' ? { disabled: true } : {
+      include: [
+        '@huggingface/transformers', '@orama/orama', 'shiki', 'katex/contrib/auto-render',
+        'html-to-image', 'roughjs', 'codemirror',
+        '@codemirror/state', '@codemirror/lang-python', '@codemirror/lint',
+        '@codemirror/merge', '@codemirror/language', '@lezer/highlight', '@lezer/python',
+      ],
+      exclude: ['h5p-standalone'],
+    },
+  },
   buildEnd(site) {
     execFileSync(process.execPath, [gateBuilder, site.outDir], {stdio:'inherit'})
   },

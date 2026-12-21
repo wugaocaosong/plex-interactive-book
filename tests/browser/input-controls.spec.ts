@@ -1,7 +1,14 @@
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {readFileSync} from 'node:fs';
-async function settings(page:any){await page.getByRole('button',{name:'更多阅读工具'}).click();await page.getByRole('button',{name:'翻页控制',exact:true}).click();await expect(page.getByRole('heading',{name:'USB 翻页笔 · 按键映射'})).toBeVisible();}
+async function settings(page:any){
+ // Initial section navigation restores its locator and closes transient panels.
+ // Wait for the reader before opening settings, including after backup reloads.
+ await expect(page.locator('.open-book-scene')).toHaveAttribute('aria-busy','false')
+ await page.getByRole('button',{name:'设置',exact:true}).click()
+ await page.getByRole('button',{name:'翻页设置',exact:true}).click()
+ await expect(page.getByRole('heading',{name:'USB 翻页笔 · 按键映射'})).toBeVisible()
+}
 for(const width of [390,820,1440])test(`input mapping and protected modal ${width}`,async({page})=>{
  await page.setViewportSize({width,height:1000});await page.goto('/read/chapter_divide_and_conquer/divide_and_conquer');
  await expect(page.locator('.book-holder')).not.toHaveClass(/loading/);await settings(page);
@@ -33,11 +40,11 @@ test('control preferences round-trip in backup and remain account scoped',async(
  await page.goto('/read/title');await settings(page);
  await page.getByRole('button',{name:'录入下一页',exact:true}).click();await page.keyboard.press('n');await page.getByRole('button',{name:'确认映射',exact:true}).click();await expect(page.getByText('控制设置已保存',{exact:true})).toBeVisible();
  await page.evaluate(()=>localStorage.setItem('plex-device-camera','PRIVATE-DEVICE-ID'));
- await page.keyboard.press('Escape');await page.getByRole('button',{name:'更多阅读工具'}).click();await page.getByRole('button',{name:'学习笔记',exact:true}).click();
+ await page.keyboard.press('Escape');await page.getByRole('button',{name:'我的笔记',exact:true}).click();
  const downloaded=page.waitForEvent('download');await page.getByRole('button',{name:'导出全部学习备份'}).click();const buffer=readFileSync((await(await downloaded).path())!);const data=JSON.parse(buffer.toString());
  expect(data.records.find((r:any)=>r.id==='reader-controls').value.next).toBe('KeyN');expect(buffer.toString()).not.toContain('PRIVATE-DEVICE-ID');
  await page.evaluate(()=>sessionStorage.setItem('plex-account',JSON.stringify({id:404})));await page.reload();await settings(page);await expect(page.locator('.input-buttons code').last()).toHaveText('PageDown');
- await page.keyboard.press('Escape');await page.getByRole('button',{name:'更多阅读工具'}).click();await page.getByRole('button',{name:'学习笔记',exact:true}).click();
+ await page.keyboard.press('Escape');await page.getByRole('button',{name:'我的笔记',exact:true}).click();
  await page.locator('input[type=file]').setInputFiles({name:'backup.json',mimeType:'application/json',buffer});await page.getByRole('button',{name:'确认导入',exact:true}).click();await expect(page.locator('.backup-preview')).toHaveCount(0);
  await page.reload();await settings(page);await expect(page.locator('.input-buttons code').last()).toHaveText('KeyN');
 });

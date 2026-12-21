@@ -35,6 +35,17 @@
 .learning-tree-bottle:hover .learning-bottle-tooltip,.learning-tree-bottle:focus-visible .learning-bottle-tooltip{opacity:1}
 .learning-bottle-number{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);color:#fff5d8;font:700 clamp(13px,2vw,23px) 'JetBrains Mono',monospace;text-shadow:0 2px 5px #001b27}
 .bottle-01{left:27%;top:37%}.bottle-02{left:68%;top:31%}.bottle-03{left:23%;top:62%}.bottle-04{left:76%;top:59%}
+.reader .learning-tree-overlay {background:#021127e8;overflow:auto}
+.reader .learning-tree-overlay .learning-hub {height:auto;padding-block:12px}
+.reader .learning-tree-overlay .learning-tree-scene {width:min(94vw,calc(100dvh - 142px),860px);min-width:min(94vw,290px)}
+.reader .learning-tree-overlay .learning-tree-close {z-index:3;width:42px;height:42px;font-size:27px}
+.reader .learning-tree-bottle .tree-title {position:absolute;top:88%;left:50%;transform:translateX(-50%);z-index:1;white-space:nowrap;
+  border-radius:5px;padding:5px 12px;background:#051834ed;color:#fff7df;box-shadow:0 3px 8px #0006,inset 0 0 0 1px #c9deff78;font:600 clamp(14px,1.8vh,19px)/1.45 'Noto Serif SC',serif}
+.reader .learning-tree-bottle:is(:focus-visible,:hover) .tree-title{background:#1755bc}
+.tree-classic{display:flex;align-items:center;justify-content:center;gap:10px;color:#adc8ed;font-size:13px}
+.reader .tree-classic button{background:#08254c;color:white;border:1px solid #799dcc85;border-radius:5px;padding:8px 12px;cursor:pointer;font:inherit}
+.reader .tree-classic button:hover{background:#114b99}
+@media(max-width:640px){.reader .learning-tree-bottle .tree-title{top:77%;padding:4px 9px}.tree-classic{margin-top:17px;gap:6px}}
 @media(max-width:640px){.learning-tree-scene{width:min(94vw,75vh);height:auto}.learning-tree-bottle{width:19%;height:27%}}
 .learning-experiments { margin: 18px 26px 12px; }
 .learning-experiments-heading { display:flex; align-items:baseline; gap:12px; margin:0 0 12px; color:#e8f4f5; }

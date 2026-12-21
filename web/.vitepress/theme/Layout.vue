@@ -1,5 +1,17 @@
 <script setup lang="ts">
 import {composeHandbook,handlePaperFold} from './handbook-layout';
+import {composeAtlas, setAtlasFolio, chainSection} from './atlas';
+import {handleAtlasChain} from './atlas-chain';
+import {handleBinarySpread, withBinarySpreads} from './binary-spreads';
+import {decorateArrayRoute, handleArraySpreads, withArraySpreads} from './array-spreads';
+import Coach from './paper/Coach.vue'
+import {openCoach} from './paper/coach'
+import PaperStage from './paper/PaperStage.vue'
+import { paperFor, withPaper } from './paper/leaves'
+import { useTurn } from './paper/turn'
+import {decorateAtlasCode} from './atlas-code';
+import { cleanReaderContent, handleTutorCopy } from './reader-cleanup';
+import { restoreInlineExamples } from './inline-examples';
 import {
   computed,
   toRef,
@@ -7,6 +19,7 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
+  shallowRef,
   watch,
   defineAsyncComponent,
 } from "vue";
@@ -88,14 +101,21 @@ import {CommandGate,type PageTurnCommand} from './reader-controls';
 const turnGate=new CommandGate();
 const controlNotice=ref('');let noticeTimer:ReturnType<typeof setTimeout>|undefined;
 function turnNotice(text:string){controlNotice.value=text;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>controlNotice.value='',2200);}
+const coachActive=ref(false)
+const paperExpanded = ref(false)
 async function controlTurn(command:PageTurnCommand){
+ if(paperExpanded.value||coachActive.value)return
  const editing=(document.activeElement as HTMLElement)?.closest('input,textarea,select,[contenteditable=true],.cm-editor');
- const blocked=!!(frameActive.value||menu.value||searchOpen.value||panel.value||boardOpen.value||petOpen.value||selection.value||loading.value||editing||!document.hasFocus()||document.hidden||!getSelection()?.isCollapsed||(flip&&flip.getState()!=='read'));
+ const blocked=!!(frameActive.value||menu.value||searchOpen.value||panel.value||boardOpen.value||petOpen.value||selection.value||(loading.value&&!finishingFlip)||editing||!document.hasFocus()||document.hidden||!getSelection()?.isCollapsed||(flip&&flip.getState()!=='read'&&flip.getState()!=='flipping'));
  if(!turnGate.accept(command,performance.now(),blocked))return;
  if(preferences.value.mode==='study'&&!cover.value&&study.value){
   const moved=await turnStudy(command.direction==='next'?1:-1);turnNotice(moved?'已滚动一屏':'已到阅读边界');return;
  }
- const previousDirection=command.direction==='previous';
+ if (queueDuringTurn(command.direction, true)) return;
+ turnFromControl(command.direction);
+}
+function turnFromControl(direction: PageTurnCommand['direction']) {
+ const previousDirection=direction==='previous';
  const available=previousDirection?(pageIndex.value>0||sectionIndex.value>0):(pageIndex.value+(desktop.value?2:1)<leaves.value.length||sectionIndex.value<sections.value.length-1);
  if(!available){turnNotice(previousDirection?'已到封面':'已到封底');return;}
  if(previousDirection)previous();else next();
@@ -109,6 +129,13 @@ const chapter12Mode = ref("route");
 const annotationPoint = ref({x:16,y:120});
 function positionAnnotation(rect?: DOMRect) {
   annotationPoint.value={x:Math.max(12,Math.min(rect?.left||16,window.innerWidth-372)),y:Math.max(16,Math.min((rect?.bottom||100)+10,window.innerHeight-320))};
+}
+let termOrigin:HTMLElement|undefined
+async function annotateTerm(){
+  const el=termOrigin
+  closeOverlay()
+  await nextTick()
+  if(el?.isConnected)await chapterTermNote(el)
 }
 async function chapterTermNote(element: HTMLElement) {
   const range=document.createRange();range.selectNodeContents(element);
@@ -232,6 +259,7 @@ const fabStyle = computed(() =>
 let fabDrag: { moved: boolean; sx: number; sy: number; ox: number; oy: number } | undefined;
 let suppressFabClick = false;
 function fabDown(event: PointerEvent) {
+  if (window.matchMedia('(max-width: 1119px), (max-height: 711px)').matches) return;
   const el = fabEl.value;
   if (!el) return;
   el.setPointerCapture?.(event.pointerId);
@@ -471,11 +499,19 @@ async function changeLabLevel(level:string) {
   await layout(place);
 }
 function decorateTerms(root: HTMLElement) {
+  for (const img of root.querySelectorAll<HTMLImageElement>('figure img[data-action="image"]')) {
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', '放大图解 · ' + (img.alt || '查看原图'));
+  }
   injectExplorers(root);
   injectConceptActivities(root);
   injectChapterQuiz(root);
   const entry = sections.value.find(s => s.id === root.dataset.section);
   if (entry) composeHandbook(root, entry, sections.value);
+  if (entry) composeAtlas(root, entry);
+  decorateArrayRoute(root);
+  decorateAtlasCode(root);
   if (root.dataset.section) {
     for (const note of notes.value.filter(
       (n) => n.sectionId === root.dataset.section,
@@ -720,6 +756,19 @@ const stage = ref<HTMLElement>();
 const measure = ref<HTMLElement>();
 const pageIndex = ref(0);
 const leaves = ref<Leaf[]>([]);
+const paperTurn = useTurn()
+const paperSlot = shallowRef<HTMLElement>()
+const livePaper = computed(() => preferences.value.mode === 'flip' && !loading.value && !cover.value
+  ? leaves.value[pageIndex.value]?.paper : undefined)
+// A spread can end a lab on the left and start a Python exercise on the right.
+const visiblePaperSection = computed(()=>{
+  if(preferences.value.mode!=='flip' || livePaper.value || loading.value) return
+  return leafSections.value.slice(pageIndex.value,pageIndex.value+(desktop.value?2:1)).find(id=>paperFor(id))
+})
+function returnToPaper(id:string){
+  const kind=paperFor(id)
+  if(kind) void navigate(id,{sectionId:id, blockId:'paper-'+kind,offset:0})
+}
 const panel = ref<
   | "code"
   | "activity"
@@ -749,9 +798,12 @@ watch(overlayOpen, (open) => {
 const codeIndex = ref(0);
 const imageUrl = ref("");
 const imageAlt = ref("");
+const imageZoom = ref(100);
+const expandedSection = ref("");
 const expandedHtml = ref("");
 const widthViewport = ref(typeof window === 'undefined' ? 1440 : window.innerWidth);
-const actualReaderWidth = computed(() => Math.min(widthViewport.value-48, preferences.value.customWidth?.[preferences.value.mode] ?? (preferences.value.mode==='flip'?{narrow:860,standard:1020,wide:1140}:{narrow:680,standard:840,wide:980})[preferences.value.width]));
+const flipWidths = { narrow: 860, standard: 1080, wide: 1140 };
+const actualReaderWidth = computed(() => Math.min(widthViewport.value-48, preferences.value.customWidth?.[preferences.value.mode] ?? (preferences.value.mode==='flip'?flipWidths:{narrow:680,standard:840,wide:980})[preferences.value.width]));
 const pageWidth = ref(510);
 const pageHeight = ref(670);
 const desktop = ref(true);
@@ -1107,6 +1159,26 @@ const leafSections = ref<string[]>([]),
   windowPages = new Map<string, BookPage>(),
   prepared = new Map<string, Leaf[]>();
 let finishingFlip = false;
+// Hold just the latest intentional input while a curl settles, including
+// the replacement of the adjacent chapter window. Never interrupt a drag.
+let queuedTurn: {direction: PageTurnCommand['direction']; notify: boolean} | undefined;
+function queueDuringTurn(direction: PageTurnCommand['direction'], notify = false) {
+  if (finishingFlip || flip?.getState() === 'flipping') {
+    queuedTurn = {direction, notify};
+    return true;
+  }
+  return !!flip && flip.getState() !== 'read';
+}
+function flushQueuedTurn() {
+  const turn = queuedTurn;
+  queuedTurn = undefined;
+  if (!turn || !mounted || loading.value || !flip || overlayOpen.value || boardOpen.value ||
+    coachActive.value || paperExpanded.value || petOpen.value || frameActive.value || selection.value || document.hidden || !document.hasFocus() ||
+    document.activeElement?.closest('input,textarea,select,[contenteditable=true],.cm-editor')) return;
+  if (turn.notify) turnFromControl(turn.direction);
+  else if (turn.direction === 'next') next();
+  else previous();
+}
 let openingLeaf: number | undefined;
 function preparedKey(id: string) {
   return JSON.stringify([
@@ -1172,11 +1244,12 @@ async function prepareAdjacent(page: BookPage) {
       .forEach(
         (img) => (img.style.height = img.getBoundingClientRect().height + "px"),
       );
-    const pages = paginate(
+    const pages = withPaper(page.id,paginate(
       source,
       test,
       pageHeight.value - (desktop.value ? 112 : 92),
-    );
+      desktop.value,
+    ),desktop.value);
     prepared.set(key, pages);
     while (prepared.size > 9) prepared.delete(prepared.keys().next().value!);
     return pages;
@@ -1188,8 +1261,9 @@ function updateLeafAccessibility() {
   const start = pageIndex.value;
   host.value?.querySelectorAll<HTMLElement>(".book-leaf").forEach((leaf, i) => {
     const visible = i >= start && i < start + (desktop.value ? 2 : 1);
-    leaf.inert = !visible;
-    leaf.setAttribute("aria-hidden", String(!visible));
+    if (leaf.inert === visible) leaf.inert = !visible;
+    if (leaf.getAttribute("aria-hidden") !== String(!visible))
+      leaf.setAttribute("aria-hidden", String(!visible));
   });
 }
 function activeLeafIndex() {
@@ -1197,6 +1271,10 @@ function activeLeafIndex() {
   const right = left + 1;
   // Direct navigation keeps the requested page active anywhere on its opening spread.
   if (openingLeaf === left || (desktop.value && openingLeaf === right)) return openingLeaf;
+  // The first text after a pop-up is the requested lesson. Its right-hand
+  // neighbour can be a stand-alone programming section with its own layout.
+  if (desktop.value && leaves.value[left - 1]?.paper &&
+      leafSections.value[left] === leafSections.value[left - 1]) return left;
   // At a chapter boundary, the next chapter starts on the right-hand leaf.
   // Treat it as the active reading location so the route and progress follow
   // the page the reader has just turned to, without inserting a blank verso.
@@ -1212,6 +1290,7 @@ async function finishFlip() {
   const id = leafSections.value[activeIndex];
   if (!id || id === current.value?.id) {
     remember();
+    flushQueuedTurn();
     return;
   }
   const page = windowPages.get(id);
@@ -1224,10 +1303,15 @@ async function finishFlip() {
   };
   current.value = page;
   studyRouting = true;
-  await router.go(page.route + `#${place.blockId}@${place.offset}`);
-  studyRouting = false;
-  finishingFlip = false;
-  await layout(place);
+  try {
+    await router.go(page.route + `#${place.blockId}@${place.offset}`);
+    studyRouting = false;
+    await layout(place);
+  } finally {
+    studyRouting = false;
+    finishingFlip = false;
+  }
+  flushQueuedTurn();
 }
 function getPage(id: string) {
   if (!cache.has(id))
@@ -1238,6 +1322,10 @@ function getPage(id: string) {
           if (!r.ok) throw Error("这一节暂时无法加载。");
           return r.json();
         })
+        .then((page: BookPage) => ({ ...page, html: cleanReaderContent(page.html) }))
+        .then(restoreInlineExamples)
+        .then(withBinarySpreads)
+        .then(withArraySpreads)
         .catch((e) => {
           cache.delete(id);
           throw e;
@@ -1332,6 +1420,7 @@ async function turnStudy(direction:number){
  return !!moved;
 }
 function previous() {
+  if (queueDuringTurn('previous')) return;
   if (preferences.value.mode === "study" && !cover.value && study.value) {
     void turnStudy(-1); return;
   }
@@ -1345,6 +1434,7 @@ function previous() {
     navigate(entry.id, { sectionId: entry.id, blockId: "__last", offset: 0 });
 }
 function next() {
+  if (queueDuringTurn('next')) return;
   if (preferences.value.mode === "study" && !cover.value && study.value) {
     void turnStudy(1); return;
   }
@@ -1513,6 +1603,12 @@ async function openLesson(id:string){
   openUnit(page?.mode||'profile',id);
 }
 let montyLabDelay: ReturnType<typeof setTimeout> | undefined;
+async function openPaperFromLab(id:string){
+  await flushLearning()
+  closeOverlay()
+  await nextTick()
+  returnToPaper(id)
+}
 async function openMontyFromLab(){
   if (montyLabDelay) clearTimeout(montyLabDelay);
   await flushLearning();
@@ -1626,6 +1722,10 @@ async function stepFigure(figure: HTMLElement, delta: number) {
     `${next + 1} / ${frames.length}`;
 }
 async function clickBook(event: MouseEvent) {
+  if (handleArraySpreads(event.target as HTMLElement)) return;
+  if (handleBinarySpread(event.target as HTMLElement)) return;
+  if (handleAtlasChain(event.target as HTMLElement)) return;
+  if (handleTutorCopy(event)) return;
   if(await handleFormulaCopy(event))return;
   const target = event.target as HTMLElement;
   const contentBlock = target.closest<HTMLElement>("[data-block]");
@@ -1651,6 +1751,7 @@ async function clickBook(event: MouseEvent) {
     panelSource.value = await getPage(id);
   }
   if (!action && target.closest(".katex")) {
+    expandedSection.value = target.closest<HTMLElement>('[data-section]')?.dataset.section || sectionId.value;
     expandedHtml.value =
       target.closest(".arithmatex")?.outerHTML ||
       target.closest(".katex")!.outerHTML;
@@ -1694,6 +1795,7 @@ async function clickBook(event: MouseEvent) {
       return;
     }
     if (value === "term") {
+      termOrigin = action;
       term.value = glossary.value.find((e) => e.term === action.dataset.term);
       openPanel("term");
     }
@@ -1713,15 +1815,29 @@ async function clickBook(event: MouseEvent) {
         action.classList.contains("monty-prize-cta"),
       );
     if (value === "image") {
+      imageZoom.value = 100;
       imageUrl.value = action.dataset.src || (action as HTMLImageElement).src;
       imageAlt.value = action.dataset.alt || (action as HTMLImageElement).alt;
       openPanel("image");
     }
     if (value === "expand") {
-      const original = stage.value?.querySelector(
-        `[data-block="${action.dataset.block}"]`,
-      );
-      expandedHtml.value = original?.outerHTML || "";
+      // The opposite leaf can belong to a different section from the measuring stage.
+      const section = action.closest<HTMLElement>('[data-section]')?.dataset.section || sectionId.value;
+      const selector = `[data-block="${CSS.escape(action.dataset.block || '')}"]`;
+      let original = stage.value?.dataset.section === section ? stage.value.querySelector(selector) : null;
+      if (!original) {
+        const page = windowPages.get(section) || await getPage(section);
+        const source = document.createElement('div');
+        source.dataset.section = section;
+        source.innerHTML = page.html;
+        decorateTerms(source);
+        renderMathInElement(source, {throwOnError:false});
+        decorateFormulaCopies(source);
+        original = source.querySelector(selector);
+      }
+      if (!original) { flash('请重新打开本节后再试'); return; }
+      expandedSection.value = section;
+      expandedHtml.value = original.outerHTML;
       openPanel("expanded");
     }
     if (value?.startsWith("step-")) {
@@ -1769,6 +1885,8 @@ async function clickBook(event: MouseEvent) {
 }
 async function layout(place?: ReadingLocator) {
   if (!current.value || !measure.value || !stage.value) return;
+  paperTurn.reset()
+  if (!finishingFlip || preferences.value.mode === 'study') queuedTurn = undefined;
   place = resolvePlace(place);
   if(alignLabLocator(place))await nextTick();
   if (preferences.value.mode === "study") {
@@ -1790,10 +1908,12 @@ async function layout(place?: ReadingLocator) {
   stopAnimation();
   const sideSpace = !preferences.value.immersion && window.innerWidth >= 1000 ? (window.innerWidth > 1100 ? 320 : 240) : 48;
   const available = Math.max(280, window.innerWidth - sideSpace);
-  const wanted = preferences.value.customWidth?.flip ?? ({narrow:860,standard:1020,wide:1140}[preferences.value.width]);
+  const wanted = preferences.value.customWidth?.flip ?? flipWidths[preferences.value.width];
   const total = Math.min(available, wanted);
   desktop.value = window.innerWidth >= 1024 && total >= 800;
-  pageHeight.value = Math.max(300, Math.min(window.innerHeight - 240, 850));
+  // Match the slimmer reading bars in atlas.css. Leave room for the small-screen dock.
+  const controls = window.matchMedia('(min-width:1120px) and (min-height:712px)').matches ? 212 : 240;
+  pageHeight.value = Math.max(300, Math.min(window.innerHeight - controls, 850));
   pageWidth.value = desktop.value ? Math.floor(total/2) : total;
   await nextTick();
   stage.value.innerHTML = current.value.html;
@@ -1840,14 +1960,15 @@ async function layout(place?: ReadingLocator) {
   const primaryLeaves =
       primary.kind === "contents"
         ? contentsLeaf()
-        : paginate(
+        : withPaper(primary.id,paginate(
             stage.value,
             measure.value,
             pageHeight.value - (desktop.value ? 112 : 92),
-          );
+            desktop.value,
+          ),desktop.value);
   prepared.set(preparedKey(primary.id), primaryLeaves);
   const locationIndex = sections.value.findIndex((s) => s.id === primary.id),
-    pageStart = primary.id === "unit/monty/code-start" || primary.id === 'chapter_searching/binary_search' || primary.id.endsWith('/index') || (!place && primary.id.startsWith('chapter_'))
+    pageStart = primary.id === "unit/monty/code-start" || primaryLeaves.some(leaf => leaf.spreadStart) || primary.id === chainSection || primary.id.endsWith('/index') || (!place && primary.id.startsWith('chapter_'))
       ? locationIndex
       : Math.max(0, locationIndex - 1),
     entries = sections.value
@@ -1878,6 +1999,8 @@ async function layout(place?: ReadingLocator) {
     sectionEnd = 0;
   for (const item of readyPages) {
     if (!item) continue;
+    if (desktop.value && item.page.id !== primary.id && leaves.value.length % 2 &&
+        item.pages.some(leaf => leaf.spreadStart)) break;
     windowPages.set(item.page.id, item.page);
     if (item.page.id === primary.id) sectionStart = leaves.value.length;
     for (const leaf of item.pages) {
@@ -1894,21 +2017,17 @@ async function layout(place?: ReadingLocator) {
     flip = undefined;
   }
   const node = document.createElement("div");
+  host.value.classList.remove("is-page-turning");
   host.value.replaceChildren(node);
   const elements = leaves.value.map((leaf, i) => {
     const page = windowPages.get(leafSections.value[i])!;
     const el = document.createElement("div");
-    el.className = "book-leaf";
+    el.className = leaf.paper ? "book-leaf fold-leaf" : "book-leaf";
     el.dataset.section = page.id;
     if(page.id.endsWith('/index') && (i===0 || leafSections.value[i-1]!==page.id))el.dataset.opener='true';
     if(['cover','back-cover'].includes(page.kind)) el.dataset.density='hard';
     const head = document.createElement("div");
     head.className = "leaf-header";
-    const imprint = document.createElement('b');
-    imprint.textContent = '✧ PLEX';
-    const sectionLabel = document.createElement('span');
-    sectionLabel.textContent = page.group.replace(/\s+/g, ' ').trim();
-    head.append(imprint, document.createTextNode('星际科考手册'), sectionLabel);
     const content = document.createElement("div");
     content.className = "leaf-content";
     content.dataset.section = page.id;
@@ -1916,12 +2035,12 @@ async function layout(place?: ReadingLocator) {
     hydrateLabEditors(content);
     const foot = document.createElement("div");
     foot.className = "leaf-footer";
-    foot.textContent = page.title + '　 /　' + String(i+1).padStart(2,'0');
+    setAtlasFolio(head, foot, page, i + 1, content);
     el.append(head, content, foot);
     node.append(el);
     return el;
   });
-  const { PageFlip } = await import("page-flip/dist/js/page-flip.module.js");
+  const { PageFlip } = await import("./generated/plex-flip.js");
   if (own !== serial) return;
   const target =
     place?.blockId === "__last"
@@ -1939,23 +2058,28 @@ async function layout(place?: ReadingLocator) {
     showCover: false,
     startPage: target,
     drawShadow: true,
-    maxShadowOpacity: 0.39,
+    maxShadowOpacity: 0.25,
     flippingTime: matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 1
-      : (desktop.value ? 820 : 580),
+      : (desktop.value ? 650 : 560),
     useMouseEvents: false,
     mobileScrollSupport: false,
-    disableFlipByClick: true,
+    // bindPageDrag owns pointer input. StPageFlip's click filter would also
+    // reject flipPrev() in portrait, where the left page is off-screen.
+    disableFlipByClick: false,
   });
   flip.on("flip", (event) => {
     pageIndex.value = Math.min(Number(event.data), leaves.value.length - 1);
-    setTimeout(() => void finishFlip(), 0);
+    // The library dispatches "flip" before it resets the current animation.
+    queueMicrotask(() => { if (own === serial) void finishFlip(); });
   });
   flip.on("changeState", (event) => {
+    if(own !== serial || !flip) return
+    paperTurn.motion(flip,String(event.data))
     host.value?.classList.toggle("is-page-turning", event.data !== "read");
-    if (event.data === "read") void finishFlip();
   });
   flip.loadFromHTML(elements);
+  paperSlot.value = flip.getUI().getDistElement()
   pageIndex.value = Math.min(
     flip.getCurrentPageIndex(),
     leaves.value.length - 1,
@@ -1984,6 +2108,7 @@ async function layout(place?: ReadingLocator) {
 }
 async function loadCurrent() {
   if (!mounted) return;
+  queuedTurn = undefined;
   const id = sectionId.value;
   if (preferences.value.mode === "study") studyNavigation = id;
   error.value = "";
@@ -1999,10 +2124,11 @@ async function loadCurrent() {
     pendingLocator = undefined;
     studyPlace.value = place || {
       sectionId: id,
-      blockId: data.blockAliases?.b0 || "b0",
+      blockId: paperFor(id) ? 'paper-'+paperFor(id) : data.blockAliases?.b0 || "b0",
       offset: 0,
     };
     if (cover.value) {
+      paperTurn.reset()
       ++serial;
       flip?.destroy();
       flip = undefined;
@@ -2040,6 +2166,7 @@ function resize() {
   resizeTimer = setTimeout(() => layout(place), 200);
 }
 function keydown(event: KeyboardEvent) {
+  if(paperExpanded.value||coachActive.value)return
   if(frameActive.value)return;
   const editing=(event.target as HTMLElement).closest('input,textarea,select,[contenteditable=true],.cm-editor');
   if((event.ctrlKey||event.metaKey)&&event.altKey&&event.key.toLowerCase()==='m'&&!editing){
@@ -2059,13 +2186,14 @@ function keydown(event: KeyboardEvent) {
   if(selection.value?.sectionId.startsWith('chapter_divide_and_conquer/'))return;
   if (
     (event.key === "Enter" || event.key === " ") &&
-    (event.target as HTMLElement).matches(".glossary-term")
+    (event.target as HTMLElement).matches('.glossary-term,img[data-action="image"][role="button"]')
   ) {
     event.preventDefault();
     (event.target as HTMLElement).click();
     return;
   }
   if (event.key === "Escape") {
+    queuedTurn = undefined;
     if (tagMenu.value || markBubble.value || bookmarkPicker.value) {
       tagMenu.value = null;
       markBubble.value = undefined;
@@ -2219,6 +2347,7 @@ onBeforeUnmount(() => {
     :data-font="preferences.font"
     :class="{
       'is-cover': cover,
+      'single-leaf': !desktop,
       'is-immersed': preferences.immersion,
       'is-back-cover': backCover,
       'theme-dark': dark,
@@ -2248,7 +2377,8 @@ onBeforeUnmount(() => {
           ><img src="/brand/plex-mark.png" alt="" /></span
         >PLEX<span>星轨编程</span>
       </button>
-      <div class="reader-masthead"><button @click="openMenu('contents')">章节导航 <Compass :size="16" /></button></div>
+      <div class="reader-masthead"><button @click="openMenu('contents')">章节导航 <Compass :size="16" /></button>
+        <button v-if="!cover && current && sections.length" :disabled="loading || !!error" class="ec-launch" @click="openCoach(sectionId)"><span>✦ </span>伴学</button></div>
     </header>
     <p v-if="storageMessage" class="storage-notice" role="alert">
       {{ storageMessage
@@ -2404,6 +2534,8 @@ onBeforeUnmount(() => {
           :get-page="getPage"
           :notes="notes"
           :decorate="decorateTerms"
+            :paused="coachActive || overlayOpen || boardOpen || frameActive"
+            @zoom="paperExpanded=$event"
           :revision="labRevision"
           @position="studyPosition"
           @section="studySection"
@@ -2435,6 +2567,11 @@ onBeforeUnmount(() => {
             class="book-host vp-raw"
             title="按住书页左右边缘，拖动翻页"
           />
+          <Teleport v-if="livePaper && paperSlot" :to="paperSlot">
+            <PaperStage :kind="livePaper" :key="livePaper"
+              :turn="paperTurn.amount.value" :moving="paperTurn.moving.value"
+              :paused="coachActive || overlayOpen || boardOpen || frameActive" @zoom="paperExpanded=$event" @read="next" />
+          </Teleport>
           <button
             class="edge-nav edge-next"
             aria-label="页边下一页"
@@ -2463,7 +2600,8 @@ onBeforeUnmount(() => {
             @click="navigate(sections[sectionIndex - 1].id)"
           >
             <ArrowLeft :size="14" />上一节</button
-          ><span v-if="preferences.mode === 'flip'"
+          ><button v-if="visiblePaperSection" class="return-paper" @click="returnToPaper(visiblePaperSection)">立体实验</button>
+          <span v-if="preferences.mode === 'flip'"
             >第 {{ pageIndex + 1
             }}{{
               desktop && pageIndex + 1 < leaves.length
@@ -2683,6 +2821,7 @@ onBeforeUnmount(() => {
         <ProductLinks v-if="menu === 'products'" current="genius" style="padding:20px;overflow-y:auto" />
         <div v-if="menu === 'more'" class="more-tools">
           <button @click="openMenu('settings')">阅读设置</button>
+          <button @click="menu=null; learningJosephus=false; openPanel('learning')">立体实验室</button>
           <button @click="openMenu('controls')">翻页设置</button>
           <button @click="toggleMode(); closeOverlay()">阅读模式</button>
           <button @click="openMenu('products')">谱联产品</button>
@@ -2750,6 +2889,7 @@ onBeforeUnmount(() => {
               <p class="settings-note">收起工具栏与页脚，只留书页 · Esc 退出</p>
               <button
                 class="settings-switch"
+                aria-label="沉浸阅读"
                 :class="{ 'is-on': preferences.immersion }"
                 :aria-pressed="preferences.immersion"
                 @click="
@@ -2963,7 +3103,7 @@ onBeforeUnmount(() => {
     </div>
     <div v-if="panel==='learning'" class="learning-tree-overlay" @click.self="closeOverlay">
       <button class="learning-tree-close" aria-label="关闭实验目录" @click="closeOverlay">×</button>
-      <LearningHub :section-id="sectionId" :initial-josephus="learningJosephus" @monty="openMontyFromLab" />
+      <LearningHub :section-id="sectionId" :initial-josephus="learningJosephus" @monty="openMontyFromLab" @paper="openPaperFromLab" />
     </div>
     <FloatingToolWindow v-if="panel && panel!=='learning' && panel!=='graph-experiment' && !(panel==='unit' && unitMode==='story')" :title="panelLabel" storage-key="activity-window" :direct-scroll="panel==='chapter-quiz'" mobile-fullscreen @close="closeOverlay">
       <section class="content-dialog movable-activity" :data-window="panel">
@@ -3009,18 +3149,28 @@ onBeforeUnmount(() => {
             <span class="term-tip-label">顺手记</span>
             <kbd v-for="k in term.keys" :key="k">{{ k }}</kbd>
           </div>
+          <button v-if="termOrigin?.closest('[data-block]')" class="term-link" @click="annotateTerm">记一笔</button>
           <button class="term-link" @click="navigate(term.sectionId)">
             阅读相关章节 →
           </button>
         </div>
         <H5PPanel v-if="panel === 'activity'" />
         <div v-if="panel === 'image'" class="image-viewer">
-          <img :src="imageUrl" :alt="imageAlt" />
+          <div class="image-tools" role="group" aria-label="图解缩放">
+            <button type="button" aria-label="缩小图解" :disabled="imageZoom <= 100" @click="imageZoom -= 50">−</button>
+            <output>{{ imageZoom }}%</output>
+            <button type="button" aria-label="放大图解" :disabled="imageZoom >= 350" @click="imageZoom += 50">＋</button>
+            <button type="button" @click="imageZoom = 100">适应窗口</button>
+          </div>
+          <div class="image-viewport" tabindex="0" aria-label="查看图解细节">
+            <img :src="imageUrl" :alt="imageAlt" :class="{ fitted: imageZoom === 100 }" :style="{ width: imageZoom + '%' }" />
+          </div>
           <p>{{ imageAlt }}</p>
         </div>
         <div
           v-if="panel === 'expanded'"
           class="expanded-viewer leaf-content vp-raw"
+          :data-section="expandedSection"
           v-html="expandedHtml"
           @click="clickBook"
         />
@@ -3045,7 +3195,10 @@ onBeforeUnmount(() => {
       </div>
       <span class="term-pop-foot">点击术语以展开完整解释</span>
     </div>
-    <ReaderControls :settings="menu==='controls'" :blocked="overlayOpen||boardOpen||petOpen" :dictating="dictating" :notice="controlNotice" @command="controlTurn" @fullscreen="fullscreen" @configure="openMenu('controls')" />
+    <Coach v-if="!cover" :section="sectionId" :sections="sections" :notes="notes" :place="locator"
+      :blocked="overlayOpen || boardOpen || paperExpanded || frameActive || !!selection || searchOpen"
+      @active="coachActive=$event" @saved="loadNotes" @notes="openMenu('notes')" @go="place=>navigate(place.sectionId,place)"/>
+    <ReaderControls :settings="menu==='controls'" :blocked="coachActive||overlayOpen||boardOpen||petOpen||paperExpanded" :dictating="dictating" :notice="controlNotice" @command="controlTurn" @fullscreen="fullscreen" @configure="openMenu('controls')" />
   </div>
   <FrameReading v-if="frameActive" :section-id="sectionId" @close="frameActive=false" />
 </template>

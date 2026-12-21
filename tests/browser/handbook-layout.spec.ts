@@ -1,8 +1,8 @@
 import {test,expect} from '@playwright/test'
 
-test('binary search opens on an operable paper spread and resets in place', async ({page}) => {
+test('the original sixteen-beacon experiment remains addressable and resets in place', async ({page}) => {
   await page.setViewportSize({width:1440,height:900})
-  await page.goto('/read/chapter_searching/binary_search')
+  await page.goto('/read/chapter_searching/binary_search#handbook-binary-fold@0')
   const visible = page.locator('.book-host .book-leaf[aria-hidden=false]')
   await expect(visible.first().getByRole('heading',{name:'核心思想'})).toBeVisible()
   const experiment = visible.locator('.paper-lab')

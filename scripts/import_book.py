@@ -251,6 +251,19 @@ def publish(record,body,examples=None,animations=None):
     search.append({'id':record['id'],'title':record['title'],'group':record['group'],'text':plain,'blocks':[{'blockId':tag['data-block'],'text':tag.get_text()} for tag in parsed.select('[data-block]')]})
     records.append(record)
 
+def publish_josephus(group):
+    for slug, title, body in runpy.run_path(str(ROOT/'content/learning/josephus.py'))['PAGES']:
+        record = page_record('chapter_array_and_linkedlist/' + slug, title, 'chapter', group)
+        # These pages shipped with hand-authored IDs before they entered the importer.
+        # Keep bookmarks, notes and search results pointing to the original blocks.
+        soup = BeautifulSoup(body, 'html.parser')
+        registry = block_registry.setdefault(record['id'], {'blocks': [], 'aliases': {}})
+        for tag in soup.find_all(recursive=False):
+            anchor = tag['data-block']
+            registry['aliases'].setdefault(anchor, anchor)
+            tag['data-preserve-block'] = anchor
+        publish(record, str(soup))
+
 if __name__=='__main__':
     chapter12.prepare()
     publish_chapter12_tasks()
@@ -323,6 +336,8 @@ if __name__=='__main__':
                 route_lab.seed_registry(authored,block_registry)
                 publish(page_record(authored['id'],authored['title'],'unit','星航驿站 · 综合实验'),body,examples)
         if not item[0].startswith(('chapter_hello_algo/','chapter_preface/','chapter_appendix/','chapter_reference/')): add_source(item)
+        if item[0] == 'chapter_array_and_linkedlist/list.md':
+            publish_josephus(item[2])
     for id in ['afterword','acknowledgements']: add_editorial(id)
     for item in nav:
         if item[0].startswith(('chapter_appendix/','chapter_reference/')): add_source(item)

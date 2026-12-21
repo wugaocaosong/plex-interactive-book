@@ -100,8 +100,8 @@
   color: #3f574f;
 }
 .lab-editor-meta {
-  font-size: 8.5px;
-  color: #8b917e;
+  font-size: 11px;
+  color: #46584f;
   letter-spacing: 0.02em;
   text-align: right;
   white-space: nowrap;
@@ -118,8 +118,8 @@
   background: #1b2422;
   color: #d6e2cf;
   font-family: "JetBrains Mono", "Noto Sans SC", monospace;
-  font-size: 10.5px;
-  line-height: 1.7;
+  font-size: 13px;
+  line-height: 1.55;
   tab-size: 4;
   resize: none;
   overflow: auto;
@@ -140,7 +140,7 @@
   background: #f3eedf;
 }
 .lab-editor-bar button {
-  font-size: 10px;
+  font-size: 12px;
   padding: 5px 11px;
   border-radius: 4px;
   border: 1px solid #cbc7b2;
@@ -169,8 +169,8 @@
 }
 .lab-editor-status {
   margin-left: auto;
-  font-size: 9px;
-  color: #8b917e;
+  font-size: 12px;
+  color: #46584f;
   letter-spacing: 0.02em;
 }
 .lab-editor-status.is-busy {
@@ -290,6 +290,6 @@
     display: none;
   }
   .lab-editor-code {
-    font-size: 10px;
+    font-size: 12px;
   }
 }

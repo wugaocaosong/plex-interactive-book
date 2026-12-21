@@ -4,16 +4,16 @@ import type { ExerciseDefinition } from "./types";
 import { labGroups } from "./algorithm-labs";
 import AlgorithmLab from "./AlgorithmLab.vue";
 import CodePanel from "./CodePanel.vue";
+import { chapters, names, expeditions } from './paper/leaves'
 const props = defineProps<{ sectionId: string; initialJosephus?: boolean }>();
-const emit = defineEmits<{ monty: [] }>();
+const emit = defineEmits<{ monty: []; paper: [id:string] }>();
 const JosephusScene = defineAsyncComponent(() => import('./JosephusScene.vue'));
 const josephusOpen = ref(!!props.initialJosephus);
-const experiments = [
-  { number: "01", eyebrow: "实验一", title: "三门问题", available: true },
-  { number: "02", eyebrow: "实验二", title: "约瑟夫环", available: true },
-  { number: "03", eyebrow: "实验三", title: "即将开放", available: false },
-  { number: "04", eyebrow: "实验四", title: "即将开放", available: false },
-];
+const journal=ref(false)
+const bottles = {doors:'01',ring:'02',dispatch:'03',merge:'04'}
+const experiments = Object.entries(chapters).map(([id,kind])=>({
+  id, number:bottles[kind], title:names[kind],
+})).sort((a,b)=>a.number.localeCompare(b.number))
 const mode = ref<"labs" | "exercises">("labs"),
   exercises = ref<ExerciseDefinition[]>([]),
   selected = ref<ExerciseDefinition>(),
@@ -43,19 +43,40 @@ onMounted(async () => {
   }
 });
 </script>
+<style>
+.reader .learning-tree-overlay .learning-experiments .learning-tree-scene{width:min(94vw,calc(95dvh - 182px),860px)}
+.reader .tree-classic.field-switch{margin:6px 0}
+.reader .field-switch button{background:#102c52;color:#ffe1a4;border-color:#c6a877}
+.reader .field-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(214px,100%),1fr));gap:0 28px;width:min(94%,920px);margin:3vh auto 0;max-height:69dvh;overflow:auto;padding:2%;background:#fff6e7;border:4px double #ad8447;box-shadow:0 18px 50px #00163599}
+.reader .field-index button{background:transparent;color:#112b59;font:600 18px/1.6 'Noto Serif SC',serif;text-align:left;padding:14px 6px;border:0;border-bottom:1px solid #173c6640;cursor:pointer}
+.reader .field-index button span{font:italic 21px Georgia;color:#87632c;margin-right:13px}
+.reader .field-index button:hover,.reader .field-index button:focus-visible{background:#efddbd}
+</style>
 <template>
   <div class="learning-hub">
     <section class="learning-experiments" aria-label="实验树">
-      <h2>实验之树</h2>
+      <h2>{{journal?'全书互动':'实验之树'}}</h2>
+      <div class="tree-classic field-switch"><button @click="journal=!journal">{{journal?'← 实验之树':'全书互动 · 17 章 →'}}</button></div>
+      <nav v-if="journal" class="field-index" aria-label="全书互动">
+        <button v-for="([id,kind],i) in Object.entries(expeditions)" :key="id" @click="emit('paper',id)">
+          <span>{{String(i).padStart(2,'0')}}</span>{{names[kind]}}
+        </button>
+      </nav>
+      <template v-else>
       <div class="learning-tree-scene">
         <img class="learning-tree-image" src="/assets/lab/experiment-tree.png" alt="" />
-        <button v-for="experiment in experiments" :key="experiment.number" class="learning-tree-bottle" :class="'bottle-'+experiment.number" :disabled="!experiment.available" :aria-label="experiment.eyebrow+'：'+experiment.title" @click="experiment.number === '02' ? josephusOpen = true : emit('monty')">
+        <button v-for="experiment in experiments" :key="experiment.id" class="learning-tree-bottle" :class="'bottle-'+experiment.number" :aria-label="'立体实验 · '+experiment.title" @click="emit('paper',experiment.id)">
           <img src="/assets/lab/monty-message-bottle-no-branch.png" alt="" />
-          <span class="learning-bottle-tooltip">{{ experiment.eyebrow }} · {{ experiment.title }}</span>
+          <span class="tree-title">{{ experiment.title }}</span>
           <span class="learning-bottle-number">{{ experiment.number }}</span>
         </button>
       </div>
-      <p>树上的每个漂流瓶都是一项实验。点击亮起的漂流瓶进入实验。</p>
+      <nav class="tree-classic" aria-label="经典实验">
+        <span>经典实验</span>
+        <button @click="emit('monty')">三门故事</button>
+        <button @click="josephusOpen=true">约瑟夫环演示</button>
+      </nav>
+      </template>
     </section>
     <section v-if="josephusOpen" class="josephus-overlay" aria-label="约瑟夫环实验预览">
       <div class="josephus-panel">

@@ -3632,6 +3632,62 @@
     ]
   },
   {
+    "id": "chapter_array_and_linkedlist/josephus",
+    "title": "动手实验：约瑟夫环",
+    "group": "第 4 章   数组与链表",
+    "text": "星舰探险 · 最后的席位 7 名探险员围成一圈。小 E 从 1 号开始报数，每数到 3 ，就有一人登上救援艇离开。报数持续进行，直到只剩一人。 1 2 3 4 5 6 7 最后留下的是几号探险员？ 进入约瑟夫环实验",
+    "blocks": [
+      {
+        "blockId": "josephus-title",
+        "text": "星舰探险 · 最后的席位"
+      },
+      {
+        "blockId": "josephus-intro",
+        "text": "7 名探险员围成一圈。小 E 从 1 号开始报数，每数到 3，就有一人登上救援艇离开。报数持续进行，直到只剩一人。"
+      },
+      {
+        "blockId": "josephus-diagram",
+        "text": "1234567"
+      },
+      {
+        "blockId": "josephus-question",
+        "text": "最后留下的是几号探险员？"
+      },
+      {
+        "blockId": "josephus-cta",
+        "text": "进入约瑟夫环实验"
+      }
+    ]
+  },
+  {
+    "id": "chapter_array_and_linkedlist/josephus-code",
+    "title": "用 Python 找到留下的人",
+    "group": "第 4 章   数组与链表",
+    "text": "让 Python 找到最后的探险员 刚才 7 位探险员依次报数，数到 3 的人离开。现在只填一个数字，让程序按同样的规则找出最后留下的人。 people = list(range(1, 8))\nindex = 0\nwhile len(people) > 1:\n    index = (index + ____) % len(people)\n    print(\"离开：\", people.pop(index))\nprint(\"留下：\", people[0]) 提示：从当前位置往后数到第 3 个人，需要前进几格？ 点进去写代码",
+    "blocks": [
+      {
+        "blockId": "josephus-code-title",
+        "text": "让 Python 找到最后的探险员"
+      },
+      {
+        "blockId": "josephus-code-intro",
+        "text": "刚才 7 位探险员依次报数，数到 3 的人离开。现在只填一个数字，让程序按同样的规则找出最后留下的人。"
+      },
+      {
+        "blockId": "josephus-code-example",
+        "text": "people = list(range(1, 8))\nindex = 0\nwhile len(people) > 1:\n    index = (index + ____) % len(people)\n    print(\"离开：\", people.pop(index))\nprint(\"留下：\", people[0])"
+      },
+      {
+        "blockId": "josephus-code-hint",
+        "text": "提示：从当前位置往后数到第 3 个人，需要前进几格？"
+      },
+      {
+        "blockId": "josephus-code-cta",
+        "text": "点进去写代码"
+      }
+    ]
+  },
+  {
     "id": "chapter_array_and_linkedlist/ram_and_cache",
     "title": "4.4   内存与缓存 *",
     "group": "第 4 章   数组与链表",

@@ -1,0 +1,319 @@
+/* Paper experiments share styles with the pagination stage. Keep full-screen
+   simulations and the editor outside this scope. */
+.reader .leaf-content {
+  --atlas-night:
+    radial-gradient(circle at 31% 65%, #d7faff 0 .7px, transparent 1px) 1px 0 / 77px 57px,
+    radial-gradient(circle at 13% 26%, #90deff99 0 .8px, transparent 1px) 0 2px / 47px 61px,
+    radial-gradient(circle at 62% 46%, #ffffff89 0 .5px, transparent 1px) 0 0 / 37px 33px,
+    radial-gradient(ellipse at 85% 110%, #135698, transparent 60%),
+    radial-gradient(ellipse at 13% 0%, #134282, transparent 52%), #061937;
+  --atlas-key: linear-gradient(135deg, #ffffff32 7px, transparent 7.5px),
+    linear-gradient(315deg, #00276460 7px, transparent 7.5px),
+    linear-gradient(155deg, #1765d9, #153eac);
+  --atlas-key-shadow: inset 0 1px #74b4ff99, 0 2px #082b76, 0 4px 6px #08275625;
+}
+
+/* Briefings, chapter tests and lesson invitations. The original adventure
+   cards pin their layout and palette with !important in adventure.css. */
+.reader .leaf-content :is(.explorer-card, .adventure-route-card, .concept-entry,
+  .ch12-card, .chapter-scene-card, .route-lab-card, .activity-invitation:not(.monty-rules-cta)) {
+  margin: .8em 0 !important;
+  padding: .8em 1em .95em !important;
+  border: 0 !important;
+  border-radius: 0;
+  border-inline-start: 3px solid var(--atlas-blue) !important;
+  background:
+    linear-gradient(225deg, var(--atlas-paper) 10px, var(--atlas-line) 11px, transparent 17px),
+    linear-gradient(115deg, var(--atlas-tint), color-mix(in srgb, var(--atlas-tint) 37%, transparent)) !important;
+  color: var(--atlas-ink) !important;
+  break-inside: avoid;
+}
+.reader .leaf-content .ch12-intro {
+  border-inline-start-color: var(--atlas-blue);
+  background: linear-gradient(90deg, var(--atlas-tint), transparent);
+  padding-block: .55em;
+}
+.reader .leaf-content :is(.adventure-eyebrow, .explorer-eyebrow, .ch12-eyebrow, .concept-entry > small) {
+  font: 500 12px/1.5 var(--atlas-sans);
+  letter-spacing: .08em;
+  color: var(--atlas-blue);
+  margin: 0;
+  opacity: 1;
+}
+.reader .leaf-content .adventure-route-card .adventure-eyebrow {
+  color: var(--atlas-blue) !important;
+  margin: 0 !important;
+}
+.reader .leaf-content .adventure-eyebrow svg path:first-of-type { fill: var(--atlas-cyan); }
+.reader .leaf-content :is(.adventure-route-card, .chapter-quiz-entry) h3 {
+  font-size: 1.22em !important;
+  color: var(--atlas-ink) !important;
+  margin: .18em 0 .28em !important;
+}
+.reader .leaf-content :is(.adventure-route-card, .explorer-card, .concept-entry) p:not(.adventure-eyebrow) {
+  font-size: .91em !important;
+  line-height: 1.68 !important;
+  color: var(--atlas-ink) !important;
+  margin: .35em 0 .7em !important;
+}
+.reader .leaf-content .chapter-mission-card li::marker { color: var(--atlas-blue); }
+.reader .leaf-content .activity-invitation:not(.monty-rules-cta) > span {
+  display: block; margin-bottom: .55em; font: 500 .93em/1.65 var(--atlas-sans);
+  color: var(--atlas-blue);
+}
+.reader .leaf-content .concept-entry .graph-experiment-preview {
+  background: var(--atlas-night); border: none; border-radius: 0;
+}
+.reader .leaf-content .graph-experiment-preview line { stroke: #86d6f3; }
+.reader .leaf-content .graph-experiment-preview circle { stroke: #acdeff; fill: #14489b; }
+.reader .leaf-content .concept-preview-tokens span {
+  border: 1px solid var(--atlas-line); background: var(--atlas-paper);
+  color: var(--atlas-blue); border-radius: 2px; font: 500 13px/1.5 var(--atlas-sans);
+}
+
+/* A shared paper key, with a lighter secondary action. */
+.reader .leaf-content :is(.fold-tools, .adventure-route-card, .explorer-card, .concept-entry,
+  .activity-invitation, .route-lab-card, .chapter-scene-card, .ch12-card) button[data-action] {
+  --key-press: var(--atlas-key-shadow);
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .5em;
+  min-height: 44px !important;
+  max-width: 100%;
+  padding: 9px 16px !important;
+  border-radius: 4px !important;
+  border: 1px solid #164392 !important;
+  background: var(--atlas-key) !important;
+  box-shadow: var(--key-press) !important;
+  color: #fff;
+  text-shadow: none;
+  white-space: normal;
+  font: 500 15px/1.4 var(--atlas-sans) !important;
+  cursor: pointer;
+  transition: transform .16s, filter .16s;
+}
+.reader .leaf-content :is(.activity-invitation, .fold-tools, .chapter-quiz-entry) button[data-action]:not(:first-of-type) {
+  --key-press: inset 0 1px #ffffff42, 0 2px var(--atlas-line);
+  background: var(--atlas-paper) !important;
+  color: var(--atlas-blue) !important;
+  border-color: var(--atlas-line) !important;
+}
+.reader .leaf-content .activity-invitation:not(.monty-rules-cta) button + button { margin: .45em 0 0 .45em; }
+.reader .leaf-content .chapter-quiz-entry button.explorer-go[data-action] { max-width: calc(100% - 8px); }
+.reader .leaf-content .adventure-start svg { width: 20px; height: 20px; }
+.reader .leaf-content .fold-tools button:first-child::before {
+  content: ""; border: .36em solid transparent; border-left: .54em solid; border-right: none;
+}
+.reader .leaf-content .fold-tools button:disabled { cursor: default; opacity: .72; }
+.reader .leaf-content :is(.fold-tools, .adventure-route-card, .explorer-card, .concept-entry,
+  .activity-invitation, .route-lab-card, .chapter-scene-card, .ch12-card) button[data-action]:focus-visible {
+  outline: 3px solid var(--atlas-blue); outline-offset: 3px;
+}
+@media (hover:hover) {
+  .reader .leaf-content :is(.fold-tools, .adventure-route-card, .explorer-card, .concept-entry,
+    .activity-invitation, .route-lab-card, .chapter-scene-card, .ch12-card) button[data-action]:hover:enabled {
+    filter: brightness(1.09); transform: translateY(-1px);
+  }
+}
+
+/* Keep the horizontal room for the longest invitation at phone widths. */
+.reader .leaf-content .activity-invitation button.monty-prize-cta[data-action] {
+  width: auto;
+  min-width: min(182px, 100%);
+  margin: 0;
+  padding-inline: 47px 17px !important;
+}
+.reader .leaf-content .activity-invitation button.monty-prize-cta::before {
+  z-index: 0;
+  width: 21px; height: 21px; left: 14px;
+  border: 0;
+  background: radial-gradient(circle at 26% 24%, #efffff, #65d8ff 36%, #3179e8 62%, #113070 85%);
+  box-shadow: 0 0 8px #9afcff77;
+}
+.reader .leaf-content .activity-invitation button.monty-prize-cta::after {
+  z-index: 1;
+  left: 8px; width: 34px; height: 12px;
+  border: 1.5px solid #e5faff;
+  border-top-color: transparent; box-shadow: none;
+}
+.reader .leaf-content .monty-rules-cta { padding: 5px 0; }
+.reader .leaf-content .activity-invitation[data-block="josephus-cta"] { padding: 1px 0 6px; }
+
+/* Deep-space plates are deliberately local to the illustrations, so the prose
+   and code surrounding each experiment retain normal ink and contrast. */
+.reader .leaf-content :is(.monty-door-preview, .josephus-book-diagram, .beacon-plate) {
+  isolation: isolate;
+  border: 0;
+  background: var(--atlas-night);
+  box-shadow: inset 0 0 0 1px #224974;
+}
+.reader .leaf-content :is(.monty-door-preview, .josephus-book-diagram, .beacon-plate)::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 88% -25% auto;
+  height: 100%;
+  border: 0;
+  border-top: 1px solid #b6fffd;
+  border-radius: 50%;
+  transform: rotate(-5deg);
+  background: linear-gradient(175deg, #2389dc, #061b42 18%);
+  box-shadow: 0 -3px 14px #49bdffae, inset 0 3px 6px #a3e9ff88;
+}
+.reader .leaf-content .monty-door-preview { padding-block: 8px 13px; }
+.reader .leaf-content .josephus-book-diagram {
+  height: clamp(186px, calc(var(--content-height) * .41), 265px);
+}
+.reader .leaf-content .josephus-book-orbit {
+  inset: 17% 13%;
+  border: 1px solid #97eaff;
+  transform: none;
+  box-shadow: 0 0 6px #31b5ff6e, inset 0 0 7px #31b5ff55;
+}
+.reader .leaf-content .josephus-book-orbit::before,
+.reader .leaf-content .josephus-book-orbit::after {
+  content: "";
+  position: absolute; border-radius: 50%;
+  inset: -7% -5%; border: 1px dashed #98d4ff63;
+}
+.reader .leaf-content .josephus-book-orbit::after { inset: 16%; }
+.reader .leaf-content .josephus-book-person {
+  width: 15%;
+  height: 40%;
+  gap: 0;
+}
+.reader .leaf-content .josephus-book-avatar {
+  width: 100%; height: calc(100% - 20px);
+  background-size: auto 124%; background-position: center 46%;
+  filter: drop-shadow(0 2px 3px #081d3b);
+}
+.reader .leaf-content .josephus-book-person b {
+  flex: none;
+  width: 20px; height: 20px;
+  font: 700 12px/18px var(--atlas-sans);
+  background: #e8f5ff; border-color: #a4ccfe; color: #163265;
+  box-shadow: 0 1px 5px #040c2d;
+}
+.reader .leaf-content .josephus-book-person.person-1 b {
+  background: #62e4ff; color: #071e41; box-shadow: 0 0 8px #6be9ffb8;
+}
+
+/* Fold-out binary search model. Preserve the fold transform and focus state. */
+.reader .leaf-content .binary-sample b {
+  background: var(--atlas-tint); color: var(--atlas-ink);
+  border-color: var(--atlas-line);
+}
+.reader .leaf-content .binary-sample .sample-mid b {
+  background: #124ec5; color: white;
+}
+.reader .leaf-content .binary-example > p { text-wrap: balance; }
+.reader .leaf-content .beacon-fold {
+  gap: 4px 2px;
+  margin-inline: 5%;
+  padding: 0 0 3px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  transform: rotateX(11deg) rotateZ(-2deg);
+}
+.reader .leaf-content .beacon {
+  justify-items: center;
+  align-content: center;
+  border: none;
+  background: linear-gradient(120deg, #fff, #c6ddfc 86%, #a1bce8);
+  box-shadow: 0 2px #749bda, inset 0 1px #fff;
+}
+.reader .leaf-content .beacon b { color: #102c52; font: 600 14px/1.2 var(--atlas-sans); }
+.reader .leaf-content .beacon i {
+  background: conic-gradient(from 14deg at 48% 34%, #4baff6 0 26%, #113799 26% 49%, #2264d8 50% 72%, #90e9ff 73%);
+}
+.reader .leaf-content .beacon.midpoint {
+  outline-color: #a0f3ff;
+  background: #124bc0;
+  box-shadow: 0 3px #07257c, 0 0 10px #76fffa;
+}
+.reader .leaf-content .beacon.midpoint b { color: #fff; }
+.reader .leaf-content .beacon.midpoint i {
+  background: conic-gradient(from 14deg at 48% 34%, #fff 0 26%, #5bbfee 26% 49%, #8ef1ff 50% 72%, #e7fbff 73%);
+}
+.reader .leaf-content .beacon.folded { opacity: .26; }
+.reader .leaf-content .beacon-caption { font: 500 13px/1.5 var(--atlas-sans); }
+.reader .leaf-content .paper-lab .fold-question { margin-top: .65em; }
+.reader .leaf-content .paper-lab .fold-status { margin: .45em 0; }
+.reader .leaf-content .fold-tools { gap: .55em; flex-wrap: wrap; }
+.reader .leaf-content .lab-level-bar {
+  padding: 6px 10px;
+  color: var(--atlas-ink); border-color: var(--atlas-line);
+  background: var(--atlas-tint); border-radius: 0;
+}
+.reader .leaf-content .lab-level-options button {
+  justify-content: center; align-items: center; color: var(--atlas-ink);
+  font-family: var(--atlas-sans); border-radius: 2px;
+}
+.reader .leaf-content .lab-level-label { font: 500 12px/1.4 var(--atlas-sans); letter-spacing: .06em; }
+.reader .leaf-content .lab-level-options button b { font-size: 13px; }
+.reader .leaf-content .lab-level-options button i { font-size: 11px; }
+.reader .leaf-content .lab-level-options button:hover:not(.is-active) { background: var(--atlas-paper); }
+.reader .leaf-content .lab-level-options button.is-active {
+  border-color: #124ec5; color: white; background: #124ec5; box-shadow: none;
+}
+.reader .leaf-content .lab-level-options button.is-active i { color: white; }
+.reader .leaf-content :is(.lab-level-label, .lab-level-hint, .lab-level-options button:not(.is-active) i) {
+  color: var(--atlas-blue);
+}
+@media (max-width: 540px) {
+  .reader .leaf-content .fold-tools button[data-action] { padding-inline: 10px !important; }
+  .reader .leaf-content .beacon { height: 38px; }
+  .reader .leaf-content .beacon i { height: 17px; }
+  .reader .leaf-content .beacon-fold { gap: 3px 1px; }
+  .reader .leaf-content .josephus-book-diagram {
+    height: clamp(128px, calc(var(--content-height) - 112px), 210px);
+  }
+  .reader .leaf-content .lab-level-options { margin: 0; }
+  .reader .leaf-content .activity-invitation:not(.monty-rules-cta) button + button { margin-inline-start: 0; }
+}
+@media (min-width: 541px) and (max-height: 850px) {
+  /* Keep the first two worked examples side by side on short laptop screens. */
+  .reader .leaf-content:not(.study-article) .josephus-book-diagram {
+    height: clamp(145px, calc(var(--content-height) - 263px), 211px);
+    margin-block: .3em;
+  }
+  .reader .leaf-content:not(.study-article) [data-block="josephus-question"],
+  .reader .leaf-content:not(.study-article) [data-block="josephus-intro"] {
+    margin-block: .22em;
+  }
+  .reader .leaf-content:not(.study-article) :is(.binary-example,.binary-method) {
+    margin-block: .28em;
+    font-size: .93em;
+  }
+  .reader .leaf-content:not(.study-article) :is(.binary-example,.binary-method,.paper-lab) h2,
+  .reader .leaf-content:not(.study-article) h2[data-block="handbook-binary-idea"] {
+    font-size: 1.17em;
+    margin-block: .24em .18em;
+  }
+  .reader .leaf-content:not(.study-article) :is(.binary-example,.paper-lab) > p,
+  .reader .leaf-content:not(.study-article) [data-block="handbook-binary-idea"] + p {
+    margin-block: .2em;
+    line-height: 1.58;
+  }
+  .reader .leaf-content:not(.study-article) .binary-method li {
+    margin-block: .05em;
+    line-height: 1.46;
+  }
+  .reader .leaf-content .paper-lab .beacon-plate { min-height: 122px; }
+  .reader .leaf-content:not(.study-article) .paper-lab p.fold-question { margin-top: .55em; }
+  .reader .leaf-content .paper-lab .fold-status { margin-bottom: .48em; }
+}
+@media (max-height: 730px) {
+  .reader .leaf-content .josephus-book-person b {
+    height: 16px; width: 16px; font-size: 11px; line-height: 14px;
+  }
+  .reader .leaf-content .josephus-book-avatar { height: calc(100% - 16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader .leaf-content button[data-action]:is(.adventure-start, .explorer-go, .monty-prize-cta),
+  .reader .leaf-content :is(.fold-tools, .concept-entry, .chapter-scene-card, .ch12-card,
+  .activity-invitation, .route-lab-card) button[data-action] { transition: none; }
+}

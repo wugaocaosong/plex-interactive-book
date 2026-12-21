@@ -15,7 +15,8 @@ declare module 'page-flip' {
     getState():'read'|'user_fold'|'fold_corner'|'flipping';
     getOrientation():'portrait'|'landscape';
     getBoundsRect():{left:number;top:number;width:number;height:number;pageWidth:number};
-    getFlipController():{start(point:{x:number;y:number}):boolean;fold(point:{x:number;y:number}):void};
+    getFlipController():{start(point:{x:number;y:number}):boolean;fold(point:{x:number;y:number}):void;
+      getCalculation():{getFlippingProgress():number}|null};
     startUserTouch(point:{x:number;y:number}):void;
     userMove(point:{x:number;y:number},isTouch:boolean):void;
     userStop(point:{x:number;y:number},isSwipe?:boolean):void;

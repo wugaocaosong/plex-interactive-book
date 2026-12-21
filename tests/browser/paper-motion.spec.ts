@@ -1,0 +1,121 @@
+import { expect, test } from '@playwright/test'
+
+const ring = '/read/chapter_array_and_linkedlist/josephus#paper-ring@0'
+const dispatch = '/read/unit/lab/dispatch#paper-dispatch@0'
+
+test('the curling sheet occludes the live book and reversing the fold keeps the prediction', async ({page})=>{
+  await page.goto(ring)
+  const scene=page.locator('.paper-spread')
+  const third=scene.locator('[data-astronaut="3"]')
+  await third.click()
+  await expect(scene).toHaveAttribute('data-unfold','1.00')
+  const host=page.locator('.book-host')
+  const box=(await host.boundingBox())!
+  const x=box.x+box.width-7, y=box.y+box.height*.72
+  await page.mouse.move(x,y)
+  await page.mouse.down()
+  await page.mouse.move(x-box.width*.21,y-24,{steps:9})
+  await expect(host).toHaveClass(/is-dragging/)
+  await expect.poll(()=>scene.evaluate(el=>Number(el.getAttribute('data-unfold')))).toBeLessThan(.8)
+  await expect(scene).toHaveCSS('opacity','1')
+  await expect(page.locator('.stf__block > .paper-anchor')).toHaveCSS('z-index','2')
+  await page.mouse.move(x,y,{steps:6})
+  await page.mouse.up()
+  await expect(scene).toHaveAttribute('data-unfold','1.00')
+  await expect(third).toHaveAttribute('aria-pressed','true')
+  await scene.locator('.paper-read').click()
+  await expect(scene).toHaveCount(0)
+  await page.locator('.return-paper').click()
+  await expect(third).toHaveAttribute('aria-pressed','true')
+})
+
+test('keyboard and audio controls in the enlarged stage never page the background',async ({page})=>{
+  await page.goto(ring)
+  const spread=page.locator('.paper-spread')
+  const audio=spread.locator('.paper-volume')
+  await expect(audio).toHaveAttribute('aria-pressed','false')
+  await audio.click()
+  await spread.locator('.paper-zoom').click()
+  await page.keyboard.press('ArrowRight')
+  await expect(spread).toHaveAttribute('role','dialog')
+  await expect(page.locator('.book-host')).not.toHaveClass(/is-page-turning/)
+  await page.keyboard.press('Escape')
+  await expect(spread).toHaveAttribute('role','region')
+  await expect(spread.locator('.paper-zoom')).toBeFocused()
+  await page.reload()
+  await expect(audio).toHaveAttribute('aria-pressed','true')
+  await audio.click()
+  await expect(audio).toHaveAttribute('aria-pressed','false')
+})
+
+test('the two WebGL scenes remain operable without GPU and with motion reduced',async({page})=>{
+  await page.addInitScript(()=>{
+    const original=HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext=new Proxy(original,{
+      apply(target,canvas,args){return args[0].includes('webgl')?null:Reflect.apply(target,canvas,args)}
+    })
+  })
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(ring)
+  await expect(page.locator('.ring-paper')).toHaveAttribute('data-renderer','svg')
+  await page.locator('[data-astronaut="3"]').click()
+  await page.locator('[data-ring=next]').click()
+  await page.locator('.paper-read').click()
+  await page.locator('.return-paper').click()
+  await expect(page.locator('.ring-paper')).toHaveAttribute('data-step','1')
+  await page.goto(dispatch)
+  await expect(page.locator('.dispatch-map')).toHaveAttribute('data-renderer','svg')
+  await page.locator('[data-dispatch=bfs]').click()
+  await page.locator('[data-station="4"]').click()
+  await expect(page.locator('.dd-route')).toContainText('总站 → 望舒 → 开阳')
+})
+
+test('the lab tree offers all four working openings on desktop and mobile',async({page})=>{
+  await page.goto('/read/chapter_array_and_linkedlist/array')
+  await page.locator('.reader-rail-right button').filter({hasText:'实验室'}).click()
+  const tree=page.locator('.learning-tree-overlay')
+  await expect(tree.locator('.learning-tree-bottle:enabled')).toHaveCount(4)
+  await tree.getByRole('button',{name:'立体实验 · 星际配送'}).click()
+  await expect(page.locator('.dispatch-paper')).toBeVisible()
+  await page.setViewportSize({width:390,height:844})
+  await page.locator('.bottom-navigation [aria-label="设置"]').click()
+  await page.getByRole('button',{name:'立体实验室',exact:true}).click()
+  await tree.getByRole('button',{name:'立体实验 · 三门问题'}).click()
+  await expect(page.locator('.doors-scene')).toBeVisible()
+  await expect(tree).toHaveCount(0)
+})
+
+test('reading the rules keeps the story button even with a Python page on the right',async({page})=>{
+  await page.goto('/read/unit/monty/rules')
+  await page.locator('.paper-read').click()
+  const story=page.locator('.book-leaf[aria-hidden=false] [data-unit-mode=story]')
+  await expect(story).toBeVisible()
+  await expect(page).toHaveURL(/monty\/rules#blk-/)
+  await expect(page.locator('.return-paper')).toBeVisible()
+  await story.click()
+  await expect(page.locator('.monty-experience')).toBeVisible()
+  await page.locator('.monty-experience .monty-experience-close').click()
+  await page.locator('.return-paper').click()
+  await expect(page.locator('.doors-scene')).toBeVisible()
+})
+
+test('a bare study URL opens the experiment and switching profiles isolates its state',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('plex:preferences',JSON.stringify({mode:'study'})))
+  await page.goto('/read/chapter_divide_and_conquer/divide_and_conquer')
+  const scene=page.locator('.study-reader .merge-paper')
+  await expect(scene).toBeInViewport()
+  await scene.locator('[data-merge=next]').click()
+  await expect(scene).toHaveAttribute('data-step','1')
+  await page.evaluate(()=>sessionStorage.setItem('plex-account',JSON.stringify({id:954888})))
+  await page.reload()
+  // Reading preferences are scoped too. A new profile opens in page-turn mode.
+  const other=page.locator('.book-host .merge-paper')
+  await expect(other).toHaveAttribute('data-step','0')
+  await other.locator('[data-merge=next]').click()
+  await other.locator('[data-merge=next]').click()
+  await expect(other).toHaveAttribute('data-step','2')
+  await page.evaluate(()=>sessionStorage.removeItem('plex-account'))
+  await page.reload()
+  await expect(scene).toHaveAttribute('data-step','1')
+})

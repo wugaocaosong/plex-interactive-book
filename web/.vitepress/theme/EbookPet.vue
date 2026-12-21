@@ -17,9 +17,28 @@ const emit=defineEmits<{open:[value:boolean];dictating:[value:boolean];login:[]}
 const opened=ref(false),position=ref({x:0,y:0}),viewport=ref({w:1200,h:800}),ready=ref(false),busy=ref(false),draft=ref(''),error=ref(''),voiceStatus=ref(''),partial=ref(''),listening=ref(false),volume=ref(0),messages=ref<{role:'user'|'assistant';content:string;source?:string;codeVersion?:string;citation?:string;sectionName?:string}[]>([]),log=ref<HTMLElement>(),input=ref<HTMLTextAreaElement>(),pet=ref<HTMLButtonElement>();
 const appearance=ref(petAppearance()),settingsOpen=ref(false),idleAction=ref(''),motionPaused=ref(false),reduced=ref(false);
 let appearanceDirty=false;
+let conversation:{key:string;id:string}|undefined
+function pageExcerpt(){
+ const study=document.querySelector('.study-reader')
+ if(study){
+   const box=study.getBoundingClientRect()
+   const article=Array.from(study.querySelectorAll<HTMLElement>('.study-article')).find(el=>el.dataset.section===props.sectionId)
+   return Array.from(article?.querySelectorAll<HTMLElement>('.paper-spread,[data-block]')||[])
+     .filter(el=>{const r=el.getBoundingClientRect();return r.bottom>box.top&&r.top<box.bottom&&r.width>0})
+     .map(el=>el.innerText).join('\n').slice(0,1100)
+ }
+ const stage=document.querySelector<HTMLElement>('.paper-spread')
+ if(stage?.getClientRects().length)return stage.innerText.slice(0,1100)
+ const leaves=Array.from(document.querySelectorAll<HTMLElement>('.book-host .book-leaf[aria-hidden="false"] .leaf-content'))
+ return leaves.map(el=>el.innerText.slice(0,Math.floor(1100/leaves.length))).join('\n')
+}
 let lastTurn:{signature:string;id:string}|undefined;const stageLabel=ref('');
 let idleTimer:ReturnType<typeof setTimeout>|undefined,idleEnd:ReturnType<typeof setTimeout>|undefined,lastIdle='',motionQuery:MediaQueryList,prefTimer:ReturnType<typeof setTimeout>|undefined;
 const size=computed(()=>({width:108*appearance.value.scale,height:140*appearance.value.scale}));
+// The reader reserves a fixed slot for small screens. The galaxy landing page
+// has no bottom bar and continues to use the draggable companion.
+const docked = computed(() => props.sectionId !== 'library' &&
+  (viewport.value.w <= 1119 || viewport.value.h <= 711));
 function clearIdle(){clearTimeout(idleTimer);clearTimeout(idleEnd);idleAction.value='';}
 function scheduleIdle(){clearIdle();if(!ready.value||reduced.value||motionPaused.value||props.suspended||!appearance.value.visible||!appearance.value.idleMotion||busy.value||held.value||opened.value)return;idleTimer=setTimeout(()=>{idleAction.value=nextIdle(lastIdle,Math.random());lastIdle=idleAction.value;idleEnd=setTimeout(scheduleIdle,3200);},10000+Math.random()*15000);}
 function motionChange(){reduced.value=motionQuery.matches;scheduleIdle();}
@@ -30,7 +49,17 @@ watch([ready,()=>appearance.value.visible],([initialized,visible])=>{
  petHost.visible=initialized&&visible;
 },{immediate:true,flush:'sync'});
 function toggleVisibility(){if(appearance.value.visible)void hide();else show();}
-function discuss(e:Event){summon();draft.value=(e as CustomEvent).detail+'\n我的想法是：';void saveDraft();}
+function coachChat(e:Event){
+  const brief=String((e as CustomEvent).detail||'')
+  summon()
+  if(!brief||draft.value.includes(brief))return
+  if(busy.value||draft.value.length+brief.length+1>4000){error.value='请先完成当前对话或整理草稿，再添加实验问题。';return}
+  draft.value=[draft.value,brief].filter(Boolean).join('\n')
+  void saveDraft()
+}
+onMounted(()=>window.addEventListener('plex-coach-chat',coachChat))
+onBeforeUnmount(()=>window.removeEventListener('plex-coach-chat',coachChat))
+function discuss(e:Event){coachChat(new CustomEvent('discuss',{detail:(e as CustomEvent).detail+'\n我的想法是：'}))}
 onMounted(()=>window.addEventListener('plex-book-discuss',discuss));onBeforeUnmount(()=>window.removeEventListener('plex-book-discuss',discuss));
 function summon(){show();if(!opened.value){moved=false;toggle();}}
 async function hide(){close();settingsOpen.value=false;appearance.value.visible=false;clearIdle();await Promise.all([saveDraft(),saveAppearance()]);}
@@ -56,13 +85,21 @@ const bubble=computed(()=>{
  return {left:Math.max(8,Math.min(x-270,w-Math.min(380,w-16)-8))+'px',top:Math.max(topInset,Math.min(placeAbove?y-height-12:y+size.value.height+30,h-height-8))+'px',height:height+'px'};
 });
 let dragging:{x:number;y:number;px:number;py:number}|undefined,moved=false,request:AbortController|undefined,serial=0,speechAbort:AbortController|undefined,speech:SensorHandle|undefined,speechSeq=0,lastResult=0,saveTimer:ReturnType<typeof setTimeout>|undefined,disposed=false;
-function clamp(){viewport.value={w:innerWidth,h:innerHeight};position.value=clampPet(position.value.x,position.value.y,appearance.value.scale,innerWidth,innerHeight-(props.bottomInset||0));}
-function dragStart(e:PointerEvent){if(e.button!==0)return;clearIdle();moved=false;held.value=true;dragging={x:e.clientX,y:e.clientY,px:position.value.x,py:position.value.y};(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);}
-function dragMove(e:PointerEvent){if(!dragging)return;const dx=e.clientX-dragging.x,dy=e.clientY-dragging.y;if(Math.hypot(dx,dy)>5)moved=true;if(!moved)return;swing.value=Math.max(-25,Math.min(25,dx/3));position.value={x:dragging.px+dx,y:dragging.py+dy};clamp();}
-function dragEnd(e:PointerEvent){held.value=false;landing.value=moved;clearTimeout(landingTimer);landingTimer=setTimeout(()=>landing.value=false,350);dragging=undefined;const target=e.currentTarget as HTMLElement;if(target.hasPointerCapture(e.pointerId))target.releasePointerCapture(e.pointerId);if(moved)void putLearning('pet:position',position.value).catch(()=>error.value='位置保存失败');}
+// A narrow window should never overwrite a preferred desktop position.
+let hasPosition = false;
+function clamp() {
+  viewport.value = {w: innerWidth, h: innerHeight};
+  if (docked.value) return;
+  const {x,y} = hasPosition ? position.value : {x: innerWidth - 144, y: innerHeight - 250};
+  position.value = clampPet(x, y, appearance.value.scale, innerWidth, innerHeight - (props.bottomInset || 0));
+}
+watch(() => props.sectionId === 'library', () => { if (ready.value) clamp(); });
+function dragStart(e:PointerEvent){if(e.button!==0)return;moved=false;if(docked.value)return;clearIdle();held.value=true;dragging={x:e.clientX,y:e.clientY,px:position.value.x,py:position.value.y};(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);}
+function dragMove(e:PointerEvent){if(!dragging)return;const dx=e.clientX-dragging.x,dy=e.clientY-dragging.y;if(Math.hypot(dx,dy)>5)moved=true;if(!moved)return;hasPosition=true;swing.value=Math.max(-25,Math.min(25,dx/3));position.value={x:dragging.px+dx,y:dragging.py+dy};clamp();}
+function dragEnd(e:PointerEvent){if(!dragging)return;held.value=false;landing.value=moved;clearTimeout(landingTimer);landingTimer=setTimeout(()=>landing.value=false,350);dragging=undefined;const target=e.currentTarget as HTMLElement;if(target.hasPointerCapture(e.pointerId))target.releasePointerCapture(e.pointerId);if(moved)void putLearning('pet:position',position.value).catch(()=>error.value='位置保存失败');}
 function toggle(){clearIdle();if(moved){moved=false;return;}opened.value=!opened.value;emit('open',opened.value);if(opened.value)nextTick(()=>input.value?.focus({preventScroll:true}));else{stopSpeech();cancel();pet.value?.focus({preventScroll:true});}}
 function close(){if(opened.value){opened.value=false;emit('open',false);stopSpeech();cancel();pet.value?.focus({preventScroll:true});}}
-function petKey(e:KeyboardEvent){if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();position.value.x+=e.key==='ArrowLeft'?-16:e.key==='ArrowRight'?16:0;position.value.y+=e.key==='ArrowUp'?-16:e.key==='ArrowDown'?16:0;clamp();void putLearning('pet:position',position.value).catch(()=>{});}}
+function petKey(e:KeyboardEvent){if(docked.value)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();hasPosition=true;position.value.x+=e.key==='ArrowLeft'?-16:e.key==='ArrowRight'?16:0;position.value.y+=e.key==='ArrowUp'?-16:e.key==='ArrowDown'?16:0;clamp();void putLearning('pet:position',position.value).catch(()=>{});}}
 async function saveDraft(){clearTimeout(saveTimer);if(!ready.value)return;await putLearning('pet:draft',{text:draft.value}).catch(()=>error.value='草稿保存失败，关闭前请复制文字。');}
 watch(draft,()=>{clearTimeout(saveTimer);saveTimer=setTimeout(()=>void saveDraft(),500);});
 function cancel(){const waiting=busy.value;serial++;request?.abort();busy.value=false;answer.value=false;if(waiting&&!disposed){failurePose.value=true;clearTimeout(failureTimer);failureTimer=setTimeout(()=>failurePose.value=false,1200);}}
@@ -75,40 +112,48 @@ async function send(){if(busy.value||!draft.value.trim())return;error.value='';i
  const material=live?{...live,code:selectionOnly.value?live.selection:live.code,selection:selectionOnly.value?live.selection:'',output:includeOutput.value?live.output:'',diagnostics:includeErrors.value?live.diagnostics:''}:undefined;
  if(material&&(!material.code.trim()||Array.from(material.code).length>20000)){error.value='代码为空或超过 20000 字符，请在编辑器中选择片段后发送。';return;}
  if(material)material.version=snapshotVersion(material.code);
- stopSpeech();const text=draft.value.trim(),own=++serial,history=messages.value.slice(-18).map(m=>({role:m.role,content:m.content}));const signature=JSON.stringify([props.sectionId,text,reading?.version,material?.version]);if(lastTurn?.signature!==signature){lastTurn={signature,id:crypto.randomUUID()};messages.value.push({role:'user',content:text});}request=new AbortController();busy.value=true;stageLabel.value='正在核对教材';await nextTick();log.value?.scrollTo({top:log.value.scrollHeight});
- try{const source=reading?.text||document.querySelector('.book-leaf[aria-hidden="false"] .leaf-content,.study-paper')?.textContent||'';const sourceUrl=location.pathname+(reading?.block_id?'#'+encodeURIComponent(reading.block_id)+'@0':location.hash);
- const sectionName=props.sectionTitle;const value=await bookChat({request_id:lastTurn!.id,message:`当前阅读《星轨编程》：${props.sectionTitle}（${props.sectionId}）。\n教材摘录：${source.slice(0,1100)}\n我的问题：${text}`,history,...(material?{code_context:material}:{}),...(reading?{reading_context:reading}:{})},request.signal,s=>{if(own===serial)stageLabel.value=s;});if(disposed||own!==serial)return;lastTurn=undefined;if(typeof value.reply!=='string'||!value.reply.trim())throw Error('服务端未返回有效答复，请重试');messages.value.push({role:'assistant',citation:source?sourceUrl:undefined,sectionName,codeVersion:material?.version,content:(reading?`[阅读选区 ${reading.version}]\n`+(value.reading_context_version!==reading.version?'后端未确认本次阅读材料，不能视为选区解答。\n':!value.reading_text_used?'尚未获得选区模型分析。\n':reading.image&&!value.reading_image_used?'模型未确认接收图片，此答复不能视为读图结果。\n':'已确认本次选区进入模型分析。\n'):'')+(material?`[代码快照 ${material.version}]\n`+(value.code_context_version!==material.version?'当前后端尚未确认完整代码上下文，此回复不能视为完整代码答疑。\n':!value.code_context_used?'未获得此代码快照的模型分析结果，本次答复仅为教学提示。\n':'已确认此快照进入模型分析。\n'):'')+value.reply,source:['llm','llm_reviewed','spark','xfyun_agent','llm_stream'].includes(value.source||'')?'在线模型回复':value.source==='rules'||value.source==='rag'?'服务端教学提示（非模型生成）':'服务端回复（来源未标注）'});answer.value=true;clearTimeout(answerTimer);answerTimer=setTimeout(()=>answer.value=false,5000);messages.value=messages.value.slice(-30);if(draft.value.trim()===text)draft.value='';await saveDraft();await nextTick();log.value?.scrollTo({top:log.value.scrollHeight});}
- catch(e){if(own===serial&&!disposed)error.value='消息未完成：'+String(e)+'。输入已保留，可再次发送。';}finally{if(own===serial)busy.value=false;}}
+ stopSpeech()
+ const text=draft.value.trim(),own=++serial
+ const key=JSON.stringify([account()?.id,props.sectionId])
+ const session_id=!material&&conversation?.key===key?conversation.id:undefined
+ const source=reading?.text||pageExcerpt()
+ const signature=JSON.stringify([key,session_id,text,source,reading?.version,material])
+ const retry=lastTurn?.signature===signature
+ const history=messages.value.slice(retry?-19:-18,retry?-1:undefined).map(m=>({role:m.role,content:m.content}))
+ if(lastTurn?.signature!==signature){lastTurn={signature,id:crypto.randomUUID()};messages.value.push({role:'user',content:text});}request=new AbortController();busy.value=true;stageLabel.value='正在核对教材';await nextTick();log.value?.scrollTo({top:log.value.scrollHeight});
+ try{const sourceUrl=location.pathname+(reading?.block_id?'#'+encodeURIComponent(reading.block_id)+'@0':location.hash);
+ const sectionName=props.sectionTitle;const value=await bookChat({session_id,request_id:lastTurn!.id,message:`当前阅读《星轨编程》：${props.sectionTitle}（${props.sectionId}）。\n教材摘录：${source.slice(0,1100)}\n我的问题：${text}`,history,...(material?{code_context:material}:{}),...(reading?{reading_context:reading}:{})},request.signal,s=>{if(own===serial)stageLabel.value=s;});if(disposed||own!==serial)return;if(typeof value.reply!=='string'||!value.reply.trim())throw Error('服务端未返回有效答复，请重试');lastTurn=undefined;if(!material&&value.session_id)conversation={key,id:value.session_id};messages.value.push({role:'assistant',citation:source?sourceUrl:undefined,sectionName,codeVersion:material?.version,content:(reading?`[阅读选区 ${reading.version}]\n`+(value.reading_context_version!==reading.version?'后端未确认本次阅读材料，不能视为选区解答。\n':!value.reading_text_used?'尚未获得选区模型分析。\n':reading.image&&!value.reading_image_used?'模型未确认接收图片，此答复不能视为读图结果。\n':'已确认本次选区进入模型分析。\n'):'')+(material?`[代码快照 ${material.version}]\n`+(value.code_context_version!==material.version?'当前后端尚未确认完整代码上下文，此回复不能视为完整代码答疑。\n':!value.code_context_used?'未获得此代码快照的模型分析结果，本次答复仅为教学提示。\n':'已确认此快照进入模型分析。\n'):'')+value.reply,source:['llm','llm_reviewed','spark','xfyun_agent','llm_stream'].includes(value.source||'')?'在线模型回复':value.source==='rules'||value.source==='rag'?'服务端教学提示（非模型生成）':'服务端回复（来源未标注）'});answer.value=true;clearTimeout(answerTimer);answerTimer=setTimeout(()=>answer.value=false,5000);messages.value=messages.value.slice(-30);if(draft.value.trim()===text)draft.value='';await saveDraft();await nextTick();log.value?.scrollTo({top:log.value.scrollHeight});}
+ catch(e){if(own===serial&&!disposed)error.value='消息未完成：'+(e instanceof Error?e.message:String(e))+'。输入已保留，可再次发送。';}finally{if(own===serial)busy.value=false;}}
 function stopSpeech(){speechSeq++;speechAbort?.abort();speech?.stop();speech=undefined;listening.value=false;partial.value='';volume.value=0;emit('dictating',false);}
 async function dictate(){if(listening.value){stopSpeech();voiceStatus.value='语音输入已停止';return;}stopSpeech();error.value='';voiceStatus.value='加载本机中文模型…';listening.value=true;emit('dictating',true);const own=++speechSeq;speechAbort=new AbortController();const abort=speechAbort;lastResult=0;
  try{const {startVoice}=await import('./input-sensors');if(abort.signal.aborted)return;speech=await startVoice('',abort.signal,(text,final,id)=>{if(own!==speechSeq||abort.signal.aborted)return;const cleaned=text.replace(/\s+/g,'').trim();if(!final){partial.value=cleaned;return;}if(id<=lastResult)return;lastResult=id;partial.value='';if(cleaned)draft.value=(draft.value+(draft.value?'\n':'')+cleaned).slice(0,4000);},v=>volume.value=v,e=>{stopSpeech();voiceStatus.value='识别失败：'+String(e);});if(abort.signal.aborted){speech?.stop();return;}voiceStatus.value='正在听 · 说完后稍停，文字会填入输入框';}
  catch(e){if(!abort.signal.aborted){stopSpeech();voiceStatus.value='语音输入未启动：'+String(e);}}
 }
 function background(){motionPaused.value=document.hidden||!document.hasFocus();scheduleIdle();if(motionPaused.value){held.value=false;landing.value=false;dragging=undefined;answer.value=false;stopSpeech();voiceStatus.value='离开页面后已停止录音；返回可重新开启。';}}
-function expired(){cancel();stopSpeech();messages.value=[];error.value='登录失效，请重新登录；当前输入已保留。';}
+function expired(){conversation=undefined;lastTurn=undefined;cancel();stopSpeech();messages.value=[];error.value='登录失效，请重新登录；当前输入已保留。';}
 watch(()=>props.bottomInset,clamp);
 watch(()=>props.suspended,v=>{if(v)stopSpeech();scheduleIdle();});
 watch([busy,held,opened],scheduleIdle);
-onMounted(async()=>{motionQuery=matchMedia('(prefers-reduced-motion: reduce)');reduced.value=motionQuery.matches;motionQuery.addEventListener('change',motionChange);try{appearance.value=petAppearance(await getLearning('pet:appearance',undefined));position.value={x:innerWidth-144,y:innerHeight-250};const p=await getLearning<{x:number;y:number}|undefined>('pet:position',undefined);if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))position.value=p;const d=await getLearning('pet:draft',{text:''});if(disposed)return;draft.value=typeof d.text==='string'?d.text.slice(0,4000):'';}catch{error.value='无法读取小E设置，已使用默认外观。';position.value={x:innerWidth-144,y:innerHeight-250};}if(disposed)return;clamp();ready.value=true;scheduleIdle();window.addEventListener('plex-pet-toggle',toggleVisibility);window.addEventListener('plex-pet-show',show);window.addEventListener('plex-pet-open',summon);window.addEventListener('focus',background);window.addEventListener('plex-code-assistant',openCode);window.addEventListener('resize',clamp);window.addEventListener('blur',background);document.addEventListener('visibilitychange',background);window.addEventListener('plex-session-expired',expired);});
+onMounted(async()=>{motionQuery=matchMedia('(prefers-reduced-motion: reduce)');reduced.value=motionQuery.matches;motionQuery.addEventListener('change',motionChange);try{appearance.value=petAppearance(await getLearning('pet:appearance',undefined));const p=await getLearning<{x:number;y:number}|undefined>('pet:position',undefined);if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)){position.value=p;hasPosition=true;}const d=await getLearning('pet:draft',{text:''});if(disposed)return;draft.value=typeof d.text==='string'?d.text.slice(0,4000):'';}catch{error.value='无法读取小E设置，已使用默认外观。';}if(disposed)return;clamp();ready.value=true;scheduleIdle();window.addEventListener('plex-pet-toggle',toggleVisibility);window.addEventListener('plex-pet-show',show);window.addEventListener('plex-pet-open',summon);window.addEventListener('focus',background);window.addEventListener('plex-code-assistant',openCode);window.addEventListener('resize',clamp);window.addEventListener('blur',background);document.addEventListener('visibilitychange',background);window.addEventListener('plex-session-expired',expired);});
 const unregister=registerLearningFlush(async()=>{await saveDraft();await saveAppearance();});onBeforeUnmount(()=>{disposed=true;clearIdle();clearTimeout(prefTimer);motionQuery?.removeEventListener('change',motionChange);petHost.ready=false;window.removeEventListener('plex-pet-toggle',toggleVisibility);window.removeEventListener('plex-pet-show',show);window.removeEventListener('plex-pet-open',summon);window.removeEventListener('focus',background);unregister();void saveDraft();cancel();stopSpeech();window.removeEventListener('plex-code-assistant',openCode);clearTimeout(landingTimer);clearTimeout(answerTimer);clearTimeout(failureTimer);window.removeEventListener('resize',clamp);window.removeEventListener('blur',background);document.removeEventListener('visibilitychange',background);window.removeEventListener('plex-session-expired',expired);});
 defineExpose({open:summon});
 </script>
-<template><div v-show="ready&&!suspended&&appearance.visible" class="ebook-pet" :class="{'motion-paused':motionPaused}" :inert="suspended">
- <div class="pet-anchor" :class="{'tools-open':opened || settingsOpen}" :style="{left:position.x+'px',top:position.y+'px',width:size.width+'px'}">
-   <button ref="pet" type="button" class="pet-character" :style="{width:size.width+'px',height:size.height+'px'}"
-     aria-label="小艺阅读助手，点击聊天，拖动移动" :aria-expanded="opened"
+<template><div v-show="ready&&!suspended&&appearance.visible" class="ebook-pet" :class="{'motion-paused':motionPaused,docked}" :inert="suspended">
+ <div class="pet-anchor" :class="{'tools-open':opened || settingsOpen}" :style="docked ? undefined : {left:position.x+'px',top:position.y+'px',width:size.width+'px'}">
+   <button ref="pet" type="button" class="pet-character" :style="docked ? undefined : {width:size.width+'px',height:size.height+'px'}"
+     :aria-label="docked ? '小艺阅读助手，点击聊天' : '小艺阅读助手，点击聊天，拖动移动'" :aria-expanded="opened"
      @pointerdown="dragStart" @pointermove="dragMove" @pointerup="dragEnd" @pointercancel="dragEnd" @click="toggle" @keydown.stop="petKey">
      <RobotRig :paused="motionPaused || !appearance.idleMotion || suspended || !appearance.visible" :listening="listening"
-       :state="actionState" :direction="swing" :idle="actionState==='idle'?idleAction:''" :style="{height:size.height+'px'}"/>
+       :state="actionState" :direction="swing" :idle="actionState==='idle'?idleAction:''" :style="docked ? undefined : {height:size.height+'px'}"/>
    </button>
-   <div class="pet-mini-tools" :style="{left:Math.max(8,Math.min(position.x+(size.width-138)/2,viewport.w-146))+'px',top:(position.y+size.height)+'px'}">
+   <div class="pet-mini-tools" :style="docked ? undefined : {left:Math.max(8,Math.min(position.x+(size.width-138)/2,viewport.w-146))+'px',top:(position.y+size.height)+'px'}">
      <button aria-label="小E外观设置" title="小E外观设置" :aria-expanded="settingsOpen" @click="settingsOpen=!settingsOpen"><Settings2 :size="15"/></button>
-     <button role="slider" aria-label="调整小E大小" aria-valuemin="70" aria-valuemax="200" :aria-valuenow="Math.round(appearance.scale*100)" title="拖动缩放小E" @pointerdown="resizeStart" @pointermove="resizeMove" @pointerup="resizeEnd" @pointercancel="resizeEnd" @keydown.stop="resizeKey"><Maximize2 :size="15"/></button>
+     <button v-if="!docked" role="slider" aria-label="调整小E大小" aria-valuemin="70" aria-valuemax="200" :aria-valuenow="Math.round(appearance.scale*100)" title="拖动缩放小E" @pointerdown="resizeStart" @pointermove="resizeMove" @pointerup="resizeEnd" @pointercancel="resizeEnd" @keydown.stop="resizeKey"><Maximize2 :size="15"/></button>
      <button aria-label="隐藏小E" title="隐藏小E" @click="hide"><EyeOff :size="15"/></button>
    </div>
  </div>
- <section v-if="settingsOpen" class="pet-settings" aria-label="小E外观设置" :style="{left:Math.max(8,Math.min(position.x,viewport.w-264))+'px',top:Math.max(8,Math.min(position.y-185,viewport.h-230))+'px'}" @keydown.esc.stop="settingsOpen=false"><strong>小E · 外观</strong><label>角色大小 {{Math.round(appearance.scale*100)}}%<input aria-label="小E缩放比例" v-model.number="appearance.scale" type="range" min="0.7" max="2" step="0.01"/></label><label><input type="checkbox" v-model="appearance.idleMotion"/>随机小动作</label><button @click="resetAppearance"><RotateCcw :size="14"/>恢复默认大小</button><button @click="settingsOpen=false">完成</button></section>
- <section v-if="opened" class="pet-bubble" :style="bubble" role="dialog" aria-label="小艺聊天气泡" @keydown.esc.stop.prevent="close" @keydown.stop>
+ <section v-if="settingsOpen" class="pet-settings" aria-label="小E外观设置" :style="docked ? undefined : {left:Math.max(8,Math.min(position.x,viewport.w-264))+'px',top:Math.max(8,Math.min(position.y-185,viewport.h-230))+'px'}" @keydown.esc.stop="settingsOpen=false"><strong>小E · 外观</strong><label>{{docked ? '桌面角色大小' : '角色大小'}} {{Math.round(appearance.scale*100)}}%<input aria-label="小E缩放比例" v-model.number="appearance.scale" type="range" min="0.7" max="2" step="0.01"/></label><label><input type="checkbox" v-model="appearance.idleMotion"/>随机小动作</label><button @click="resetAppearance"><RotateCcw :size="14"/>恢复默认大小</button><button @click="settingsOpen=false">完成</button></section>
+ <section v-if="opened" class="pet-bubble" :style="docked ? undefined : bubble" role="dialog" aria-label="小艺聊天气泡" @keydown.esc.stop.prevent="close" @keydown.stop>
  <div class="pet-bubble-heading"><div><strong>小艺 <small>PLEX 小E</small></strong><span>陪你读懂这一页</span></div><button aria-label="关闭聊天气泡" @click="close">×</button></div>
  <p class="pet-context">当前：{{sectionTitle}} <button v-if="!account()" @click="close();emit('login')">登录 PLEX</button></p>
  <button v-if="sectionId!=='library'" @click="frame">框框阅读</button><details v-if="readingMaterial" class="pet-code-preview"><summary>待发送阅读选区 · {{readingMaterial.version}}</summary><img v-if="readingMaterial.image" :src="readingMaterial.image" alt="选区预览" style="max-width:100%;max-height:160px"/><pre>{{readingMaterial.text}}</pre><pre>{{readingMaterial.latex}}</pre><button v-for="prompt in ['解释这里','讲解图示','推导公式','给个例子']" @click="draft=prompt">{{prompt}}</button><button @click="readingMaterial=null">移除选区</button></details><details v-if="contextPreview&&!readingMaterial" class="pet-code-preview"><summary>待发送：{{contextPreview.file}} · {{contextPreview.language}} · {{contextPreview.version}}</summary><p>{{contextPreview.source==='history'?'此为不可变的历史版本，与当前编辑区独立。':'发送时读取最新编辑内容；回复只对应发送时的快照。'}}</p><label><input type="checkbox" v-model="selectionOnly"/>仅发送选中片段</label><label><input type="checkbox" v-model="includeOutput"/>附带输出</label><label><input type="checkbox" v-model="includeErrors"/>附带错误</label><pre>{{selectionOnly?contextPreview.selection:contextPreview.code}}</pre><button @click="activeCodeProvider=null">移除代码上下文</button></details>

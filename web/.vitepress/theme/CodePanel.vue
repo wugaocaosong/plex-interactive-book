@@ -61,6 +61,15 @@ const python = computed(
 const original = computed(
   () => props.exercise?.starter || variant.value?.fullSource || "",
 );
+const inlineNote = computed(() => {
+  const item = variant.value;
+  if (item?.extraction !== "inline") return "";
+  if (!python.value) return "本语言供对照阅读，可切回 Python 编辑。";
+  if (!item.runnable) return "回溯算法框架，需结合具体问题定义状态和回调函数。";
+  return item.snippet === item.fullSource
+    ? "书中代码片段。仅定义函数或类时，需要添加调用才能看到输出。"
+    : "书中代码片段。编辑器已补充运行所需的定义或输出语句。";
+});
 const version = computed(() => {
   let hash = 2166136261;
   for (const c of original.value)
@@ -343,7 +352,7 @@ onBeforeUnmount(() => {
     </div>
     <p class="panel-note">
       {{
-        exercise ? "提交测试会逐例反馈结果。" : example?.labKey ? "本题起始代码：基础档可跟做，进阶与挑战需按题意补全。运行完成不代表测试通过。" : "完整示例源文件，包含演示入口。"
+        inlineNote || (exercise ? "提交测试会逐例反馈结果。" : example?.labKey ? "本题起始代码：基础档可跟做，进阶与挑战需按题意补全。运行完成不代表测试通过。" : "完整示例源文件，包含演示入口。")
       }}
       草稿保存在本机，关闭后可继续。
     </p>
@@ -378,7 +387,7 @@ onBeforeUnmount(() => {
     <section v-if="historyOpen" class="run-history" aria-label="本机代码历史"><h4>本机运行历史 · 非服务端正式提交</h4><button @click="exportRuns(history)">导出历史</button><p v-if="!history.length">尚无运行记录。</p><article v-for="run in history" :key="run.id"><p>{{run.kind==='test'?'测试':'运行'}} · {{run.at}} · {{run.version}} · {{run.state==='running'?'未收到结束结果':run.state}}</p><details><summary>查看此版本代码和结果</summary><pre>{{run.code}}</pre><pre>{{run.output}}</pre><pre v-if="run.results.length">{{JSON.stringify(run.results,null,2)}}</pre></details><button :disabled="running" @click="restoreRun(run)">恢复到编辑器</button><button @click="compare=run">比较版本差异</button><button @click="reviewRun(run)">小E复查此版本</button><button :disabled="running" @click="removeRun(run)">删除记录</button></article></section>
     <div class="execution-actions">
       <button
-        v-if="python && !running"
+        v-if="python && !running && !(variant?.extraction === 'inline' && !variant.runnable)"
         class="primary-action"
         @click="start(false)"
       >

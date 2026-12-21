@@ -1,0 +1,178 @@
+.dispatch-paper {
+  position: absolute; inset: 0; container-type: size; overflow: auto;
+  font-family: var(--paper-serif, 'Noto Serif SC', SimSun, serif); color: var(--paper-ink, #102d5a);
+  text-align: left; scrollbar-width: thin;
+}
+.dd-spread {
+  --unit: min(1cqw, 1.575cqh);
+  --fs: clamp(14px, calc(1.97 * var(--unit)), 27px);
+  position: relative; width: 100%; height: 100%; min-height: 334px; overflow: hidden;
+  isolation: isolate;
+}
+.dispatch-paper button {
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; padding: 0; color: inherit; background: none; border-radius: 0; box-shadow: none;
+  font: inherit; line-height: 1.18; cursor: pointer; touch-action: manipulation; letter-spacing: inherit;
+}
+.dispatch-paper button:focus-visible { outline: 2px solid #1989ef; outline-offset: 2px }
+.dispatch-paper button:disabled { opacity: .39; cursor: default }
+.dispatch-paper button svg { width: 1.15em; height: 1.15em }
+.dd-sky, .dd-compass { position:absolute; inset:0; pointer-events:none; height:100%; width:50% }
+.dd-compass { opacity:.76 }
+.dd-sky {
+  left: 50%; overflow: hidden;
+  background:
+    linear-gradient(90deg, #020d29bb, transparent 7%, transparent 91%, #02081c73),
+    radial-gradient(ellipse at 20% 61%, #0b3f78, transparent 48%),
+    radial-gradient(ellipse at 74% 23%, #173769, transparent 44%),
+    linear-gradient(145deg, #1f376a, #071936 62%, #0a204c);
+}
+.dd-sky:after {
+  content:''; position:absolute; inset:0; opacity:.2; mix-blend-mode:screen;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='noise'%3E%3CfeTurbulence baseFrequency='.68' type='fractalNoise' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23noise)' opacity='.5' d='M0 0h150v150H0z'/%3E%3C/svg%3E");
+}
+.dd-sky svg { width:100%; height:100% }
+.dd-glint { filter:drop-shadow(0 0 4px #ffe7b0) }
+.dispatch-map {
+  position: absolute; left: 13.4%; width: 86.6%; height: 100%; top: 0; pointer-events: none;
+}
+.dispatch-map canvas, .dd-plan {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events:none;
+  filter: drop-shadow(0 1.2cqh .63cqh #00091d52) drop-shadow(0 2.95cqh 1.7cqh #00081745);
+}
+.dd-plan { overflow:visible }
+.dispatch-map {
+  mask-image: radial-gradient(ellipse 29% 55% at 1% 18%, transparent 70%, #000 89%);
+}
+.dd-edge { stroke: #9bdfff; stroke-width: 2 }
+.dd-lit { stroke: #fff; stroke-width: 4; filter: drop-shadow(0 0 5px #31ceff) drop-shadow(0 0 11px #36a5ff) }
+.dispatch-map .dd-port {
+  position: absolute; width: max(42px, 10%); height:max(36px, 11%);
+  transform: translate(-50%, -65%); pointer-events:auto; font-weight: 700; z-index:1;
+  font-size: clamp(13px, calc(1.85 * var(--unit)), 26px);
+}
+.dd-port span {
+  position:absolute; top:72%; opacity:0; padding:.12em .44em .16em;
+  color:#0e2754; background: linear-gradient(115deg,#ecd8bf,#fff7ea 44%,#eedac4);
+  box-shadow: 1px 3px 4px #07112c70; border: 1px solid #d1b897;
+  transition: opacity .15s ease;
+}
+.dd-port span.dd-show, .dd-port:hover span, .dd-port:focus-visible span { opacity:1 }
+.dd-port[aria-pressed=true] span { color:#0a317d; border-bottom:2px solid #38bcff }
+.dd-copy {
+  position:absolute; left:5.7%; top:max(48px, 11.7%); display:flex; flex-direction:column;
+  align-items:flex-start; line-height:1.4; pointer-events:none;
+}
+.dd-copy h2, .dd-copy h3, .dd-copy p { padding:0; margin:0; border:0; color:inherit; line-height:1.3; font-family:inherit }
+.dd-copy h2 { font-weight:800; font-size:calc(5.45 * var(--unit)); letter-spacing:.052em }
+.dd-copy h3 { font-weight:650; font-size:calc(2.69 * var(--unit)); margin-top:1.7cqh; letter-spacing:.05em }
+.dd-copy p { font-weight:600; font-size:var(--fs); margin:1.36cqh 0 3.67cqh; letter-spacing:.032em }
+.dd-copy button { pointer-events:auto }
+.dd-list {
+  width:calc(23 * var(--unit)); font-size:var(--fs); font-weight:600; min-height:10.4cqh;
+  border-top:1px solid #213762b8;
+}
+.dd-list button {
+  width:100%; height:5.2cqh; min-height:24px; display:grid; grid-template-columns:1fr 1fr 1fr;
+  text-align:left; border-bottom:1px solid #213762b8;
+}
+.dd-list button span:nth-child(2) { text-align:center }
+.dd-list button span:nth-child(3) { text-align:right }
+.dd-list button:hover { background:#507ed019 }
+.dd-run { display:flex; align-items:center; gap:calc(1.5 * var(--unit)); margin-top:4.1cqh }
+.dd-run button {
+  height:max(32px, 6.9cqh); aspect-ratio:1; border:1px solid #122f649e;
+  border-radius:3px; font-size:calc(1.07 * var(--fs)); font-weight:600;
+  box-shadow:0 3px 4px #08244025; background:#fff7edab;
+}
+.dd-run button:first-child {
+  width:calc(15.2 * var(--unit)); color:#fff9ef; background:linear-gradient(133deg,#2052bb,#0b328f 70%,#0a286d);
+  border-color:#122c65; letter-spacing:.08em;
+}
+.dd-run button:hover { filter: brightness(1.17) }
+.dd-camera, .dd-readout {
+  position:absolute; bottom:3.45%; color:#f8f0e0; display:flex; align-items:center;
+  text-shadow:0 1px 3px #000e29; font-size:clamp(12px, calc(1.4 * var(--unit)), 21px);
+}
+.dd-readout { left:53%; flex-direction:column; align-items:flex-start; gap:1.05cqh; line-height:1.3 }
+.dd-modes { display:flex; gap:1.15em }
+.dd-modes button { padding:.36em 0; border-bottom:1px solid transparent; font-weight:600; opacity:.73 }
+.dd-modes button[aria-pressed=true] { border-color:#93ddff; opacity:1; color:white }
+.dd-route { display:grid; gap:.25em; font-family:'Noto Sans SC',sans-serif }
+.dd-route strong { font-weight:500 }
+.dd-route span { font-size:.91em; color:#cce9ff }
+.dd-steps, .dd-camera {
+  display:flex; align-items:center; gap:.22em;
+}
+.dd-steps button, .dd-camera button {
+  min-width:26px; width:2.15em; aspect-ratio:1; background:#0a255075;
+  border:1px solid #ccdeff85; border-radius:50%;
+}
+.dd-steps button:hover, .dd-camera button:hover { background:#2a578da8 }
+.dd-steps span { height:3px; width:1.04em; background:#d6efff60; border-radius:5px }
+.dd-steps .dd-on { background:#82e2ff; box-shadow:0 0 4px #65dfffaa }
+.dd-camera { right:2.1%; gap:.52em }
+@container (min-width: 671px) and (max-height: 500px) {
+  .dd-copy { left:4.4% }
+  .dispatch-map { mask-image:radial-gradient(ellipse 30% 55% at 1% 18%, transparent 62%, #000 86%) }
+  .dd-list { width:23cqw; min-height:48px }
+  .dd-run { margin-top:2.6cqh }
+  .dd-readout { left:52%; bottom:2.4%; gap:.3cqh }
+  .dd-camera { right:1.2%; gap:.27em; bottom:2.4% }
+  .dd-readout, .dd-camera { font-size:11.5px }
+  .dd-modes button { padding:.19em 0 }
+  .dd-route { gap:.12em }
+  .dd-compass { transform:scale(.79); transform-origin:left bottom }
+}
+@container (max-width:670px), (aspect-ratio < 1.16) {
+  .dd-spread { --unit:1cqw; --fs:clamp(12px,3.4cqw,17px); min-height:540px }
+  .dd-copy { top:max(40px,7%); left:5%; width:90% }
+  .dd-copy h2 { font-size:clamp(25px,7.25cqw,40px) }
+  .dd-copy h3 { font-size:clamp(14px,4cqw,21px); margin-top:5px; letter-spacing:0 }
+  .dd-copy p { margin:5px 0 0; letter-spacing:0 }
+  .dd-list { position:absolute; right:0; top:0; width:35%; min-height:unset }
+  .dd-list button { min-height:24px; height:4.3cqh }
+  .dd-run { position:absolute; top:max(54px, calc(8.6cqh + 7px)); right:0; gap:1.6cqw; margin:0 }
+  .dd-run button { height:30px }
+  .dd-run button:first-child { width:21cqw; letter-spacing:0 }
+  .dd-compass { display:none }
+  .dd-sky { inset:28% 0 0; width:100%; height:72% }
+  .dispatch-map { inset:26.5% 0 auto; width:100%; height:54%; mask-image:none }
+  .dispatch-map .dd-port { font-size:11px; width:12%; height:12%; min-width:34px; min-height:34px }
+  .dd-port span { white-space:nowrap; padding:.14em .3em }
+  .dd-readout { left:4%; bottom:1.4%; width:92%; gap:4px }
+  .dd-steps { gap:2px }
+  .dd-steps span { width:2.7cqw }
+  .dd-steps button,.dd-camera button { min-width:26px }
+  .dd-camera { right:4%; bottom:1.4%; gap:.32em }
+  .dd-route { gap:2px }
+  .dd-modes { gap:1em }
+}
+@container (max-width:359px) {
+  .dd-steps span { width:1.7cqw }
+  .dd-copy p { max-width:55%; line-height:1.45 }
+  .dd-port { font-size:10px }
+  .dd-run button { font-size:12px }
+  .dd-camera { gap:.15em }
+}
+@container (max-width:670px) and (max-height:539px) {
+  .dd-spread{min-height:325px}
+  .dd-copy{top:39px}
+  .dd-copy h2{font-size:clamp(19px,6.4cqw,24px)}
+  .dd-copy h3{font-size:13px;margin-top:3px}
+  .dd-copy p{max-width:56%;font-size:11px;line-height:1.2}
+  .dd-list{width:38%;font-size:11px}
+  .dd-list button{min-height:20px}
+  .dd-run{top:44px}
+  .dd-run button{height:26px}
+  .dd-sky{inset:118px 0 0;height:auto}
+  .dispatch-map{top:109px;height:calc(100% - 191px)}
+  .dispatch-map .dd-port{min-width:26px;min-height:24px;font-size:10px}
+  .dd-readout{gap:1px;font-size:11px}
+  .dd-modes button{padding:2px 0}
+  .dd-route{gap:1px}
+  .dd-steps button,.dd-camera button{min-width:23px;width:23px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .dd-port span { transition:none }
+}

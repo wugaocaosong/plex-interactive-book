@@ -1,0 +1,128 @@
+.reader .field{position:absolute;inset:0;overflow:auto;color:#0d2c60;background:linear-gradient(118deg,#fffbef,#f8eddd 55%,#fff9ec);font:600 clamp(15px,min(2cqw,3cqh),31px)/1.55 var(--paper-serif);letter-spacing:.02em}
+.field *{box-sizing:border-box}
+.field-folio{position:absolute;top:11px;left:calc(4% + 103px);font:600 14px/20px var(--paper-serif);letter-spacing:.1em}
+.field .f-scene,.field .field-code{position:absolute;display:flex;inset:43px 0 53px;border-block:1px solid #95774270;perspective:1250px}
+.field .f-half{position:relative;width:50%;height:100%}
+.field .f-label{position:absolute;top:5%;left:8%;width:83%;z-index:2}
+.field .f-title{font:900 2.23em/1.23 var(--paper-serif);letter-spacing:.03em;margin-bottom:.3em;color:inherit}
+.field .f-title small{font:600 .48em var(--paper-serif);vertical-align:middle;border-left:1px solid;padding-left:.65em}
+.reader .field button,.reader .field input{padding:.23em .7em;margin:.18em;min-width:2.2em;min-height:34px;border-radius:5px;border:1px solid currentColor;cursor:pointer;font:600 1em/1.3 var(--paper-serif);color:inherit;background:#fffbf090;box-shadow:0 2px 0 #07143520;text-align:center}
+.reader .field input{width:3em;padding-inline:0;background:white}
+.reader .field button:disabled{opacity:.4;cursor:default}
+.reader .field button.f-primary,.reader .field button[aria-pressed=true],.reader .field button:enabled:hover{background:#113c83;color:#fff8e8}
+.field .f-tools{position:absolute;bottom:0;inset-inline:3%;height:53px;display:flex;align-items:center;font:600 clamp(13px,1.55cqw,21px)/1.35 var(--paper-serif)}
+.field .f-tools button{flex:none}
+.field .f-tools [role=status]{flex:1;overflow:auto;max-height:100%}
+.field .field-code{display:block;padding:2.5% 6%;overflow:auto}
+.field .f-script{margin:1em 0;background:#0b254c;padding:1em 0;color:#f1f6ff;white-space:pre-wrap;overflow-wrap:anywhere;font:500 .85em/1.7 'JetBrains Mono',monospace}
+.field .f-script div{padding:0 1.4em}
+.field .f-script .accent{background:#214578;color:#ffd478}
+.field .f-dock{background:url(./dock.webp) center top/100% 83% no-repeat}
+.f-dock .f-label{width:75%}
+.f-dock .f-queue .f-label{width:54%}
+.f-dock .f-output{position:absolute;bottom:0;width:100%;height:18%;text-align:center;padding-top:.32em;background:#fff6e6d9;border-top:1px solid #8d765277}
+.f-dock .f-machine{position:absolute;bottom:24%;left:10%;display:flex;transform-origin:50% 100%;transform:rotateX(calc((1 - var(--paper-rise)) * -82deg));filter:drop-shadow(0 5px 3px #11234c70)}
+.f-dock .f-stack .f-machine{flex-direction:column-reverse;left:24%;padding-inline:.2em;border:solid #203f70;border-width:0 .4em .4em;box-shadow:inset 0 0 0 2px #dbbb81,0 0 0 1px #e7bd73}
+.f-dock .f-machine:before{content:'↑';position:absolute;bottom:100%;left:29%;font:900 1.4em/1.15 Georgia;color:#082966}
+.f-dock .f-queue .f-machine{left:22%;gap:.45em}
+.f-dock .f-queue .f-machine:before{content:'←';bottom:25%;left:-1.25em}
+.f-dock .f-queue .f-machine:after{content:'';position:absolute;top:100%;left:-12%;width:33cqw;height:.9em;border-radius:1em;border:3px double #f4e1ae;background:radial-gradient(circle,#f9db93 0 18%,#254371 22% 40%,#0c224a 46%) 0 center/1.24em 100%}
+.reader .f-machine .f-box{padding:0;width:1.7em;height:1.48em;min-width:0;min-height:0;margin:0;font:700 1.65em Georgia;color:#0c2859;border:4px ridge #c5a783;background:linear-gradient(140deg,#f5d7a7,#fffbec 45%,#c5ae94);box-shadow:inset 0 0 0 2px #79604466,inset 0 0 0 4px #f5e4bf;transition:transform .45s,opacity .4s}
+.f-machine .cargo-leave-active{position:absolute}
+.f-stack .cargo-leave-active{top:0}
+.f-stack .cargo-leave-to{transform:translateY(-120%);opacity:0}
+.f-queue .cargo-leave-to{transform:translateX(-105%);opacity:0}
+.field .f-atlas{background:url(./atlas.webp) center/100% 100%}
+.field .f-night{color:#fff4d6}
+.field .f-night button{background:#061d4ecd}
+.reader .field .f-night button:enabled:hover,.reader .field .f-night button[aria-pressed=true]{color:#122f5d;background:#ffe5a7;opacity:1}
+.field .f-modes{margin:.3em 0 .6em}
+.reader .field .f-modes button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:inherit;box-shadow:none}
+.reader .field .f-modes button[aria-pressed=true]{border-color:#0f4295;color:#0f4295}
+.field .f-trail{position:absolute;bottom:4%;left:6%;border-left:3px solid #b07d32;background:#fff7e6ed;padding:.4em .6em;font-size:.92em}
+.field .f-map{position:absolute;inset:12% 3% 24%;transform:rotateX(calc((1 - var(--paper-rise)) * -75deg));transform-origin:50% 100%}
+.field svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.reader .field .f-map button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:3px double #ffdfa0;padding:0;margin:0;min-width:0;width:2.25em;aspect-ratio:1;font:700 1.38em Georgia;background:#071d4d;transition:box-shadow .25s}
+.reader .field .f-map button:disabled{opacity:1;background:radial-gradient(circle,#fffdf5,#fbd786);box-shadow:0 0 21px #ffbf58a0;color:#142851;border-color:#b47b2f}
+.field .f-ask{position:absolute;bottom:12%;text-align:center;width:100%;text-shadow:0 1px 3px #000}
+.field .f-steps{display:block}
+.field .f-moon{position:relative;width:100%;height:77%;background:url(./steps.webp) center/100% 100%}
+.f-moon .f-label{left:4%;width:auto}
+.f-moon path{fill:none;stroke-width:.9;stroke-linecap:round;stroke-dasharray:150;animation:f-trace 1.5s ease-out;filter:drop-shadow(0 1px 1px #ffffed)}
+@keyframes f-trace{from{stroke-dashoffset:150}}
+.reader .field .f-moon button{position:absolute;transform:translate(-50%,-50%);font:700 1.42em Georgia;border:0;min-width:1.65em;min-height:1em;padding:0;margin:0;background:transparent;box-shadow:none;text-shadow:0 0 5px #fff6dd}
+.reader .field .f-moon button.lit{background:#ffdc7a;box-shadow:0 0 30px #ffcc51}
+.field .f-sums{height:23%;display:flex;align-items:center;justify-content:space-around}
+.field .f-sums>*{border-left:3px solid #ba904c;padding-left:1em;width:43%}
+.field .f-mint .f-half:first-child{background:linear-gradient(#fff5e7 0 76%,transparent 92%),url(./dock.webp) 40% bottom/150% auto no-repeat}
+.field .f-mint .f-night{background:url(./atlas.webp) right center/200% 100%}
+.field .f-wallet,.reader .field .f-reveal{position:absolute;inset:36% 2% auto;text-align:center}
+.reader .field .f-reveal{inset:37% 12% auto;padding:1.7em .25em;background:#fff0ce;color:#102953;box-shadow:0 14px 30px #0008;border:5px double #ae864d;border-radius:2px 2px 2.8em 2px}
+.field .f-coins{display:flex;justify-content:center;gap:1%;margin-bottom:.25em}
+.field .f-coins span{display:grid;place-items:center;width:29%;aspect-ratio:1;background:url(./mint.webp) center/contain no-repeat;font:700 3.25em Georgia;color:#563000;text-shadow:0 2px 1px #fff5b7;filter:drop-shadow(0 .08em .04em #301e0f66) saturate(.7);animation:f-coin .5s both}
+.field .f-coins span:only-child,.field .f-coins span:first-child:nth-last-child(2),.field .f-coins span:nth-child(2):last-child{width:34%}
+@keyframes f-coin{from{transform:translateY(-18%) rotateY(88deg);opacity:0}}
+.field .f-eq{font:700 1.74em/1.6 Georgia,var(--paper-serif)}
+.reader .field .f-exchange{position:absolute;bottom:4%;left:8%;background:#fff8e8}
+.field .f-night .f-label{text-shadow:0 2px 5px #000926,0 0 11px #02183f}
+.field .f-exercise .f-half:first-child{background-repeat:no-repeat}
+.field .f-exercise.f-ground .f-half:first-child{background:linear-gradient(#fff6e8 0 41%,transparent 60%),url(./dock.webp) 36% bottom/auto 77%}
+.field .f-exercise.f-climb .f-half:first-child{background:linear-gradient(#fff6e8 0 42%,transparent 59%),url(./steps.webp) 60% bottom/auto 64% no-repeat,#fff6e8}
+.field .f-exercise .f-night{background:linear-gradient(#00164166,#00164111)}
+.field .f-frame{animation:field-frame .3s ease-out}
+@keyframes field-frame{from{opacity:.5;transform:translateY(5%)}}
+.field .f-frame,.field .f-test{position:absolute;inset:9% 7% auto;text-align:center;text-shadow:0 2px 3px #051739}
+.field .f-frame .f-eq{margin:.3em 0;color:#ffe0a0}
+.field .f-test{top:54%;padding-top:5%;border-top:1px solid #ecd09988}
+.field .f-night button{margin-top:.65em}
+.reader .field .f-test button.wrong{border-color:#ffb997;text-decoration:line-through}
+@container paper (max-width:680px) or (aspect-ratio < 11/10){
+  .field .field-folio{display:none}
+  .reader .field{font-size:clamp(14px,3.6cqw,20px)}
+  .field .f-title{font-size:1.65em}
+  .field .f-scene{min-height:430px;flex-direction:column;bottom:66px}
+  .field .f-half{width:100%;height:50%}
+  .field .f-label{left:5%;width:90%}
+  .field .f-tools{top:max(473px,100% - 66px);height:66px;inset-inline:2%;font-size:12px}
+  .field .f-tools button{padding:.25em .45em}
+  .field .field-code{bottom:68px}
+  .field .f-atlas{background:none}
+  .f-atlas .f-half:first-child{height:42%;background:url(./atlas.webp) left bottom/200% 100%}
+  .field .f-atlas .f-night{height:58%;background:url(./atlas.webp) right bottom/200% 100%}
+  .field .f-atlas .f-label{background:linear-gradient(#fff5e9 80%,transparent);width:100%;left:0;padding:0 5% .45em;top:3%}
+  .field .f-modes{margin:0}
+  .field .f-trail{font-size:.86em;bottom:2%;left:3%}
+  .field .f-map{inset:7% 5% 20%}
+  .reader .field .f-map button{font-size:1.16em}
+  .field .f-ask{bottom:5%}
+  .field .f-dock{background:none}
+  .field .f-dock .f-queue .f-label{width:72%}
+  .field .f-dock .f-half{background:url(./dock.webp) center/100% 100%;border-bottom:1px solid #ccab72}
+  .field .f-dock .f-label{width:57%;text-shadow:0 0 4px white}
+  .field .f-dock .f-machine{bottom:34%;left:66%;font-size:.84em}
+  .field .f-dock .f-queue .f-machine{left:51%;bottom:36%}
+  .field .f-dock .f-output{height:30%;padding:0;font-size:.91em}
+  .field .f-moon{height:63%;background-size:100% 70%;background-position:center bottom;background-repeat:no-repeat}
+  .field .f-moon svg{top:30%;height:70%}
+  .reader .field .f-moon button{top:calc(30% + var(--y) * .7)!important;font-size:1.1em}
+  .field .f-sums{height:37%;display:grid;align-content:center;justify-content:stretch;gap:.5em}
+  .field .f-sums>*{width:92%;margin:auto}
+  .field .f-sums button{min-width:1.9em;padding:.25em .45em}
+  .field .f-mint .f-label{top:2%;width:94%;left:4%}
+  .field .f-wallet{top:39%;font-size:.94em}
+  .field .f-coins span{max-width:min(15cqw,10cqh);font-size:1.9em}
+  .field .f-eq{font-size:1.32em}
+  .reader .field .f-exchange{bottom:1%;left:2%;font-size:.88em}
+  .field .f-mint .f-half:first-child{background:#fff5e7}
+  .field .f-frame{top:2%}
+  .field .f-exercise .f-label{background:linear-gradient(#fff5e9 92%,transparent)}
+  .field .f-exercise .f-modes button{min-height:30px}
+  .field .f-exercise .f-night{font-size:.95em}
+  .field .f-exercise .f-test button{min-height:30px}
+  .field .f-exercise .f-test button[disabled]{margin-bottom:0}
+  .field .f-exercise .f-test{top:50%}
+  .field .f-test{top:51%;padding-top:2%}
+  .field .f-frame,.field .f-test{inset-inline:3%}
+  .field .f-frame .f-eq,.field .f-night button{margin-top:.13em}
+}
+@media(prefers-reduced-motion:reduce){.reader .field *{animation:none!important;transition:none!important}}

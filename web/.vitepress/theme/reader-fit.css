@@ -1,0 +1,92 @@
+/* The measured content and rendered leaf share these rules. */
+.reader .leaf-content figure:not(.chapter-plate) > img[data-action="image"] {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: max(105px, calc(var(--content-height) - 98px));
+  object-fit: contain;
+  margin: 0 auto;
+}
+.reader .study-article.leaf-content figure:not(.chapter-plate) > img[data-action="image"] {
+  max-height: min(76vh, 720px);
+}
+.reader .leaf-content figure img[data-action="image"]:focus-visible {outline: 2px solid var(--folio-blue)}
+.reader .leaf-content figure.step-player figcaption[data-figure] {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap: .45em;
+  padding-inline: 0;
+}
+.reader .leaf-content figure.step-player figcaption[data-figure]::before { margin: 0 auto 0 0 }
+.reader .leaf-content figure.step-player figcaption button {
+  color:var(--folio-blue); background:transparent; min-width:34px; min-height:34px; padding:4px 8px;
+}
+.reader .leaf-content .step-frame-caption { font-size: .8em; line-height: 1.45; margin-top: 6px }
+.reader .leaf-content .code-example.inline-example {
+  margin: .6em 0;
+  border: 1px solid var(--folio-line);
+  background: color-mix(in srgb, var(--folio-blue) 4%, transparent);
+  color: var(--folio-ink);
+}
+.reader .leaf-content .inline-example .code-caption {
+  min-height: 42px;
+  display:flex;
+  gap:4px;
+  padding:4px 9px;
+  flex-wrap:wrap;
+  font: 500 13px/1.45 'Noto Sans SC', sans-serif;
+  color: var(--folio-blue);
+  background:color-mix(in srgb, var(--folio-blue) 8%, transparent);
+}
+.reader .leaf-content .inline-example .code-caption button {
+  background:var(--folio-blue);color:var(--paper);padding:5px 9px;min-height:32px;
+  font: 500 13px/1.35 'Noto Sans SC', sans-serif;
+}
+.reader .leaf-content .inline-example pre {
+  margin:0;padding:9px 11px; color:inherit; background:transparent; white-space:pre-wrap;
+  overflow-wrap:anywhere; max-height:none;
+}
+.reader .leaf-content .inline-example pre,
+.reader .leaf-content .inline-example pre code {font: 13px/1.65 'JetBrains Mono', monospace; color:inherit; white-space:pre-wrap}
+.reader .leaf-content .inline-example[data-preview] pre {padding-bottom:2px}
+.reader .leaf-content .inline-example[data-preview]::after {
+  content:attr(data-preview);display:block;font:12px/1.6 'Noto Sans SC',sans-serif;
+  padding:4px 10px 8px;color:var(--folio-blue)
+}
+.reader .leaf-content .expanded-block {padding: .8em; margin:.45em 0; border-color:var(--folio-line)}
+.reader .leaf-content .expanded-block button {background:var(--folio-blue);color:var(--paper);font-size:14px}
+.reader .leaf-content .expanded-block p {margin-top:0;line-height:1.5}
+.reader .leaf-content .expanded-block pre {max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.reader .leaf-content .josephus-book-diagram {margin-block: .5em}
+.reader .leaf-content .josephus-book-diagram + p {margin:.4em 0}
+.reader .leaf-content [data-block="josephus-cta"] {padding:0}
+.reader .leaf-content [data-block="josephus-cta"] .monty-prize-cta {width:min(100%,201px)}
+.reader .leaf-content [data-block="josephus-intro"] {margin-bottom:.4em}
+.reader .floating-tool-body:has(> [data-window="image"]) {padding-bottom:0}
+.reader .floating-tool-body > .content-dialog[data-window="image"] {
+  height:100%;min-height:0;display:flex;flex-direction:column;
+}
+.reader .content-dialog[data-window="image"] > .image-viewer {
+  display:flex;flex-direction:column;min-height:0;overflow:visible;
+  background:var(--paper);color:var(--folio-ink);padding:12px;
+}
+.reader .image-viewer .image-tools {display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.reader .image-tools button {
+  font:500 14px/1.2 'Noto Sans SC',sans-serif;color:var(--folio-blue);background:transparent;
+  border:1px solid var(--folio-line);padding:8px 12px;min-height:40px;min-width:40px;
+}
+.reader .image-tools button:disabled {opacity:.45}
+.reader .image-viewport {flex:1;min-height:100px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--folio-line);background:#fff}
+.reader .image-viewport img {display:block;margin:auto;max-height:none;max-width:none;height:auto;object-fit:contain}
+.reader .image-viewport img.fitted {max-width:100%;height:100%;max-height:100%}
+.reader .image-viewer p {margin:.7em 0 0;max-height:4.5em;overflow:auto}
+@media(max-width:540px){
+  .reader .leaf-content .inline-example .code-caption {font-size:12px;padding:3px 6px}
+  .reader .leaf-content .inline-example pre,
+  .reader .leaf-content .inline-example pre code {font-size:12px}
+  .reader .leaf-content figure.step-player figcaption[data-figure]::before {flex-basis:100%}
+  .reader .leaf-content figure.step-player figcaption button {min-width:44px;min-height:44px}
+}

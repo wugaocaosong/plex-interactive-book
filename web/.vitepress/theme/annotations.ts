@@ -1,3 +1,4 @@
+import {paperFor} from './paper/leaves'
 import type { AnnotationRecord, ReadingLocator } from "./types";
 import { canonicalText, textSegments } from "./text-coordinates";
 export function normalizeText(text: string) {
@@ -98,6 +99,9 @@ export function reanchor(
   note: AnnotationRecord,
   root: HTMLElement,
 ): AnnotationRecord {
+  // Live experiments sit outside the measured text, but have stable anchors in both readers.
+  const kind=note.blockNote && paperFor(note.sectionId)
+  if(note.blockNote && kind && note.start.blockId==='paper-'+kind)return {...note,status:'located'}
   const blocks = sourceBlocks(root);
   const starts = blocks.map((b) => b.dataset.block!);
   const texts = blocks.map((b) => canonicalText(b));

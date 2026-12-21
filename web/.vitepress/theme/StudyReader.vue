@@ -10,8 +10,11 @@ import type {
 } from "./types";
 import { decorateAnnotations } from "./annotations";
 import { retainMathText, textSegments } from "./text-coordinates";
+import PaperStage from './paper/PaperStage.vue'
+import {paperFor} from './paper/leaves'
 const props = defineProps<{
   page: BookPage;
+  paused?: boolean;
   revision?: number;
   sections: BookSection[];
   getPage: (id: string) => Promise<BookPage>;
@@ -23,6 +26,7 @@ const emit = defineEmits<{
   section: [page: BookPage];
   select: [root: HTMLElement, event?: MouseEvent];
   action: [event: MouseEvent];
+  zoom: [active:boolean];
 }>();
 const root = ref<HTMLElement>(),
   items = ref<BookPage[]>([]),
@@ -148,6 +152,11 @@ function scroll() {
     if (box.scrollTop < 80) void extend(-1);
   }, 120);
 }
+function readAfterPaper(id:string) {
+  const article=[...(root.value?.querySelectorAll<HTMLElement>(".study-article") || [])].find(a=>a.dataset.section===id)
+  const first=article?.lastElementChild?.querySelector<HTMLElement>('[data-block]')
+  if(first?.dataset.block)void go({sectionId:id, blockId:first.dataset.block,offset:0})
+}
 async function go(place: ReadingLocator) {
   navigation++;
   clearTimeout(scrollTimer);
@@ -262,6 +271,8 @@ defineExpose({ go, root, position, turnScreen });
       :data-section="item.id"
     >
       <header class="study-running-head"><b>✧ PLEX</b> 星际科考手册 <span>{{ item.group }}</span></header>
+      <PaperStage v-if="paperFor(item.id)" :kind="paperFor(item.id)!" study :paused="paused"
+        @zoom="emit('zoom',$event)" @read="readAfterPaper(item.id)" />
       <div v-html="item.html" />
     </article>
     <p v-if="error" role="alert">

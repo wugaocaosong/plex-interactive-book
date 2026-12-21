@@ -48,7 +48,7 @@ export function decorateGlossary(root: HTMLElement, entries: GlossaryEntry[]) {
   while ((node = walker.nextNode()))
     if (
       !node.parentElement?.closest(
-        "a,button,pre,code,textarea,.route-lab-card,.lab-editor,.katex,.arithmatex,.glossary-term,.ch12-term,.explorer-card,mark,h1,h2,h3,h4,header,figcaption",
+        "a,button,pre,code,textarea,svg,[data-text-ignore],.atlas-plate,.route-lab-card,.lab-editor,.katex,.arithmatex,.glossary-term,.ch12-term,.explorer-card,mark,h1,h2,h3,h4,header,figcaption",
       )
     )
       nodes.push(node as Text);

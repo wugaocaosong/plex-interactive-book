@@ -1,5 +1,6 @@
 .ch12-card,.ch12-intro{border-left:3px solid #4f8d86;padding:14px 18px;background:color-mix(in srgb,#4f8d86 8%,transparent);border-radius:0 12px 12px 0}
 .ch12-eyebrow{font-size:12px;letter-spacing:.13em;color:#326c65}
+.floating-tool-window .chapter12-panel .execution-actions>span{color:#cee5ef;font-size:13px;transition:none}
 .chapter12-panel>.ch12-eyebrow,.theme-dark .ch12-eyebrow{color:#d9b873}
 .ch12-card button:hover:not(:disabled){color:inherit;background:color-mix(in srgb,#4f8d86 15%,transparent)}
 .ch12-term-note,.ch12-annotation{z-index:1510!important}

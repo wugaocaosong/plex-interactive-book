@@ -80,7 +80,7 @@ async function request<T>(
   const value = await response.json().catch(() => null);
   if (!response.ok || value?.code !== 0)
     throw new PlexError(
-      value?.message ||
+      (response.status === 504 ? "答疑或服务请求超时（504）" : value?.message) ||
         (response.status === 401
           ? "登录已失效，请重新登录。"
           : "PLEX 服务暂不可用，请稍后重试。"),

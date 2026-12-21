@@ -2,6 +2,8 @@ import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import './audit-space.mjs';
+import './prepare-page-flip.mjs';
+import { inlineExamples } from './inline-examples.mjs';
 const root = resolve(import.meta.dirname, '..');
 const publicDir = resolve(root, 'web/public');
 const h5pLock=JSON.parse(await readFile(resolve(root,'content/h5p/runtime-lock.json'),'utf8'));
@@ -12,6 +14,7 @@ for(const [name,library] of Object.entries(h5pLock.libraries)){
   }
 }
 await mkdir(resolve(publicDir, 'vendor'), {recursive: true});
+await writeFile(resolve(publicDir, 'vendor/inline-examples.json'), JSON.stringify(await inlineExamples(root)));
 await cp(resolve(root, 'node_modules/h5p-standalone/dist'), resolve(publicDir, 'vendor/h5p'), {recursive: true});
 await mkdir(resolve(publicDir, 'vendor/pyodide'), {recursive: true});
 for (const file of ['pyodide.mjs','pyodide.asm.mjs','pyodide.asm.wasm','pyodide-lock.json','python_stdlib.zip']) {

@@ -24,40 +24,12 @@
 }
 
 .reader .book-holder {
-  position: relative;
-  isolation: isolate;
-  filter:
-    drop-shadow(0 5px 4px rgb(25 20 15 / 18%))
-    drop-shadow(0 11px 10px rgb(25 20 15 / 20%))
-    drop-shadow(0 24px 23px rgb(25 20 15 / 17%));
+  position:relative;
+  isolation:isolate;
+  padding-bottom:0;
+  filter:none;
+  box-shadow:0 4px 0 #101b2a,0 12px 22px #0004;
 }
-
-/* A visible stack of thin, coated pages under the open spread. */
-.reader .book-holder::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  left: 0.9%;
-  right: 0.9%;
-  bottom: -8px;
-  height: 9px;
-  pointer-events: none;
-  border: 0;
-  border-radius: 0 0 2px 2px;
-  background: linear-gradient(180deg, #f7f4ed 0%, #eee8dc 38%, #e4dccd 100%);
-  box-shadow: 0 2px 4px rgb(94 77 55 / 6%);
-  clip-path: polygon(0 0, 100% 0, 99.5% 82%, 50% 100%, .5% 82%);
-}
-
-.reader .book-holder {
-  padding-bottom: 5px;
-}
-
-.reader.theme-dark .book-holder::before {
-  background: linear-gradient(180deg, #e0e3e3 0%, #cbd0d0 42%, #aeb6b8 100%);
-}
-
-.reader.theme-dark .book-holder { padding-bottom: 5px; }
 
 .reader .book-leaf {
   z-index: 1;
@@ -180,63 +152,5 @@
 
   .reader .book-holder::after {
     z-index: 104;
-  }
-}
-
-@media (max-width: 1023px) {
-  .reader .book-holder::before {
-    left: 2%;
-    right: 2%;
-    bottom: -9px;
-    height: 11px;
-  }
-}
-
-/* Magazine-like curled sheet overlay, driven by the page-flip canvas motion. */
-.reader .stf__parent {
-  perspective: 1800px;
-  filter: drop-shadow(0 9px 12px rgb(34 27 19 / 13%));
-}
-
-.reader .stf__parent canvas {
-  z-index: 2;
-}
-
-.reader .stf__parent::after {
-  content: "";
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background:
-    linear-gradient(105deg, transparent 34%, rgb(255 255 255 / 0%) 43%, rgb(255 255 255 / 68%) 49%, rgb(255 255 255 / 26%) 53%, rgb(255 255 255 / 0%) 61%, transparent 69%),
-    linear-gradient(90deg, transparent 47%, rgb(93 78 60 / 13%) 49.5%, rgb(255 255 255 / 42%) 50.5%, transparent 53%),
-    radial-gradient(ellipse 18% 82% at 50% 50%, rgb(255 255 255 / 28%), transparent 72%);
-  background-size: 240% 100%, 100% 100%, 100% 100%;
-  background-position: 100% 0, center, center;
-  transition: opacity 160ms ease;
-}
-
-.reader .book-host.is-page-turning .stf__parent::after {
-  opacity: .55;
-  animation: magazine-page-glint 860ms cubic-bezier(.2,.65,.25,1) both;
-}
-
-.reader.theme-dark .stf__parent::after {
-  background:
-    linear-gradient(105deg, transparent 34%, transparent 43%, rgb(255 255 255 / 28%) 49%, rgb(255 255 255 / 12%) 53%, transparent 61%, transparent 69%),
-    linear-gradient(90deg, transparent 47%, rgb(0 0 0 / 24%) 49.5%, rgb(255 255 255 / 16%) 50.5%, transparent 53%),
-    radial-gradient(ellipse 18% 82% at 50% 50%, rgb(255 255 255 / 12%), transparent 72%);
-}
-
-@keyframes magazine-page-glint {
-  0% { background-position: 100% 0, center, center; }
-  100% { background-position: 0 0, center, center; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reader .book-host.is-page-turning .stf__parent::after {
-    animation: none;
   }
 }

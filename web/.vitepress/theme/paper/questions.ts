@@ -1,0 +1,78 @@
+// New text has its own anchor. Never renumber the imported book or wrap a
+// highlighted paragraph in a different block.
+export const questions:Record<string,string>={
+  about_the_book:'遇到陌生算法，先看图、读代码，还是自己走一遍？',
+  suggestions:'看懂了图解，合上书还能预测下一步吗？',
+  algorithms_are_everywhere:'导航换了一条路，判断它更快需要哪些信息？',
+  what_is_dsa:'换一种方式存名单，查找同学的步骤会怎么变？',
+  performance_evaluation:'同一段程序换台电脑就跑得更快，算法也变快了吗？',
+  iteration_and_recursion:'把一次递归调用展开，哪一行让问题变小了？',
+  time_complexity:'输入翻倍，操作次数一定也翻倍吗？',
+  space_complexity:'函数没有新建数组，为什么还可能用掉很多内存？',
+  classification_of_data_structure:'排班表、家谱和航线图，各要保留哪种关系？',
+  basic_data_types:'编号 007 与数量 7，应该用同一种类型来存吗？',
+  number_encoding:'同一串二进制位，为什么可以读出不同的数？',
+  character_encoding:'一个汉字一定比一个英文字母多占两个字节吗？',
+  list:'列表装满后再追加一个元素，原来的数据去哪了？',
+  ram_and_cache:'按顺序读取相邻元素，为什么常常更快？',
+  stack:'连续撤销两次编辑，最早写下的字会先消失吗？',
+  queue:'打印机正在工作，新任务从哪端进入才公平？',
+  deque:'如果两头都能进出，怎样只用它模拟一个栈？',
+  hash_map:'从学号找到姓名，能否省去逐行比对？',
+  hash_collision:'两条记录落进同一个桶，怎样取回指定的那一条？',
+  hash_algorithm:'同一对象作为表中的键，为什么要保持映射结果稳定？',
+  binary_tree:'一棵二叉树只有一个孩子时，左右位置还重要吗？',
+  binary_tree_traversal:'把记录根节点的动作挪到最后，访问顺序哪里变了？',
+  array_representation_of_tree:'缺少左孩子时，数组里还要为它保留位置吗？',
+  binary_search_tree:'依次插入一串升序数，树会长成什么样？',
+  avl_tree:'让树重新平衡，如何保住节点原来的大小顺序？',
+  heap:'只要求父节点不小于孩子，能确定第二大值在哪里吗？',
+  build_heap:'建堆时，为什么可以跳过所有叶节点？',
+  top_k:'持续收到新成绩，只保留最高十个，该把谁放在堆顶？',
+  graph:'同一批城市之间，单程航线和往返航线怎么画？',
+  graph_operations:'只增加一条航线，两种存储方式分别要改哪里？',
+  graph_traversal:'航线绕回出发点，怎样避免再次访问同一个城市？',
+  binary_search_insertion:'目标不存在时，查找结束的位置还能告诉我们什么？',
+  binary_search_edge:'三个相等值连在一起，怎样找到最左边那个？',
+  replace_linear_by_hashing:'多次查询同一份名单，提前整理一次值得吗？',
+  searching_algorithm_revisited:'名单每秒都在变化，选择查找方法还要考虑什么？',
+  sorting_algorithm:'两人同分，排完名次还能保留原来的先后吗？',
+  selection_sort:'每轮只把一个数放到最终位置，应该选哪一个？',
+  bubble_sort:'一整轮都没有交换，还需要继续吗？',
+  insertion_sort:'抽到新牌，怎样在已排好的手牌中给它腾出位置？',
+  quick_sort:'一轮划分结束，哪些元素的位置已经确定？',
+  merge_sort:'合并两列有序数字时，为什么只需比较队首？',
+  heap_sort:'取走堆顶后，剩下的元素怎样恢复成堆？',
+  bucket_sort:'如果数据几乎都落进同一个桶，分桶还有多大帮助？',
+  counting_sort:'只有十条记录，最大值却有一千万，计数表开多大？',
+  radix_sort:'按十位排序时，如何保住上轮按个位排好的顺序？',
+  binary_search_recur:'递归查找时，哪一次调用可以直接给出答案？',
+  build_binary_tree_problem:'节点值互不相同时，怎样用前序和中序序列划分左右子树？',
+  hanota_problem:'移动最大的盘之前，上面的小盘必须放到哪根柱子？',
+  backtracking_algorithm:'撤销一次选择，需要恢复哪些状态？',
+  permutations_problem:'已经选过的数字，什么时候才可以重新使用？',
+  subset_sum_problem:'加入下一个数就超出目标，什么条件下可以提前停止？',
+  n_queens_problem:'放下一个皇后，哪些列和对角线不能再用？',
+  intro_to_dynamic_programming:'倒过来看最后一步，哪些位置可以到达目标台阶？',
+  dp_problem_features:'画出递归树，有哪些相同的问题被重复求解？',
+  dp_solution_pipeline:'先填哪一格，才能保证下一格需要的结果都已知？',
+  knapsack_problem:'一件物品只能拿一次，怎样避免把它重复放进背包？',
+  unbounded_knapsack_problem:'同种物品可以反复选，状态转移要改在哪里？',
+  edit_distance_problem:'两个单词的最后一位相同时，问题能缩小多少？',
+  greedy_algorithm:'每次都拿面值最大的硬币，最后一定用得最少吗？',
+  fractional_knapsack_problem:'物品能拆分时，总价值和单位重量的价值该看哪一个？',
+  max_capacity_problem:'两条边中较矮的一条不动，缩短距离能装更多水吗？',
+  max_product_cutting_problem:'同一根绳子切成几段，哪种切法会让长度乘积更大？',
+  installation:'怎样用一个最小示例确认运行环境已经就绪？',
+  contribution:'发现例子有误，怎样让别人也能复现这个问题？',
+  terminology:'只记得操作的英文名，怎样对照中文理解它的含义？'
+}
+export function addReadingQuestion(title:HTMLElement,id:string){
+  const text=questions[id.split('/').at(-1)||'']
+  if(!text||title.parentElement?.querySelector('.field-question'))return
+  const line=document.createElement('p')
+  line.className='atlas-lead field-question'
+  line.dataset.block='question-'+id.split('/').at(-1)
+  line.textContent=text
+  title.after(line)
+}

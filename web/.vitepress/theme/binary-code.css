@@ -1,0 +1,146 @@
+/* The example, a live line and the result always stay on their own leaf. */
+.reader .bs-sheet:is(.bs-code-left,.bs-code-right) {
+  justify-content: space-between;
+  text-align: start;
+}
+.bs-sheet .bsc-source {
+  margin: 2cqh 0;
+  border-block: 1px solid var(--bs-rule);
+  padding: 1.3cqh 0;
+  background: color-mix(in srgb,var(--bs-tint) 44%,transparent);
+  font: 500 clamp(10px,min(4.4cqw,3.35cqh),18px)/clamp(18px,5.8cqh,41px) var(--atlas-mono);
+  letter-spacing: normal;
+  font-variant-ligatures: none;
+  overflow-x: auto;
+}
+.bsc-source .bsc-line {
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  white-space: pre;
+  padding-inline-start: 2px;
+  border-inline-start: 3px solid transparent;
+}
+.bsc-line::before {
+  content: attr(data-line);
+  display: inline-block;
+  text-align: end;
+  width: 2ch;
+  margin-inline: .3ch 1.5ch;
+  color: color-mix(in srgb,var(--bs-ink) 70%,var(--bs-paper));
+  font: inherit;
+  font-size: .87em;
+  user-select: none;
+}
+.bsc-source .bsc-line[aria-current] {
+  background: color-mix(in srgb,var(--bs-blue) 13%,transparent);
+  border-inline-start-color: var(--bs-blue);
+}
+.bsc-line[aria-current]::before { color: var(--bs-blue); font-weight: 700 }
+.bsc-run {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1ch;
+  font: 500 clamp(13px,min(4.1cqw,4cqh),19px)/1.6 var(--atlas-serif);
+}
+.reader .leaf-content .bs-sheet .bsc-run button {
+  padding: 0 1em;
+  min-height: clamp(34px,7cqh,44px);
+  border-radius: 3px;
+  border: 1px solid var(--bs-blue);
+  background: var(--bs-blue);
+  color: var(--bs-paper);
+  font: 600 clamp(13px,min(4cqw,4cqh),17px)/1.4 var(--atlas-sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.reader .leaf-content .bs-sheet .bsc-run button:hover { background: var(--bs-ink) }
+
+.bs-sheet .bsc-state {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  justify-content: space-evenly;
+  font-variant-numeric: tabular-nums;
+}
+.bsc-chart {
+  display: grid;
+  grid-template-columns: repeat(8,1fr);
+  row-gap: 1cqh;
+  margin: 1cqh 0;
+}
+.bsc-chart > :not(.bsc-range) { grid-column: 1 / -1 }
+.bsc-caption,.bsc-indices {
+  font: 500 clamp(12px,3.4cqw,16px)/1.3 var(--atlas-sans);
+  color: var(--bs-blue);
+}
+.bsc-caption { display: flex; justify-content: space-between }
+.bsc-indices {
+  display: grid;
+  grid-template-columns: repeat(8,1fr);
+  text-align: center;
+  font-family: var(--atlas-mono);
+}
+.bs-sheet .bsc-chart .bs-values { margin: 0 }
+.bsc-range {
+  height: 1.3cqh;
+  border: solid var(--bs-blue);
+  border-width: 0 1px 1px;
+  margin: 0 1cqw;
+}
+.bsc-registers {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  text-align: center;
+  margin-block: 1.5cqh;
+  font: 500 clamp(12px,min(3.6cqw,4cqh),17px)/1.4 var(--atlas-sans);
+}
+.bsc-registers > div + div { border-inline-start: 1px solid var(--bs-rule) }
+.bsc-registers b {
+  display: block;
+  margin-top: .6cqh;
+  font: 500 clamp(20px,min(7cqw,6cqh),34px)/1.15 Georgia,serif;
+}
+.bsc-registers i { color: var(--bs-blue); font-weight: 600 }
+.bsc-current {
+  display: flex;
+  gap: 2cqw;
+  align-items: center;
+  min-height: clamp(30px,7cqh,44px);
+  border-block: 1px solid var(--bs-rule);
+  background: color-mix(in srgb,var(--bs-tint) 55%,transparent);
+  font: 500 clamp(12px,min(4.3cqw,4cqh),18px)/1.3 var(--atlas-mono);
+  white-space: pre;
+  letter-spacing: normal;
+}
+.bsc-current > span:first-child {
+  margin-inline-start: 2cqw;
+  padding-right: 2cqw;
+  border-inline-end: 1px solid var(--bs-rule);
+  color: var(--bs-blue);
+  font: 600 .92em/1.2 var(--atlas-sans);
+}
+.bsc-note {
+  font: 500 clamp(14px,min(4.3cqw,4.45cqh),21px)/1.6 var(--atlas-serif);
+  min-height: 3.2em;
+  padding-top: 1.6cqh;
+  box-sizing: content-box;
+}
+.reader .leaf-content .bs-sheet .bsc-actions {
+  display: grid;
+  grid-template-columns: 1fr .88fr 1fr .8fr;
+  gap: 1.7cqw;
+  padding-bottom: 2px;
+}
+.reader .leaf-content .bs-sheet .bsc-actions button {
+  padding-inline: 2px;
+  min-width: 0;
+  white-space: nowrap;
+  font-size: clamp(13px,min(4cqw,4cqh),17px);
+}
+.reader .leaf-content .bs-sheet .bsc-actions [data-bsc="next"] {
+  background: var(--bs-blue);
+  color: var(--bs-paper);
+}
+.reader .leaf-content .bs-sheet .bsc-actions button:disabled { opacity: .5; cursor: default }

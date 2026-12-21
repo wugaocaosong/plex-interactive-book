@@ -1,0 +1,62 @@
+.reader .leaf-content .reader-note-label,
+.reader .leaf-content .admonition .admonition-title {
+  color: var(--folio-blue);
+  font: 600 1em/1.5 'Noto Sans SC', sans-serif;
+  margin: 0 0 .35em;
+}
+
+.reader .leaf-content .reader-note-label {
+  margin-top: .8em;
+  padding-inline-start: .6em;
+  border-inline-start: 3px solid currentColor;
+  break-after: avoid;
+}
+
+.reader .leaf-content .tutor-trace {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px .45em;
+  margin: .55em 0;
+  color: var(--folio-blue);
+  font: 500 14px/1.4 'Noto Sans SC', sans-serif;
+  border-block: 1px solid var(--folio-line);
+  background: color-mix(in srgb, var(--folio-blue) 5%, transparent);
+}
+
+.reader .leaf-content .tutor-trace :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: inherit;
+  background: transparent;
+  text-decoration: none;
+  padding: 2px 6px;
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+.reader .leaf-content .tutor-trace a {
+  flex-direction: column;
+  align-items: flex-start;
+  font-weight: 600;
+}
+
+.reader .leaf-content .tutor-trace small {
+  font: 12px/1.4 'Noto Sans SC', sans-serif;
+  color: var(--folio-ink);
+}
+
+.reader .leaf-content .tutor-trace button {
+  width: 6.3em;
+  text-wrap: balance;
+}
+
+.reader .leaf-content .tutor-trace :is(a, button):is(:hover, :focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}

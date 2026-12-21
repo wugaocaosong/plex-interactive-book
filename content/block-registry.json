@@ -23900,5 +23900,87 @@
       "b3": "blk-6cf682a8681696e3",
       "b4": "blk-a6fbee1ca4da76b6"
     }
+  },
+  "chapter_array_and_linkedlist/josephus": {
+    "blocks": [
+      {
+        "id": "josephus-title",
+        "fingerprint": "784829fc3b3df832bdf1660242517a81e9f3de6e68ed676eb1e047fc097ef7ea",
+        "heading": "星舰探险 · 最后的席位",
+        "previous": ""
+      },
+      {
+        "id": "josephus-intro",
+        "fingerprint": "6085d347f7ddb823b593f0c75783f807287d8d37a509ba319727c9331bde2538",
+        "heading": "星舰探险 · 最后的席位",
+        "previous": "josephus-title"
+      },
+      {
+        "id": "josephus-diagram",
+        "fingerprint": "a1ab112898353a70a138ac4289e5bad9fe94005ef3b92c72519f6f0691128d57",
+        "heading": "星舰探险 · 最后的席位",
+        "previous": "josephus-intro"
+      },
+      {
+        "id": "josephus-question",
+        "fingerprint": "7ae3474dee60bd38caed1c28da3131324825ca198e5b681ae28298562bc9bb10",
+        "heading": "星舰探险 · 最后的席位",
+        "previous": "josephus-diagram"
+      },
+      {
+        "id": "josephus-cta",
+        "fingerprint": "30d879a676760aeb4a226ac3cf782a4061cab60885127785cbf7ccf9b430f11f",
+        "heading": "星舰探险 · 最后的席位",
+        "previous": "josephus-question"
+      }
+    ],
+    "aliases": {
+      "josephus-title": "josephus-title",
+      "josephus-intro": "josephus-intro",
+      "josephus-diagram": "josephus-diagram",
+      "josephus-question": "josephus-question",
+      "josephus-cta": "josephus-cta"
+    }
+  },
+  "chapter_array_and_linkedlist/josephus-code": {
+    "blocks": [
+      {
+        "id": "josephus-code-title",
+        "fingerprint": "782f4c4e67854ec70090bd25848aa357bee57932047412d46226f352ac06f8c6",
+        "heading": "让 Python 找到最后的探险员",
+        "previous": ""
+      },
+      {
+        "id": "josephus-code-intro",
+        "fingerprint": "290adb4addeb5b7249dac14e9d6f3c5b3ca5bc9f5bebfc7757a7ce548dc78b88",
+        "heading": "让 Python 找到最后的探险员",
+        "previous": "josephus-code-title"
+      },
+      {
+        "id": "josephus-code-example",
+        "fingerprint": "3218ac31802fbfcc2d92cc134dab26e1ec8cd25e1973ee7743219d1a4b80bde2",
+        "heading": "让 Python 找到最后的探险员",
+        "previous": "josephus-code-intro"
+      },
+      {
+        "id": "josephus-code-hint",
+        "fingerprint": "ebd0c7d6a02f3b4e6e2f22e7de6c840d92788ced784b73e0e169da85553431f0",
+        "heading": "让 Python 找到最后的探险员",
+        "previous": "josephus-code-example"
+      },
+      {
+        "id": "josephus-code-cta",
+        "fingerprint": "bdd181400bd878af575e98f2fdd715b60dd231553c9d3821b7c87a5f8a9701ec",
+        "heading": "让 Python 找到最后的探险员",
+        "previous": "josephus-code-hint"
+      }
+    ],
+    "aliases": {
+      "josephus-code-title": "josephus-code-title",
+      "josephus-code-intro": "josephus-code-intro",
+      "josephus-code-example": "josephus-code-example",
+      "josephus-code-hint": "josephus-code-hint",
+      "josephus-code-cta": "josephus-code-cta"
+    }
   }
 }

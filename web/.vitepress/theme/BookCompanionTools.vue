@@ -6,7 +6,10 @@ const props=defineProps<{path:string}>();const question=ref(''),node=ref(''),imp
 const current=account();let disabled=false;const seen=new Set<string>();
 async function offer(e:Event){const d=(e as CustomEvent).detail;if(disabled||seen.has(d.node)||await getLearning('prompt:'+d.node,false))return;seen.add(d.node);node.value=d.node;question.value=d.question;await putLearning('prompt:'+d.node,true);}
 function respond(){window.dispatchEvent(new CustomEvent('plex-book-discuss',{detail:question.value}));question.value='';}
-async function silence(){disabled=true;question.value='';await putLearning('prompt:disabled',true);}
+function syncSetting(e:Event){disabled=!!(e as CustomEvent).detail;if(disabled)question.value=''}
+onMounted(()=>window.addEventListener('plex-prompt-setting',syncSetting))
+onBeforeUnmount(()=>window.removeEventListener('plex-prompt-setting',syncSetting))
+async function silence(){disabled=true;window.dispatchEvent(new CustomEvent('plex-prompt-setting',{detail:true}));question.value='';await putLearning('prompt:disabled',true);}
 async function migrate(copy:boolean){try{if(copy)await copyGuestLearning();sessionStorage.setItem('plex-legacy-choice:'+current?.id,'1');importing.value=false;}catch{message.value='合并未完成，请重试。';}}
 function visit(path:string){question.value='';const section=path.replace(/^\/read\//,'').replace(/(?:\.html|\/$)/,'');if(path.startsWith('/read/')&&section)bookEvent('read','',section);}
 watch(()=>props.path,visit);

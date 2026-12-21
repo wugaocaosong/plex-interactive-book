@@ -1,0 +1,170 @@
+<script setup lang="ts">
+import {logStep} from './coach'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { ChevronLeft, RotateCcw, Play, Pause } from 'lucide-vue-next'
+import { crew, ringAt, restoreRing, total } from './ring-state'
+import { buildRing, position } from './ring-model'
+import { localLearningKey } from '../learning-scope'
+const props=defineProps<{unfold:number;paused:boolean}>()
+const emit=defineEmits<{sound:[kind:'tick'|'move'|'success']}>()
+const key=localLearningKey('paper:ring:v1')
+const step=ref(0),pick=ref(0),playing=ref(false),message=ref('')
+const canvas=ref<HTMLCanvasElement>()
+const active=computed(()=>ringAt(step.value))
+const three=ref(false), tilt=ref(0)
+let model:ReturnType<typeof buildRing>|undefined
+let observer:ResizeObserver|undefined
+let timer:number|undefined,frame=0,exit=0,start=0
+let angle=0,fromAngle=0,targetAngle=0
+const radians=Math.PI*2/7
+const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const question=computed(()=>{
+  const n=step.value
+  if(active.value.finished)return '最后留下的是 '+active.value.next+' 号。'
+  if(message.value)return message.value
+  if(pick.value)return '你选了 '+pick.value+' 号，继续报数验证。'
+  if(!n)return '谁会先登艇？'
+  if(n%3===0)return active.value.last+' 号登艇，从 '+active.value.next+' 号继续。'
+  return active.value.last+' 号报到 '+n%3+'，下一位是 '+active.value.next+' 号。'
+})
+const hint=computed(()=>{
+  if(active.value.finished)return '登艇顺序　'+active.value.gone.join(' → ')
+  if(!step.value&&!pick.value)return '点击一名探险员，预测本轮结果。'
+  const current=Math.floor(step.value/3)+1
+  return '第 '+current+' 轮　·　还剩 '+active.value.alive.length+' 人'
+})
+function save(){
+  try{localStorage.setItem(key,JSON.stringify({step:step.value,pick:pick.value}))}catch{/* optional */}
+}
+function stop(){playing.value=false;window.clearTimeout(timer)}
+function schedule(){
+  clearTimeout(timer)
+  if(playing.value && !props.paused)timer=window.setTimeout(()=>advance(true),step.value%3===0?1210:755)
+}
+function predict(id:number){
+  if(active.value.finished)return
+  stop();pick.value=pick.value===id?0:id
+  message.value='';emit('sound','tick');save();draw()
+}
+function change(n:number){
+  const prev=step.value
+  const old=active.value
+  step.value=n
+  const after=active.value
+  exit=n>prev && n%3===0?after.last:0
+  message.value=''
+  if(exit)logStep('ring',pick.value?(pick.value===exit?'solve':'retry'):'observe',(pick.value?'预测 '+pick.value+' 号，':'')+'第 '+n/3+' 轮 '+exit+' 号登艇')
+  if(exit && pick.value){
+    message.value=(pick.value===exit?'猜对了，':'这轮是 ')+exit+' 号登艇。'
+    pick.value=0
+  }
+  if(n<prev)pick.value=0
+  if(n===total)stop()
+  emit('sound',after.finished?'success':exit?'move':'tick')
+  fromAngle=angle
+  const delta=(after.focus-old.focus+(n>prev?7:-7))%7
+  targetAngle+=delta*radians
+  if(n===0)targetAngle=fromAngle+Math.atan2(-Math.sin(fromAngle),Math.cos(fromAngle))
+  start=performance.now()
+  save()
+  draw()
+}
+function advance(auto=false){
+  if(!auto)stop()
+  if(step.value>=total)return
+  change(step.value+1)
+  schedule()
+}
+function toggle(){
+  if(playing.value){stop();return}
+  if(step.value===total)change(0)
+  playing.value=true;advance(true)
+}
+function draw(){
+  cancelAnimationFrame(frame)
+  if(!model)return
+  const elapsed=performance.now()-start
+  const motion=!props.paused&&!reduced()
+  const p=motion?Math.min(1,elapsed/850):1
+  const q=motion?Math.min(1,elapsed/390):1
+  angle=fromAngle+(targetAngle-fromAngle)*(1-(1-q)**3)
+  const s=active.value
+  model.render({step:step.value,fold:props.unfold,alive:s.alive,focus:s.focus,pick:pick.value,
+    exit,progress:p,angle,tilt:tilt.value})
+  if(q<1 || (exit&&p<1))frame=requestAnimationFrame(draw)
+}
+function track(e:PointerEvent){
+  if(!model||props.paused||reduced()||e.pointerType!=='mouse')return
+  const r=(e.currentTarget as HTMLElement).getBoundingClientRect()
+  tilt.value=(e.clientX-r.left)*2/r.width-1
+}
+watch(()=>props.paused,paused=>{if(paused)stop()})
+watch(()=>props.unfold,()=>{if(model) draw()})
+watch(tilt,()=>{if(model){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}})
+function fallback(){
+  cancelAnimationFrame(frame)
+  observer?.disconnect()
+  model?.dispose();model=undefined;three.value=false
+}
+onMounted(()=>{
+  try{const s=restoreRing(JSON.parse(localStorage.getItem(key)||'null'));step.value=s.step;pick.value=s.pick}catch{/* invalid record */}
+  fromAngle=targetAngle=angle=(active.value.focus-1)*radians
+  const el=canvas.value!
+  try{
+    const context=el.getContext('webgl2',{antialias:true,alpha:true})
+    if(!context)return
+    model=buildRing(el,context)
+    observer=new ResizeObserver(()=>{model?.size();draw()})
+    observer.observe(el);model.size();draw()
+    three.value=true
+  }catch{fallback()}
+})
+onBeforeUnmount(()=>{stop();fallback()})
+</script>
+
+<template>
+  <section class="ring-paper" :data-step="step" :data-playing="playing" :data-renderer="three?'three':'svg'" @pointermove="track" @pointerleave="tilt=0">
+    <div class="ring-sky"></div>
+    <div class="ring-copy">
+      <h2>约瑟夫环</h2>
+      <h3>最后的席位</h3>
+      <p>从 1 号开始报数。<br>每数到 3，一人登艇。</p>
+      <div v-if="step" class="ring-count" aria-hidden="true">
+        <svg viewBox="0 0 90 90" fill="none" stroke="currentColor">
+          <path d="M84 42A39 39 0 1 1 79 26M81 42A36 36 0 1 1 75 26"/>
+          <path d="M81 32L68 23L76 24L80 16Z" fill="currentColor"/>
+        </svg><span>{{active.finished?'✦':step%3 || (step?3:'')}}</span>
+      </div>
+    </div>
+    <div class="ring-model" :class="{flat:!three}">
+      <div class="ring-shadow"></div>
+      <canvas ref="canvas" @webglcontextlost="fallback" aria-hidden="true"/>
+      <div v-if="!three" class="ring-print" aria-hidden="true">
+        <div class="ring-compass"><i :style="{transform:'rotate('+((active.focus-1)*360/7)+'deg)'}"></i></div>
+      </div>
+      <button v-for="id of active.alive" :key="id" type="button" :data-astronaut="id"
+        class="ring-person" :class="{current:active.focus===id}" :style="position(id)" :aria-pressed="pick===id"
+        :disabled="active.finished" :aria-label="active.finished?'留下的 '+id+' 号':'预测 '+id+' 号登艇'" @click="predict(id)">
+        <svg v-if="!three" viewBox="0 0 60 98" aria-hidden="true" stroke="#192e53" stroke-width="1.6" fill="#fff4df">
+          <rect x="9" y="37" width="42" height="34" rx="6" fill="#f6deac"/>
+          <path d="M13 63h34v30H35l-5-20-5 20H13Z"/><path d="M13 92h13M34 92h13" stroke-width="6"/>
+          <rect x="11" y="38" width="38" height="36" rx="14"/><rect x="3" y="45" width="12" height="28" rx="6"/>
+          <rect x="45" y="45" width="12" height="28" rx="6"/><rect x="21" y="52" width="18" height="10" fill="#21477b"/>
+          <circle cx="30" cy="26" r="24"/><ellipse cx="30" cy="26" rx="19" ry="17" fill="#102749"/>
+          <path d="M18 23q3-7 11-7" stroke="#afdaf3" fill="none" stroke-width="3"/>
+        </svg>
+        <span>{{id}}</span>
+      </button>
+    </div>
+    <footer class="ring-footer">
+      <div class="ring-outcome" role="status"><strong>{{question}}</strong><small>{{hint}}</small></div>
+      <div class="ring-buttons">
+        <button type="button" data-ring="back" :disabled="!step" aria-label="上一步" title="上一步" @click="stop();change(step-1)"><ChevronLeft :size="18"/></button>
+        <button type="button" data-ring="play" @click="toggle"><Pause v-if="playing" :size="16"/><Play v-else :size="16"/>{{playing?'暂停报数':active.finished?'重新报数':step?'继续报数':'开始报数'}}</button>
+        <button type="button" data-ring="next" :disabled="active.finished" @click="advance()">单步</button>
+        <button type="button" data-ring="reset" title="重置" aria-label="重置" @click="stop();change(0);pick=0;save()"><RotateCcw :size="17"/></button>
+      </div>
+    </footer>
+  </section>
+</template>
+<style src="./ring.css"></style>

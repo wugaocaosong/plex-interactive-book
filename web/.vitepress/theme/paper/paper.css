@@ -1,0 +1,77 @@
+/* Between PageFlip's stationary paper (1) and its moving sheets (3, 5).
+   The folded corner occludes the real stage, including the text and controls. */
+.paper-anchor{position:absolute;inset:0;isolation:isolate;z-index:2;pointer-events:none}
+.paper-anchor.paper-study{position:relative;inset:auto;height:clamp(490px,72dvh,650px);margin:8px auto 28px;z-index:auto}
+.reader .paper-spread {
+  --paper-ink:#102d5a;--paper-blue:#164ab4;--paper-serif:'Noto Serif SC','Songti SC',serif;
+  position:absolute;inset:0;display:block;box-sizing:border-box;border:0;padding:0;margin:0;
+  width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;border-radius:6px;
+  color:var(--paper-ink);font:16px/1.5 var(--paper-serif);text-align:left;letter-spacing:normal;
+  background:linear-gradient(126deg,#fffaf0,#f7ead5 68%,#fff7e6);
+  box-shadow:0 3px 0 #c6b6a0,0 5px 0 #f3e6cc,0 7px 0 #112440,0 14px 24px #0003;
+  transition:none;container:paper / size;
+}
+.reader .paper-spread.paper-moving{box-shadow:none}
+.paper-spread .paper-live{position:absolute;inset:0;isolation:isolate;pointer-events:auto;perspective:1800px}
+.paper-spread.paper-moving .paper-live{pointer-events:none}
+.paper-spread .paper-live:after {
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:30;border-radius:inherit;
+  background:linear-gradient(to right,transparent 46%,#80583307 48%,#55301124 49.76%,#2b170c45 50%,#7941121c 50.3%,#fff9e122 51.5%,transparent 55%);
+  mask-image:linear-gradient(black,transparent 20% 78%,black);
+  box-shadow:inset 0 0 3px #67451f77,inset 0 -7px 18px #99613912;
+}
+.paper-wait{position:absolute;inset:40% 0 auto;font:600 20px var(--paper-serif);text-align:center}
+.reader .paper-spread.paper-expanded{position:fixed;inset:0;width:min(96vw,151dvh);height:min(94dvh,83vw);margin:auto;pointer-events:auto}
+.reader .paper-expanded::backdrop{background:#020d21e8;backdrop-filter:blur(6px)}
+.reader .paper-bar{
+  position:absolute;z-index:45;top:4px;left:3.8%;right:2.4%;display:flex;align-items:center;gap:3px;
+  height:34px;color:var(--paper-ink);font:500 13px/1.2 "Noto Sans SC",sans-serif;pointer-events:none;
+}
+.paper-logo{font:800 italic 17px/1 Arial,sans-serif;display:flex;gap:7px;align-items:center;letter-spacing:.025em;margin-right:auto}
+.paper-logo i{font:normal 26px/1 serif}
+.reader .paper-bar button{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;margin:0;padding:0;min-width:33px;min-height:32px;
+  color:var(--paper-ink);background:#fff9ebed;box-shadow:inset 0 0 0 1px #273c6126;
+  border:0;border-radius:5px;cursor:pointer;pointer-events:auto;font:inherit
+}
+.reader .paper-bar .paper-read{padding-inline:10px}
+.reader .paper-bar button:hover,.reader .paper-bar button:focus-visible{color:#fff;background:#18438e}
+.reader .paper-spread button:focus-visible{outline:3px solid #dc9422;outline-offset:2px}
+.reader .paper-spread button{touch-action:manipulation}
+.paper-moving .paper-bar{opacity:0}
+.reader .page-navigation > .return-paper{display:inline-flex;align-items:center;gap:4px;border-bottom:1px solid #7dacea;min-height:30px;font-size:12px}
+.reader.single-leaf .page-navigation:has(.return-paper){gap:9px}
+.reader.single-leaf .page-navigation > .return-paper{padding-inline:2px}
+.reader .book-leaf.fold-leaf .leaf-content{display:grid;align-items:center}
+.fold-leaf .fold-print{text-align:center;color:var(--atlas-ink);font:600 1.6em var(--atlas-serif)}
+.fold-print div{margin:1em auto;width:64%;aspect-ratio:1;opacity:.52;border-radius:50%;border:1px solid;
+  background:radial-gradient(circle,#c49446 0 4%,transparent 4.4%),repeating-radial-gradient(circle,transparent 0 14%,currentColor 14.1% calc(14% + 1px),transparent calc(14% + 1px) 15%),
+  repeating-conic-gradient(currentColor 0 .32deg,transparent .38deg 22.5deg)}
+.reader .book-leaf.fold-leaf:nth-child(even) .fold-print strong{font-size:0}
+.reader .book-leaf.fold-leaf:nth-child(even) .fold-print strong:after{content:'✧';font-size:32px}
+.reader .book-host:has(.paper-ready)::before,
+.reader .book-host:has(.paper-ready)::after{width:10px}
+/* Short screens must scroll inside the sheet, above the fixed reader controls. */
+@media(max-height:500px){
+  .reader .paper-anchor:not(.paper-study) .paper-spread:not(.paper-expanded){
+    height:min(100%,calc(100dvh - 152px)); bottom:auto;
+  }
+}
+@container paper (max-height: 538px) and (max-width: 960px){
+  .reader .paper-spread .paper-live {
+    overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
+    scrollbar-width:thin; scrollbar-color:#7892af #fff5e7;
+  }
+  .reader .paper-live:has(.field) > .field{min-height:540px;overflow:visible}
+  .reader .paper-live:has(.field) .paper-bar{background:#fff8e9}
+  .reader .paper-live > :is(.doors-scene,.ring-paper,.merge-paper,.dispatch-paper){min-height:390px}
+  .reader .paper-live:after{display:none}
+}
+@media(max-aspect-ratio:1/1){.reader .paper-spread.paper-expanded{width:97vw;height:96dvh}}
+@container paper (max-width:680px){
+  .paper-spread .paper-live:after{background:none}
+  .paper-logo{font-size:14px;gap:4px}
+  .paper-logo i{font-size:21px}
+  .reader .paper-bar {left:4%;right:3%;font-size:12px}
+  .reader .paper-bar button{min-width:34px;min-height:33px}
+}
