@@ -4,14 +4,14 @@ import {ref,computed,onMounted,onBeforeUnmount,watch} from 'vue';
 import type {BookSection} from './types';
 import {chapterWorlds} from './space-model';
 import type {SolarEngine,SolarLabel} from './solar-engine';
-const props=defineProps<{sections:BookSection[];current?:string;force3d?:boolean}>();
+const props=defineProps<{sections:BookSection[];current?:string;recommended?:string;force3d?:boolean}>();
 const emit=defineEmits<{navigate:[id:string]}>();
 const worlds=computed(()=>chapterWorlds(props.sections));const canvas=ref<HTMLCanvasElement>(),labels=ref<SolarLabel[]>([]),paused=ref(false),simple=ref(false),ready=ref(false),failed=ref(false),hovered=ref(-1),notice=ref('');
 const query=ref(''),model=ref<'loading'|'ready'|'failed'>('loading');
 const openingChallenge=computed(()=>props.sections.find(section=>section.id==='unit/monty/rules'));
 const matchesChallenge=computed(()=>!query.value||'学习者分析 三门问题 三扇门挑战 游戏规则 豪车'.includes(query.value.trim().toLowerCase()));
 let motion:MediaQueryList|undefined;
-function motionChanged(){if(motion?.matches)paused.value=true;}
+function motionChanged(){/* The learning directory is an interactive map; keep orbital motion active. */}
 let engine:SolarEngine|undefined,disposed=false,generation=0;
 const pinned=ref<{index:number;x:number;y:number}>();
 // Keep 44px hit targets separate even where projected orbits overlap on phones.
@@ -38,13 +38,15 @@ function focus(i:number){const p=targets.value[i];pinned.value=p?{index:i,x:p.x,
 function select(i:number){emit('navigate',worlds.value[i].section.id);}
 async function start(){const own=++generation;engine?.dispose();engine=undefined;ready.value=false;model.value='loading';if(simple.value){ready.value=true;return;}try{const {SolarEngine}=await import('./solar-engine');if(disposed||own!==generation)return;engine=new SolarEngine(canvas.value!,worlds.value.length,v=>labels.value=v,select,()=>{failed.value=true;simple.value=true;notice.value='三维目录不可用，已显示文字章节。';},state=>model.value=state);engine.pause(paused.value);await engine.ready;if(!disposed&&own===generation)ready.value=true;}catch{if(disposed||own!==generation)return;failed.value=true;simple.value=true;notice.value='已切换为简化目录。';}}
 watch(paused,v=>engine?.pause(v));watch(simple,()=>void start());
+watch(()=>props.recommended,()=>{paused.value=false;});
 onMounted(()=>{motion=matchMedia('(prefers-reduced-motion: reduce)');if(props.force3d)simple.value=false;else motionChanged();motion.addEventListener('change',motionChanged);void start();});
 onBeforeUnmount(()=>{disposed=true;motion?.removeEventListener('change',motionChanged);generation++;engine?.dispose();});
 </script>
 <template><section class="solar-directory" :data-ready="ready" :data-simple="simple" aria-label="星轨章节目录">
  <header class="solar-heading"><div><h2>章节导航</h2></div><div v-if="!simple" class="solar-tools"><button :aria-pressed="paused" @click="paused=!paused">{{paused?'继续公转':'暂停公转'}}</button></div></header>
+ <div v-if="recommended" class="solar-recommendation" role="status"><strong>你的推荐学习起点</strong><span>{{worlds.find(w=>w.section.id===recommended)?.section.title.replace(/^\d+\.?\s*/, '')||'已定位章节'}}</span><button type="button" @click="emit('navigate',recommended)">从这里开始 →</button></div>
  <div v-show="!simple" class="solar-stage"><canvas ref="canvas" aria-label="星轨知识目录：拖动观察，点击知识星球进入章节"/><svg class="solar-leaders" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><template v-for="(p,i) in targets" :key="i"><line v-if="p.visible&&labels[i]&&hovered===i" :x1="labels[i].x" :y1="labels[i].y" :x2="p.x" :y2="p.y"/></template></svg>
-  <nav class="solar-labels" aria-label="章节星体"><button v-for="(world,i) in worlds" :key="world.section.id" :style="style(i)" :class="{'is-current':current?.startsWith(world.section.id.replace('/index',''))}" :aria-label="`进入${String(world.number).padStart(2,'0')} ${world.section.title.replace(/^\d+\.?\s*/, '')}`" @pointerenter="focus(i)" @pointerleave="focus(-1)" @focus="focus(i)" @blur="focus(-1)" @click="select(i)"><b>{{String(world.number).padStart(2,'0')}}</b><span>{{world.section.title.replace(/^\d+\.?\s*/, '')}}</span></button></nav>
+  <nav class="solar-labels" aria-label="章节星体"><button v-for="(world,i) in worlds" :key="world.section.id" :style="style(i)" :class="{'is-current':current?.startsWith(world.section.id.replace('/index','')),'is-recommended':recommended===world.section.id}" :aria-label="`${recommended===world.section.id?'你的学习起点：':''}进入${String(world.number).padStart(2,'0')} ${world.section.title.replace(/^\d+\.?\s*/, '')}`" @pointerenter="focus(i)" @pointerleave="focus(-1)" @focus="focus(i)" @blur="focus(-1)" @click="select(i)"><b>{{String(world.number).padStart(2,'0')}}</b><span>{{world.section.title.replace(/^\d+\.?\s*/, '')}}</span><em v-if="recommended===world.section.id">你的学习起点</em></button></nav>
   <p class="solar-model-status" role="status">{{model==='ready'?'':model==='failed'?'小E暂未到达，章节仍可正常阅读':'小E正在到达星轨…'}}</p><div v-if="!ready" class="solar-loading" role="status">正在点亮章节星体…</div>
  </div>
  <p v-if="notice" role="status">{{notice}}</p>
