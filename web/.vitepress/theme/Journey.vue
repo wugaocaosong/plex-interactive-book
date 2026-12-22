@@ -39,17 +39,18 @@ onMounted(async()=>{
   <div class="journey">
     <p role="alert" v-if="failed||recordError">本机记录读取或保存失败，统计可能不完整。</p>
     <div class="journey-hero">
-      <div class="journey-ring" :style="{'--arc':(opened.length/core.length*360)+'deg'}"><strong>{{Math.round(opened.length/core.length*100)}}%</strong></div>
+      <div class="journey-score"><strong>{{Math.round(opened.length/core.length*100)}}%</strong></div>
       <div><small>正文阅读覆盖</small><h3>已打开 {{opened.length}} / {{core.length}} 节</h3>
         <button v-if="next" @click="$emit('go',next.id,next.block)">下一节未读 · {{next.title}} ↗</button><span v-else>已浏览全部正文</span></div>
     </div>
     <dl><div><dt>参与互动</dt><dd>{{active.length}} 节</dd></div><div><dt>测验答对 / 已交</dt><dd>{{correct}} / {{answered}}</dd></div><div><dt>编程通过</dt><dd>{{passed}} 题</dd></div></dl>
     <div class="journey-chapters">
-      <button v-for="(c,i) in atlas" :key="i" :aria-pressed="selected===i" @click="selected=i">
-        <b>{{String(i).padStart(2,'0')}}</b>{{c.name}}
-        <i><u :style="{width:100*c.sections.filter(s=>visits[s.id]).length/c.sections.length+'%'}"></u></i>
-      </button>
+      <select v-model="selected" aria-label="进度章节">
+        <option v-for="(c,i) in atlas" :key="i" :value="i">第 {{i}} 章　{{c.name}}　{{c.sections.filter(s=>visits[s.id]).length}} / {{c.sections.length}}</option>
+      </select>
+      <span>{{atlas[selected].sections.filter(s=>visits[s.id]).length}} / {{atlas[selected].sections.length}} 节已打开</span>
     </div>
+    <h4 class="bookmark-chapter">第 {{selected}} 章　{{atlas[selected].name}}</h4>
     <div class="journey-list"><button v-for="s in atlas[selected].sections" :key="s.id" @click="$emit('go',s.id,s.block)">
       {{s.title}}<small>{{visits[s.id]?.active?'已互动':visits[s.id]?'已打开':'未打开'}}　↗</small></button></div>
     <footer>仅统计当前账号在本机的记录。阅读覆盖从本次升级开始，按第 1 至 15 章打开过的正文小节去重。操作页内练习计为参与。<button @click="$emit('review')">三门问题 · 单元回顾 ↗</button></footer>

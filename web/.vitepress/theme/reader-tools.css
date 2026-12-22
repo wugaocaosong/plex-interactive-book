@@ -5,28 +5,6 @@
 .reader .navigation-dialog :is(.notebook-tools,.bookmark-tools){display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
 .reader .navigation-dialog :is(.notebook-tools,.bookmark-tools) :is(input,select){min-width:0;width:100%;max-width:100%;box-sizing:border-box}
 .reader .navigation-dialog .notebook-tools{grid-template-columns:minmax(0,1fr) 104px minmax(90px,130px)}
-.reader .overlay[data-window=journey] .navigation-dialog{background:#081a30;color:#edf6ff;border:1px solid #315277;border-radius:20px}
-.reader .overlay[data-window=journey] .dialog-header{background:#081a30;color:white;border-bottom:1px solid #223952;padding:16px 22px}
-.reader .overlay[data-window=journey] .dialog-header h2{color:white;font:600 21px/1.4 var(--atlas-sans)}
-.journey{padding:18px 22px;overflow:auto;font:14px/1.5 var(--atlas-sans);color:#d7e6fe}
-.reader .journey button{cursor:pointer;color:inherit;font:inherit;background:none;border:none;text-align:left;padding:0}
-.journey-hero,.journey dl,.journey-list button{display:flex;align-items:center;gap:18px}
-.journey-hero{border-radius:16px;background:radial-gradient(ellipse at bottom right,#13609955,transparent 75%),#102d51;padding:18px}
-.journey-ring{flex:none;width:88px;height:88px;border-radius:100%;display:grid;place-items:center;background:conic-gradient(#60e5d2 var(--arc),#284462 0)}
-.journey-ring strong{display:grid;place-items:center;background:#102d51;width:76px;height:76px;border-radius:50%;font:600 24px system-ui}
-.reader .journey h3{font-size:20px;color:white;margin:4px 0}
-.reader .journey :is(.journey-hero,footer) button,.journey-list small{color:#74e3d7}
-.journey dl{justify-content:space-around;margin:18px 0}
-.journey dt,.journey footer,.journey small{font-size:12px;color:#a2bad4}
-.journey dd{color:white;margin:2px 0;font:600 19px system-ui}
-.journey-chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.reader .journey-chapters button{font-size:13px;padding:9px;border-radius:8px;background:#102741;border:1px solid transparent}
-.journey-chapters b{font:12px monospace;color:#8eb1dc;margin-right:6px}
-.reader .journey-chapters button:is([aria-pressed=true],:hover){border-color:#64b8ff;background:#143c69}
-.journey-chapters i,.journey-chapters u{display:block;border-radius:3px;height:3px;background:#304765}
-.journey-chapters i{margin-top:8px}.journey-chapters u{background:#60e5d2}
-.reader .journey-list button{width:100%;justify-content:space-between;border-bottom:1px solid #223e5b;padding:10px 0}
-.journey-list small{flex:none}.journey-list{margin:12px 0}.journey footer button{display:block;margin-top:8px}
 .reader .code-panel .language-tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .reader .code-panel .language-tabs button{border-radius:7px;padding:6px 12px}
 .reader .code-panel .language-tabs [aria-selected=true]{background:#155bd0;color:white;border-color:#498fff}
@@ -37,7 +15,6 @@
 @media(max-width:560px){
  .reader .navigation-dialog :is(.notebook-tools,.bookmark-tools){grid-template-columns:1fr 1fr}
  .reader .navigation-dialog :is(.notebook-tools,.bookmark-tools) input{grid-column:1/-1}
- .journey{padding:12px}.journey-chapters{grid-template-columns:1fr 1fr}.journey-hero{gap:12px;padding:12px}.journey dl{gap:6px}
 }
 .reader .learning-tree-overlay{background:radial-gradient(ellipse at 50% 40%,#123e52f7,#031224fa 74%);padding-block:12px;box-sizing:border-box}
 .reader .learning-tree-overlay .tree-classic{margin:6px 0}
@@ -54,14 +31,6 @@
 .reader .lab-options button{display:grid;align-items:center;grid-template-columns:40px 1fr auto;text-align:left;overflow-wrap:anywhere}
 .lab-options small{color:#79dcca}.lab-options span{color:#90bdeb}
 @media(max-width:570px){.reader .lab-shelf{padding:12px}}
-.reader .overlay[data-window=journey] .dialog-header :is(h2,.dialog-eyebrow,.dialog-close){background:none;color:#e2f0ff;box-shadow:none;transform:none;padding:0;border:0;clip-path:none}
-.reader .overlay[data-window=journey] .dialog-header :is(h2,.dialog-eyebrow)::after,.reader .overlay[data-window=journey] .dialog-eyebrow{display:none}
-.reader .overlay[data-window=journey] .dialog-header .dialog-close{width:34px;height:34px;background:#193959;border-radius:50%}
-.reader .overlay[data-window=journey] .navigation-dialog{box-shadow:0 24px 80px #00102399}
-.reader .journey-chapters button{display:block;text-align:left}
-.reader .journey-chapters button i{display:block;height:3px;width:100%}
-.reader .journey-list button{display:flex;align-items:center}
-.reader .journey .journey-list small{color:#7ee8d3}
 .reader .overlay[data-window=bookmarks] .bookmark-panel{padding:16px;box-sizing:border-box}
 .reader .overlay[data-window=notes] .nb-colors{margin:10px 0}
 .reader .leaf-content figure.dt-figure{position:relative}
@@ -101,30 +70,27 @@
  .lab-canopy{width:min(94vw,560px)}
  .reader .lab-shelf{margin-top:6vh}
 }
-.reader .overlay:is([data-window=notes],[data-window=bookmarks],[data-window=journey]){
- & .navigation-dialog{background:#081a30!important;border:1px solid #315277!important;border-radius:20px!important;color:#e2f0ff!important;box-shadow:0 24px 80px #00102399!important}
- & .dialog-header{background:#081a30!important;border-bottom:1px solid #243f59!important;clip-path:none;padding:16px 22px}
- & .dialog-eyebrow{display:none}
- & .dialog-header h2,& .dialog-close{background:none!important;border:0!important;box-shadow:none!important;clip-path:none;transform:none;color:#edf6ff!important;font:600 21px/1.4 var(--atlas-sans)!important;padding:0}
- & .dialog-header h2::after{display:none}
- & .dialog-header .dialog-close{width:34px;height:34px;background:#193959!important;border-radius:50%!important}
- & :is(.notebook,.bookmark-panel){background:#081a30!important;color:#deedff!important;padding:18px 20px;box-sizing:border-box}
- & :is(.notebook,.bookmark-panel) :is(input,select,button,textarea,.note-card,.bookmark-item,.empty-note,.bookmark-empty,.nb-stats,.backup-preview){clip-path:none!important;background:#102a46!important;box-shadow:none!important;color:#dfedff!important;border:1px solid #305073!important;border-radius:8px!important;transform:none!important;font:14px/1.5 var(--atlas-sans)!important;max-width:100%;box-sizing:border-box}
- & :is(.notebook,.bookmark-panel) button{padding:6px 9px!important}
- & :is(.notebook,.bookmark-panel) button:is(.on,.active,:hover,:focus-visible){background:#164d78!important;border-color:#60cfdb!important}
- & :is(.notebook,.bookmark-panel) :is(input,textarea)::placeholder{color:#97b3d0!important}
- & :is(.empty-note,.bookmark-empty,.nb-stats){padding:14px!important}
- & :is(.bookmark-filters,.nb-colors,.nb-tags,.execution-actions){display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
- & .bookmark-tools{grid-template-columns:1fr 1fr auto;gap:8px}
- & .notebook .execution-actions label{display:flex;align-items:center;gap:8px;max-width:100%;color:#deedff;background:none!important;clip-path:none!important;border:0!important;box-shadow:none!important;font:14px var(--atlas-sans)}
- & .notebook input[type=file]{min-width:0;flex:1;padding:5px}
- & .notebook input::file-selector-button{background:#1b4c78;color:white;border:none;border-radius:5px;padding:5px}
- & .bookmark-tools input{grid-column:1/3}
- & .bookmark-tools select{max-width:100%;min-width:0}
- & .bookmark-tools .bookmark-clear{grid-column:3;grid-row:1}
- & .bookmark-tools select:last-of-type{grid-column:2/4}
- & :is(.note-meta,.bookmark-title,.bookmark-chapter,.note-page,.note-time,.bookmark-excerpt){background:none!important;color:#cce5ff!important;box-shadow:none!important}
+.reader .navigation-dialog .bookmark-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.reader .navigation-dialog .bookmark-tools input{grid-column:1/3}
+.reader .navigation-dialog .bookmark-tools .bookmark-clear{grid-area:1/3}
+.reader .navigation-dialog .bookmark-tools select:last-of-type{grid-column:2/4}
+.journey{padding:18px 22px;overflow:auto;font:14px/1.5 var(--atlas-sans);color:var(--punk-white)}
+.reader .journey button{cursor:pointer;color:inherit;font:inherit;background:none;border:0;text-align:left;padding:0}
+.journey-hero,.journey dl{display:flex;align-items:center;gap:18px}
+.journey-hero{border:2px solid var(--punk-white);padding:12px;box-shadow:4px 4px var(--punk-blue)}
+.journey-score{font:italic 900 34px/1.25 system-ui;color:white;background:var(--punk-blue);padding:5px 12px;transform:skew(-6deg)}
+.reader .journey h3{font-weight:900;font-size:20px;color:white;margin:0}
+.reader .journey :is(.journey-hero,footer) button{font-weight:700;text-decoration:underline;text-decoration-color:var(--punk-blue);text-underline-offset:4px}
+.journey dl{justify-content:space-around;margin:20px 0;border-bottom:1px dashed #aaa;padding-bottom:12px}
+.journey dt,.journey footer,.journey small{font-size:12px;color:#ddd}
+.journey dd{color:white;margin:2px 0;font:900 20px system-ui}
+.journey-chapters{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.reader .journey-chapters select{min-width:0;max-width:100%;flex:1 1 180px;border:2px solid var(--punk-white);background:#111;color:var(--punk-white);font:600 14px var(--atlas-sans);padding:9px}
+.journey-chapters span{font-size:13px}
+.reader .journey-list button{display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between;border-bottom:1px dashed #888;padding:10px 0}
+.reader .journey-list button:hover{background:#222}
+.journey-list small{flex:none}.journey-list{margin:12px 0}.journey footer button{display:block;margin-top:8px}
+@media(max-width:560px){
+ .journey{padding:12px}.journey-hero{gap:10px;padding:10px}.journey dl{gap:6px}
+ .journey-score{font-size:25px}.reader .journey h3{font-size:17px}
 }
-
-.reader .overlay[data-window=notes] .notebook :is(.nb-stats b,.nb-tag span,.nb-color span:not(.nb-color-dot)){color:#86ecde!important}
-.reader .overlay:is([data-window=notes],[data-window=bookmarks]) :is(.bookmark-filters,.nb-colors,.nb-tags,.bookmark-tools) button::after{display:none}

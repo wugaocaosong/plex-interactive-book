@@ -919,14 +919,14 @@
 /* ============================================================
    笔记 / 书签总窗口：外框与头部也统一，不再露出原站主题色
    ============================================================ */
-.reader .overlay[data-window="notes"] .navigation-dialog,
+.reader .overlay:is([data-window="notes"],[data-window="journey"]) .navigation-dialog,
 .reader .overlay[data-window="bookmarks"] .navigation-dialog {
   background: var(--punk-black) !important;
   border: 4px solid var(--punk-white) !important;
   box-shadow: 10px 10px 0 var(--punk-blue) !important;
 }
 
-.reader .overlay[data-window="notes"] .dialog-header,
+.reader .overlay:is([data-window="notes"],[data-window="journey"]) .dialog-header,
 .reader .overlay[data-window="bookmarks"] .dialog-header {
   background: var(--punk-blue) !important;
   background-image: none !important;
@@ -934,14 +934,14 @@
   clip-path: polygon(0 0, 100% 0, calc(100% - 30px) 100%, 0 100%);
 }
 
-.reader .overlay[data-window="notes"] .dialog-eyebrow,
+.reader .overlay:is([data-window="notes"],[data-window="journey"]) .dialog-eyebrow,
 .reader .overlay[data-window="bookmarks"] .dialog-eyebrow {
   border: 2px solid var(--punk-white) !important;
   background: var(--punk-black) !important;
   color: var(--punk-white) !important;
 }
 
-.reader .overlay[data-window="notes"] .dialog-header h2,
+.reader .overlay:is([data-window="notes"],[data-window="journey"]) .dialog-header h2,
 .reader .overlay[data-window="bookmarks"] .dialog-header h2 {
   border-bottom: 5px solid var(--punk-blue) !important;
   background: var(--punk-black) !important;
@@ -952,20 +952,20 @@
   letter-spacing: .02em;
 }
 
-.reader .overlay[data-window="notes"] .dialog-close,
+.reader .overlay:is([data-window="notes"],[data-window="journey"]) .dialog-close,
 .reader .overlay[data-window="bookmarks"] .dialog-close {
   border: 3px solid var(--punk-white) !important;
   background: var(--punk-black) !important;
   color: var(--punk-white) !important;
 }
 
-.reader .overlay[data-window="notes"] .dialog-close:hover,
+.reader .overlay:is([data-window="notes"],[data-window="journey"]) .dialog-close:hover,
 .reader .overlay[data-window="bookmarks"] .dialog-close:hover {
   background: var(--punk-white) !important;
   color: var(--punk-black) !important;
 }
 
-.reader .overlay[data-window="notes"] :is(.notebook, .navigation-dialog),
+.reader .overlay:is([data-window="notes"],[data-window="journey"]) :is(.notebook, .navigation-dialog),
 .reader .overlay[data-window="bookmarks"] :is(.bookmark-panel, .navigation-dialog) {
   background: var(--punk-black) !important;
   color: var(--punk-white) !important;
