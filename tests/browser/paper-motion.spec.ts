@@ -71,17 +71,19 @@ test('the two WebGL scenes remain operable without GPU and with motion reduced',
   await expect(page.locator('.dd-route')).toContainText('总站 → 望舒 → 开阳')
 })
 
-test('the lab tree offers all four working openings on desktop and mobile',async({page})=>{
+test('the archive offers all four working openings on desktop and mobile',async({page})=>{
   await page.goto('/read/chapter_array_and_linkedlist/array')
   await page.locator('.reader-rail-right button').filter({hasText:'实验室'}).click()
   const tree=page.locator('.learning-tree-overlay')
-  await expect(tree.locator('.learning-tree-bottle:enabled')).toHaveCount(4)
+  await expect(tree.locator('.ar-bottle:enabled')).toHaveCount(4)
   await tree.getByRole('button',{name:'立体实验 · 星际配送'}).click()
+  await tree.getByText('教材原实验').click()
   await expect(page.locator('.dispatch-paper')).toBeVisible()
   await page.setViewportSize({width:390,height:844})
   await page.locator('.bottom-navigation [aria-label="设置"]').click()
   await page.getByRole('button',{name:'立体实验室',exact:true}).click()
-  await tree.getByRole('button',{name:'立体实验 · 三门问题'}).click()
+  await tree.getByRole('button',{name:'立体实验 · 三扇舱门'}).click()
+  await tree.getByText('教材原实验').click()
   await expect(page.locator('.doors-scene')).toBeVisible()
   await expect(tree).toHaveCount(0)
 })

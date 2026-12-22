@@ -1,0 +1,932 @@
+.reader .learning-tree-overlay:has(.ar-root) {
+  padding: 0;
+  display: block;
+}
+.reader .learning-tree-overlay:has(.ar-root) .learning-hub {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+.reader .learning-tree-overlay:has(.ar-root) .learning-tree-close {
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ffffff50;
+}
+.ar-root {
+  position: relative;
+  isolation: isolate;
+  background: #031225 url('/assets/lab/deck.webp') center/cover;
+  min-height: 540px;
+  height: 100dvh;
+  overflow: hidden;
+  color: #fff8e8;
+  font: 500 clamp(14px, 1.18vw, 21px) / 1.6 var(--atlas-sans);
+}
+.ar-root * {
+  box-sizing: border-box;
+}
+.reader .ar-root button {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ar-root button:disabled {
+  cursor: default;
+}
+.reader .ar-root button:focus-visible {
+  outline: 2px solid #5ff;
+  outline-offset: 3px;
+}
+.ar-head,
+.ar-mission footer {
+  display: flex;
+  position: absolute;
+  left: 3%;
+  right: 65px;
+  top: 14px;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+  z-index: 2;
+  text-shadow: 0 2px 4px #000;
+}
+.ar-head strong {
+  font-size: clamp(18px, 2vw, 36px);
+  letter-spacing: 0.04em;
+}
+.ar-head em {
+  color: var(--accent);
+  font-size: 1.3em;
+}
+.ar-head nav {
+  display: flex;
+  gap: 2vw;
+}
+.reader .ar-head button:hover,
+.reader .ar-mission footer button:hover {
+  color: var(--accent);
+}
+.ar-display {
+  width: min(98vw, 222vh);
+  position: absolute;
+  top: 49%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  aspect-ratio: 4;
+}
+.ar-glass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.ar-bottle {
+  position: relative;
+  isolation: isolate;
+}
+.ar-flask,
+.piece {
+  display: block;
+  background: url('/assets/lab/glass.webp') 0 0/200% 200%;
+  width: 100%;
+  aspect-ratio: 1;
+  position: relative;
+}
+.ar-flask.f1 {
+  background-position: 100% 0;
+}
+.ar-flask.f2 {
+  background-position: 0 100%;
+}
+.ar-flask.f3 {
+  background-position: 100% 100%;
+}
+.ar-bottle .ar-flask {
+  animation: ar-hover 5s ease-in-out var(--delay) infinite alternate;
+  rotate: var(--tilt);
+  transition:
+    scale 0.45s,
+    filter 0.35s,
+    rotate 0.5s;
+  filter: drop-shadow(0 6px 26px color-mix(in srgb, var(--accent) 26%, transparent));
+}
+.ar-bottle:is(:focus-visible, :hover) .ar-flask {
+  rotate: 0deg;
+  scale: 1.14;
+  filter: drop-shadow(0 0 22px var(--accent));
+}
+.ar-bottle .ar-flask .ar-medal {
+  position: absolute;
+  top: 20%;
+  left: 63%;
+  font: normal 3.8vw/1 serif;
+  color: white;
+  text-shadow:
+    0 0 8px gold,
+    0 0 14px orange;
+}
+.ar-bottle u {
+  position: absolute;
+  left: 48%;
+  top: 53%;
+  width: 5%;
+  height: 5%;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 16px 8px var(--accent);
+  animation: ar-pulse 2s var(--delay) infinite alternate;
+}
+.ar-bottle:before {
+  content: '';
+  position: absolute;
+  bottom: -4%;
+  width: 54%;
+  left: 23%;
+  height: 6%;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  box-shadow:
+    0 0 24px var(--accent),
+    inset 0 0 15px var(--accent);
+  z-index: -1;
+  opacity: 0.8;
+}
+.ar-bottle b,
+.ar-bottle small {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 111%;
+  font-size: clamp(16px, 1.65vw, 32px);
+  white-space: nowrap;
+  text-shadow: 0 2px 8px #000;
+}
+.ar-bottle small {
+  top: calc(111% + 2.9vw);
+  color: var(--accent);
+  font-size: 0.88em;
+}
+.ar-guide {
+  width: min(10vw, 16vh);
+  position: absolute;
+  bottom: 2%;
+  right: 2%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 14px #00e6fc45);
+}
+.ar-catalog,
+.ar-log {
+  position: absolute;
+  inset: 12% 0 4%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.ar-catalog .lab-canopy {
+  width: min(96vw, 600px);
+}
+.ar-log > div {
+  width: min(92%, 710px);
+  text-align: left;
+  padding: 16px;
+  background: #071d33f5;
+  border-left: 2px solid var(--accent);
+}
+.ar-log span {
+  display: block;
+  font-size: 0.85em;
+  color: #a6c9de;
+}
+.ar-log summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.ar-mission {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#031021a6, transparent 55%, #02091999);
+  perspective: 1200px;
+}
+.ar-caption {
+  position: absolute;
+  top: 8%;
+  width: 100%;
+  pointer-events: none;
+}
+.ar-caption small {
+  color: var(--accent);
+  letter-spacing: 0.12em;
+}
+.reader .ar-caption h2 {
+  font: 700 clamp(22px, 2.4vw, 42px) / 1.35 var(--atlas-serif);
+}
+.ar-stage {
+  position: absolute;
+  top: 21%;
+  height: 44%;
+  left: 6%;
+  right: 6%;
+  transform-origin: center bottom;
+  display: grid;
+  place-items: center;
+}
+.ar-book {
+  position: absolute;
+  left: 10%;
+  width: 80%;
+  top: 67%;
+  height: 24%;
+  display: flex;
+  perspective: 1200px;
+  filter: drop-shadow(0 14px 8px #0008);
+}
+.ar-book article {
+  flex: 1 1 50%;
+  min-width: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: center;
+  gap: 6px;
+  padding: 1% 3%;
+  color: #142647;
+  border: 5px double #c19249;
+  border-radius: 6% 13% 3% 2%;
+  background: linear-gradient(90deg, #ffefce, #fffae9 82%, #ddc39d);
+  transform-origin: 100% 50%;
+  box-shadow:
+    0 5px #e0c49c,
+    0 7px #855828,
+    0 10px #d8bc8a,
+    0 14px #593315;
+}
+.ar-book article + article {
+  border-radius: 13% 6% 2% 3%;
+  background: linear-gradient(90deg, #ddc39d, #fffae9 18%, #ffefce);
+  transform-origin: 0 50%;
+}
+.ar-book strong {
+  font: 700 1.32em var(--atlas-serif);
+  letter-spacing: 0.09em;
+}
+.reader .ar-book button,
+.reader .ar-terminal button,
+.reader .ar-intro button {
+  padding: 0.29em 0.9em;
+  margin: 3px;
+  background: #163155;
+  color: white;
+  border-radius: 5px;
+}
+.reader .ar-root .ar-go {
+  background: #00675f;
+  color: #fff;
+}
+.ar-book input {
+  width: 40%;
+  vertical-align: middle;
+}
+.ar-book select {
+  color: #172746;
+  background: white;
+  padding: 4px;
+}
+.ar-mission footer {
+  top: auto;
+  bottom: 1%;
+  justify-content: center;
+  gap: 5vw;
+  right: 3%;
+  font-size: 0.95em;
+}
+.ar-stage .piece {
+  background-image: url('/assets/lab/sprites.webp');
+  background-size: 300% 300%;
+  pointer-events: none;
+}
+.p1 {
+  background-position: 50% 0;
+}
+.p2 {
+  background-position: 100% 0;
+}
+.p3 {
+  background-position: 0 50%;
+}
+.p4 {
+  background-position: 50% 50%;
+}
+.p5 {
+  background-position: 100% 50%;
+}
+.p6 {
+  background-position: 0 100%;
+}
+.p7 {
+  background-position: 50% 100%;
+}
+.p8 {
+  background-position: 100% 100%;
+}
+.ar-doors,
+.ar-merge {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  width: min(90%, 122vh);
+  height: 100%;
+  position: relative;
+}
+.ar-door {
+  width: 28%;
+  position: relative;
+}
+.ar-door b {
+  position: absolute;
+  inset: auto 0 13%;
+  z-index: 1;
+  width: max-content;
+  max-width: 100%;
+  margin: auto;
+  padding: 1px 9px;
+  border-radius: 6px;
+  color: white;
+  background: #001733ec;
+  border: 1px solid #63defa;
+}
+.ar-door.opened .p5 {
+  opacity: 0.28;
+}
+.ar-door .p7 {
+  position: absolute;
+  width: 39%;
+  top: 32%;
+  left: 30%;
+  animation: ar-hover 1s infinite alternate;
+}
+.ar-stage .lit .piece,
+.ar-stage button:enabled:hover .piece,
+.ar-groups button:enabled .piece {
+  filter: drop-shadow(0 0 12px var(--accent));
+}
+.ar-bar {
+  height: 8px;
+  border-radius: 8px;
+  background: #dd9451;
+}
+.ar-bar i {
+  display: block;
+  height: 100%;
+  background: #00827c;
+}
+.ar-chart,
+.ar-ring {
+  position: relative;
+  width: min(100%, 118vh);
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+.ar-ring {
+  width: min(99%, 72vh);
+  background: radial-gradient(ellipse, #ffc54736, transparent 70%);
+}
+.ar-chart svg,
+.ar-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.ar-chart line {
+  stroke: #77eeff;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 6 5;
+  animation: ar-flow 2s linear infinite;
+}
+.ar-chart .active {
+  stroke: #ffc452;
+  stroke-width: 4;
+  stroke-dasharray: none;
+}
+.ar-chart button,
+.ar-ring button,
+.ar-weight,
+.ar-ring strong {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: min(21%, 24vh);
+}
+.ar-ring strong {
+  left: 50%;
+  top: 50%;
+  width: auto;
+  color: #ffdb89;
+}
+.ar-chart button.small {
+  width: 12%;
+}
+.ar-chart button b,
+.ar-ring button b,
+.ar-weight {
+  display: grid;
+  place-items: center;
+  background: #041e32;
+  border-radius: 50%;
+  height: 1.65em;
+  width: 1.65em;
+  position: absolute;
+  left: 2%;
+  top: 15%;
+  border: 1px solid var(--accent);
+}
+.ar-weight {
+  color: #ffd47b;
+  z-index: 1;
+  pointer-events: none;
+  font-size: 0.85em;
+}
+.ar-chart .ar-ship {
+  position: absolute;
+  width: 12%;
+  transform: translate(-73%, 5%);
+  pointer-events: none;
+  transition:
+    left 0.78s,
+    top 0.78s;
+  z-index: 1;
+}
+.ar-ring button {
+  width: min(20%, 16vh);
+  transition: opacity 0.35s;
+}
+.ar-ring .vacant {
+  opacity: 0.16;
+}
+.ar-matrix {
+  font: 600 14px/1 monospace;
+}
+.reader .ar-matrix :is(b, button) {
+  display: inline-block;
+  width: 24px;
+  text-align: center;
+  padding: 3px;
+  margin: 0;
+}
+.ar-merge > i {
+  width: 21%;
+  align-self: flex-start;
+}
+.ar-merge > i:last-of-type {
+  scale: -1 1;
+}
+.ar-merge .p8 {
+  opacity: 0.58;
+}
+.won .ar-merge .p8 {
+  opacity: 1;
+  filter: drop-shadow(0 0 24px #eb93ff);
+  animation: ar-spin 6s linear infinite;
+}
+.ar-groups {
+  position: absolute;
+  bottom: 4%;
+  display: flex;
+  gap: 3vw;
+}
+.ar-groups > div {
+  display: flex;
+  border-bottom: 2px solid #beb1f5;
+  min-width: 26px;
+}
+.ar-groups button {
+  display: flex;
+}
+.ar-groups .piece {
+  width: min(13vh, 16vw);
+  display: grid;
+  place-items: center;
+  font-size: 1.4em;
+  text-shadow: 0 2px 4px #180036;
+}
+.ar-terminal {
+  width: min(96%, 760px);
+  background: #031426f7;
+  border: 1px solid #5484aa;
+  border-radius: 14px;
+  height: 100%;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.ar-terminal textarea {
+  flex: 1;
+  min-height: 65px;
+  font: 14px/1.45 monospace;
+  background: #04111c;
+  color: #b4ffea;
+  padding: 8px;
+  resize: none;
+  user-select: text;
+}
+.ar-terminal output {
+  max-height: 5em;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.ar-intro {
+  position: absolute;
+  inset: 0;
+  background: #011025bf;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  z-index: 2;
+  padding: 6%;
+}
+.ar-intro strong {
+  font: 700 2em var(--atlas-serif);
+}
+.ar-vial {
+  width: min(50vh, 70vw);
+  position: relative;
+}
+.ar-vial i:first-child {
+  clip-path: inset(11% 0 0);
+}
+.ar-lid {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 89%);
+}
+.ar-sparks {
+  position: absolute;
+  top: 24%;
+  pointer-events: none;
+}
+.ar-sparks i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: white;
+  box-shadow: 0 0 9px 4px var(--accent);
+  border-radius: 50%;
+}
+@keyframes ar-hover {
+  from {
+    translate: 0 -2%;
+  }
+  to {
+    translate: 0 2%;
+  }
+}
+@keyframes ar-flow {
+  to {
+    stroke-dashoffset: -44;
+  }
+}
+@keyframes ar-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes ar-pulse {
+  from {
+    opacity: 0.1;
+    scale: 0.2;
+  }
+  to {
+    opacity: 0.8;
+    scale: 0.85;
+  }
+}
+
+@media (max-width: 740px), (max-aspect-ratio: 4/5) {
+  .ar-display {
+    width: min(96vw, 70vh);
+    aspect-ratio: auto;
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 9vh;
+  }
+  .ar-glass {
+    display: none;
+  }
+  .ar-head {
+    top: 12px;
+    left: 12px;
+  }
+  .ar-head strong {
+    font-size: 15px;
+  }
+  .ar-head nav {
+    position: absolute;
+    top: 44px;
+    left: 0;
+    gap: 24px;
+  }
+  .ar-bottle small {
+    top: calc(111% + 24px);
+  }
+  .ar-caption {
+    top: 8%;
+  }
+  .ar-guide {
+    width: 14vw;
+  }
+  .ar-stage {
+    left: 2%;
+    right: 2%;
+    top: 22%;
+    height: 38%;
+  }
+  .ar-chart button {
+    width: 27%;
+  }
+  .ar-chart button.small {
+    width: 17%;
+  }
+  .ar-chart .ar-ship {
+    width: 17%;
+  }
+  .ar-ring button {
+    width: 24%;
+  }
+  .ar-book {
+    left: 2%;
+    width: 96%;
+    height: 31%;
+    top: 61%;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .ar-book article {
+    padding: 8px 3%;
+  }
+  .ar-book strong {
+    font-size: 16px;
+  }
+  .ar-merge {
+    height: 68%;
+  }
+  .ar-merge > i {
+    width: 30%;
+  }
+  .ar-door {
+    width: 33%;
+  }
+  .ar-door b {
+    bottom: -28px;
+  }
+  .ar-catalog,
+  .ar-log {
+    top: 108px;
+  }
+  .ar-mission footer {
+    font-size: 13px;
+  }
+}
+@media (max-height: 680px) {
+  .ar-caption {
+    top: 8%;
+    font-size: 12px;
+  }
+  .reader .ar-caption h2 {
+    font-size: 20px;
+  }
+  .ar-stage {
+    top: 21%;
+    height: 40%;
+  }
+  .ar-book {
+    top: 63%;
+    height: 27%;
+    font-size: 12px;
+  }
+  .ar-mission footer {
+    height: 26px;
+  }
+  .ar-display {
+    top: 45%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-root * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+body:has(.learning-tree-overlay) .ebook-pet {
+  display: none !important;
+}
+.ar-book {
+  left: 5%;
+  top: 62%;
+  width: 90%;
+  height: 32%;
+}
+.ar-book article,
+.ar-book article + article {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: url('/assets/lab/folio.webp') 0 0/200% 100% no-repeat;
+  padding: 3vh 3% 7vh 9%;
+  font-size: 1.06em;
+}
+.ar-book article + article {
+  background-position: 100% 0;
+  padding: 3vh 9% 7vh 3%;
+}
+.ar-stage {
+  z-index: 1;
+  pointer-events: none;
+}
+.ar-stage > * {
+  pointer-events: auto;
+}
+.ar-guide {
+  right: 0;
+  bottom: 3%;
+  width: min(9vw, 14vh);
+}
+.ar-bottle u {
+  width: 2%;
+  height: 2%;
+  opacity: 0.4;
+}
+@media (min-width: 741px) and (min-aspect-ratio: 1/1) {
+  .ar-display {
+    top: 46%;
+  }
+  .ar-bottle .ar-flask {
+    scale: 1.17;
+  }
+  .ar-bottle:is(:focus-visible, :hover) .ar-flask {
+    scale: 1.29;
+  }
+  .ar-bottle b {
+    top: 114%;
+  }
+  .ar-bottle small {
+    top: calc(114% + 2.9vw);
+  }
+  .ar-bottle:before {
+    bottom: -8%;
+  }
+}
+@media (max-width: 740px), (max-aspect-ratio: 4/5) {
+  .ar-book {
+    left: -4%;
+    width: 108%;
+    height: 37%;
+    top: 58%;
+  }
+  .ar-book article,
+  .ar-book article + article {
+    font-size: 13px;
+  }
+  .ar-guide {
+    width: 13vw;
+    bottom: 0;
+  }
+}
+.ar-fly,
+.ar-wave {
+  position: absolute;
+  display: block;
+  left: 34%;
+  top: 41%;
+  width: 15%;
+  aspect-ratio: 1;
+  background: url('/assets/lab/sprites.webp') 0 50%/300% 300%;
+  animation: ar-flight 6s infinite ease-in-out;
+}
+.ar-wave {
+  background-position: 50% 50%;
+  top: 52%;
+  left: 26%;
+  animation: ar-wave 4s infinite;
+  transform-origin: center bottom;
+}
+@keyframes ar-flight {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 94% -22%;
+    rotate: 12deg;
+  }
+}
+@keyframes ar-wave {
+  10%,
+  30% {
+    rotate: 8deg;
+  }
+  20%,
+  40% {
+    rotate: -5deg;
+  }
+}
+@media (max-width: 600px) {
+  .ar-mission footer {
+    gap: 3vw;
+    right: 12%;
+    font-size: 12px;
+  }
+}
+.ar-ridge {
+  position: absolute;
+  width: 100%;
+  top: -19%;
+  height: 30%;
+  left: 0;
+  z-index: -1;
+  transform-origin: center bottom;
+  pointer-events: none;
+}
+.reader .ar-stage button:disabled:not(.vacant) {
+  opacity: 1;
+}
+.reader .ar-groups button:disabled {
+  filter: saturate(0.5);
+}
+.ar-chart.scanning .lit:after {
+  content: '';
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  border: 2px solid #60ffef;
+  animation: ar-radar 1.9s ease-out infinite;
+  pointer-events: none;
+}
+.ar-chart .ar-drone {
+  position: absolute;
+  right: 0;
+  top: 8%;
+  width: 44%;
+}
+.ar-merge.sorting > i:first-child {
+  transform-origin: 30% 90%;
+  animation: ar-arm 2s infinite alternate;
+}
+.ar-merge.sorting > i:last-of-type {
+  transform-origin: 50% 90%;
+  animation: ar-arm 2s -1s infinite alternate;
+}
+@keyframes ar-arm {
+  to {
+    rotate: 12deg;
+  }
+}
+@keyframes ar-radar {
+  to {
+    scale: 1.4;
+    opacity: 0;
+  }
+}
+@media (max-width: 740px) {
+  .ar-ridge {
+    height: 16%;
+    top: -6%;
+  }
+  .ar-matrix button {
+    min-height: 29px;
+  }
+  .ar-guide {
+    bottom: 0.3%;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .ar-display {
+    width: min(86vw, 150vh);
+    grid-template-columns: repeat(4, 1fr);
+    top: 47%;
+  }
+  .ar-head nav {
+    position: static;
+  }
+  .ar-bottle b {
+    font-size: 14px;
+  }
+  .ar-bottle small {
+    top: calc(111% + 24px);
+  }
+}

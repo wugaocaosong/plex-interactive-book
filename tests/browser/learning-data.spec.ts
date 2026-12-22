@@ -136,6 +136,7 @@ test("legacy migration, complete backups, conflict preservation and storage fail
     const api = await import(url);
     URL.revokeObjectURL(url);
     localStorage.setItem("plex:h5p:test:v1", JSON.stringify({ score: 2 }));
+    await api.putLearning("archive:v1:2",{step:1,achieved:1});
     await api.putLearning("draft:fixture", { code: "print(1)" });
     await api.putLearning("annotation:fixture", {
       id: "fixture",
@@ -169,6 +170,7 @@ test("legacy migration, complete backups, conflict preservation and storage fail
     );
     api.storageError(Error("quota"));
     return {
+      archive: localStorage.getItem("plex:archive:v1:2"),
       current: await api.getLearning("draft:fixture", null),
       conflict: records.some(
         (r: any) =>
@@ -180,6 +182,7 @@ test("legacy migration, complete backups, conflict preservation and storage fail
       notice,
     };
   }, store);
+  expect(JSON.parse(result.archive!)).toEqual({step:1,achieved:1});
   expect(result.current.code).toBe("print(2)");
   expect(result.conflict).toBe(true);
   expect(result.h5p).toBe(true);
@@ -229,7 +232,7 @@ for (const width of [390, 820, 1440])
     });
     await page.locator('.bottom-navigation [aria-label="设置"]').click();
     await page.getByRole("button", { name: "立体实验室" }).click();
-    await expect(page.locator('.learning-tree-bottle:enabled')).toHaveCount(4);
+    await expect(page.locator('.ar-bottle:enabled')).toHaveCount(4);
     await page.locator('.learning-tree-close').click();
     await page.locator('.bottom-progress').click();
     await expect(page.locator('.floating-tool-window')).toHaveAttribute('role','dialog');

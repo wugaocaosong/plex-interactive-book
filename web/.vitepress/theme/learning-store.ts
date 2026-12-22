@@ -388,7 +388,7 @@ export async function importBackup(value: unknown) {
       continue;
     }
     await putLearning(record.id, record.value);
-    if (record.id.startsWith("h5p:"))
+    if (record.id.startsWith("h5p:") || /^archive:v1:[0-3]$/.test(record.id))
       localStorage.setItem(
         localLearningKey(record.id),
         JSON.stringify(record.value),

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ExperimentArchive from './ExperimentArchive.vue'
 import {onMounted,ref,computed,defineAsyncComponent} from 'vue'
 import type {ExerciseDefinition} from './types'
 import {algorithms} from './algorithm-labs'
@@ -16,12 +17,23 @@ const main=Object.entries(expeditions)
 const bottles={doors:'01',ring:'02',dispatch:'03',merge:'04'}
 const classics=Object.entries(chapters).map(([id,k])=>({id,title:names[k],number:bottles[k]})).sort((a,b)=>a.number.localeCompare(b.number))
 const current=computed(()=>props.sectionId.startsWith('unit/lab/')?9:props.sectionId.startsWith('unit/monty/')?1:atlas.findIndex(c=>c.sections.some(s=>s.id.split('/')[0]===props.sectionId.split('/')[0])))
+const catalog=ref(false)
 const branch=ref<number>(),filter=ref(''),algorithm=ref(''),error=ref('')
 const exercises=ref<ExerciseDefinition[]>([]),exercise=ref<ExerciseDefinition>()
 const number=computed(()=>branch.value??0)
 const chapter=computed(()=>atlas[number.value])
 const nodes=atlas
-function select(i:number){branch.value=i;filter.value=''}
+function related(index:number,step:number){
+  if(index===0){
+    const topic=['cases','explain','compare','practice','reflection'][step]
+    emit('experiment','unit/monty/'+topic,'专题','')
+  }else if(index===1)emit('experiment','chapter_array_and_linkedlist/josephus-code','专题','')
+  else if(index===2){
+    if(step<4)emit('experiment','chapter_graph/'+(step<2?'graph_operations':'graph_traversal'),'交互',step<2?'graph':'traversal')
+    else emit('experiment',step===7?'unit/lab/report':'unit/lab/sort-search','专题','')
+  }else emit('experiment','chapter_divide_and_conquer/divide_and_conquer','分治',step<2?'lab-merge':'code-merge')
+}
+function select(i:number){catalog.value=true;branch.value=i;filter.value=''}
 function lessonNumber(id:string){
   if(id.startsWith('monty-'))return 1
   const [,group,item]=id.split('-').map(Number)
@@ -61,29 +73,17 @@ onMounted(async()=>{
 </script>
 <template>
   <div class="learning-hub">
-    <section class="learning-experiments" aria-label="实验树">
-      <template v-if="branch===undefined">
-        <div class="lab-grove">
-          <div>
-            <h2>实验之树</h2>
-            <nav class="learning-tree-scene" aria-label="立体实验">
-              <img class="learning-tree-image" src="/assets/lab/experiment-tree.png" alt="">
-              <button v-for="e in classics" :key="e.id" class="learning-tree-bottle" :class="'bottle-'+e.number" :aria-label="'立体实验 · '+e.title" @click="emit('paper',e.id)">
-                <img src="/assets/lab/monty-message-bottle-no-branch.png" alt="">
-                <span class="learning-bottle-number">{{e.number}}</span><span class="tree-title">{{e.title}}</span>
-              </button>
-            </nav>
-            <nav class="tree-classic" aria-label="经典实验"><button @click="emit('monty')">三门故事</button><button @click="josephusOpen=true">约瑟夫环演示</button></nav>
-          </div>
+    <section class="learning-experiments" aria-label="星际实验档案馆">
+      <ExperimentArchive v-if="branch===undefined" :classics="classics" :catalog="catalog" @related="related" @paper="emit('paper',$event)">
+          <nav class="tree-classic" aria-label="经典实验"><button @click="emit('monty')">三门故事</button><button @click="josephusOpen=true">约瑟夫环演示</button></nav>
           <nav class="lab-canopy" aria-label="章节实验">
             <strong>章节实验</strong>
             <button v-for="(n,i) in nodes" :key="n.name" :class="{here:i===current}" :aria-current="i===current?'location':undefined" @click="select(i)" :aria-label="'第'+i+'章 · '+n.name">
               <b>{{String(i).padStart(2,'0')}}</b>{{n.name}}</button>
           </nav>
-        </div>
-      </template>
+      </ExperimentArchive>
       <section v-else class="lab-shelf" :class="{working:exercise||algorithm}">
-        <header><button @click="back">← {{exercise||algorithm?'本章实验':'实验树'}}</button>
+        <header><button @click="back">← {{exercise||algorithm?'本章实验':'档案馆'}}</button>
           <strong>第 {{number}} 章　{{chapter.name}}</strong></header>
         <CodePanel v-if="exercise" :exercise="exercise" :key="exercise.id"/>
         <AlgorithmLab v-else-if="algorithm" :initial-id="algorithm"/>
@@ -96,7 +96,7 @@ onMounted(async()=>{
       </section>
     </section>
     <section v-if="josephusOpen" class="josephus-overlay" aria-label="约瑟夫环实验预览">
-      <div class="josephus-panel"><header><span>实验二 · 约瑟夫环</span><button class="josephus-back" aria-label="返回实验树" @click="josephusOpen=false">← 返回实验树</button></header>
+      <div class="josephus-panel"><header><span>实验二 · 约瑟夫环</span><button class="josephus-back" aria-label="返回档案馆" @click="josephusOpen=false">← 返回档案馆</button></header>
       <JosephusScene/><p>先看 7 位探险员的环形站位。按住甲板拖动视角。</p></div>
     </section>
   </div>

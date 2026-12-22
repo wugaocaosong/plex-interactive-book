@@ -46,6 +46,7 @@
     "codemirror": "6.0.2",
     "echarts": "6.1.0",
     "embla-carousel": "^8.6.0",
+    "gsap": "^3.15.1",
     "h5p-standalone": "3.8.2",
     "html-to-image": "1.11.13",
     "katex": "0.16.22",

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import {computed,onMounted,ref} from 'vue'
+import {worlds,loadArchive} from './archive'
+const stars=loadArchive().filter((r,i)=>r.achieved===worlds[i].tasks.length).length
 import atlas from './reader-atlas.json'
 import {core,visits,readVisits,recordError} from './reader-journey'
 import {chapterLearning} from './chapter-learning'
@@ -53,6 +55,6 @@ onMounted(async()=>{
     <h4 class="bookmark-chapter">第 {{selected}} 章　{{atlas[selected].name}}</h4>
     <div class="journey-list"><button v-for="s in atlas[selected].sections" :key="s.id" @click="$emit('go',s.id,s.block)">
       {{s.title}}<small>{{visits[s.id]?.active?'已互动':visits[s.id]?'已打开':'未打开'}}　↗</small></button></div>
-    <footer>仅统计当前账号在本机的记录。阅读覆盖从本次升级开始，按第 1 至 15 章打开过的正文小节去重。操作页内练习计为参与。<button @click="$emit('review')">三门问题 · 单元回顾 ↗</button></footer>
+    <footer>实验星章 {{stars}} / 4　·　仅统计当前账号在本机的记录。阅读覆盖从本次升级开始，按第 1 至 15 章打开过的正文小节去重。操作页内练习计为参与。<button @click="$emit('review')">三门问题 · 单元回顾 ↗</button></footer>
   </div>
 </template>

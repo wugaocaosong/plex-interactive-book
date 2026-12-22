@@ -21,6 +21,7 @@ for(const width of [390,1280])test('tools fit and chapter paths '+width,async({p
     await dialog.locator('.dialog-close').click()
   }
   await rail(p,'实验室')
+  await p.getByRole('button',{name:'全部实验',exact:true}).click()
   await expect(p.locator('.lab-canopy button')).toHaveCount(17)
   await p.locator('.lab-canopy button').nth(7).click()
   await p.locator('.lab-shelf nav').getByText('推演').click()
@@ -45,6 +46,7 @@ for(const width of [390,1280])test('tools fit and chapter paths '+width,async({p
 test('every chapter has a main experiment and its entire catalog',async({page:p})=>{
   await p.goto(url)
   await rail(p,'实验室')
+  await p.getByRole('button',{name:'全部实验',exact:true}).click()
   let count=0
   for(let i=0;i<17;i++){
     await p.locator('.lab-canopy button').nth(i).click()
