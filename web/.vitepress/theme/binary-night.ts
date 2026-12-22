@@ -13,18 +13,6 @@ function prompt(mid: number, goal: number) {
     : `${value} ${value < goal ? '小于' : '大于'} ${goal}，下一步搜哪边？`
 }
 
-// Decorative linework has no IDs, so PageFlip can safely duplicate it.
-const moon = `<svg aria-hidden="true" class="bsn-horizon" viewBox="0 0 350 76" fill="none" stroke="currentColor" stroke-width=".9">
-  <g opacity=".6">${Array.from({ length: 10 }, (_, i) =>
-    `<path transform="translate(0 ${i*4})" d="M0 30Q24 5 47 18T95 24Q110 16 122 25T164 35Q192 28 199 41T232 52"/>`).join('')}</g>
-  <path d="M50 68Q182 65 350 1M160 68Q246 46 345 14" stroke-dasharray="3 6"/>
-  <g transform="translate(279 24) rotate(-19)">
-    <path d="M-31-4H9L29 0 9 4H-31ZM-9-4L-28-17-16-21 5-4M-9 4L-28 17-16 21 5 4M-34-7v14M-42-4l-66 6 66 2" />
-    <path d="M-24-5H-6V5H-24ZM12-3L29 0 12 3Z" fill="currentColor"/>
-    <circle cx="3" cy="0" r="2.5"/>
-  </g>
-</svg>`
-
 const satellite = `<svg aria-hidden="true" class="bsn-satellite" viewBox="0 0 160 66" fill="none" stroke="#dde6f4" stroke-width=".85">
   <g transform="rotate(13 80 38)">
     <path d="M24 36H140" stroke-width="3" stroke="#889eba"/>
@@ -48,17 +36,23 @@ const satellite = `<svg aria-hidden="true" class="bsn-satellite" viewBox="0 0 16
 export function binaryNightPages(): [string, string] {
   const goal = goals[0]
   const { mid } = route(goal)[0]
-  const left = `<div class="bsn-mission">
-    <h2 class="bs-title"><i>10.1</i> 二分查找</h2>
-    <div class="bsn-heading">深空搜寻计划</div>
-    <p class="bs-copy">星标按编号从小到大排列。选一个目标，从中间开始找。</p>
+  const left = `<h2 class="bs-title">航行笔记</h2>
+    <div class="field-rule">先确认数据有序。</div>
+    <div class="field-rule">未命中时，缩小查找区间。</div>
+    <div class="field-rule">命中或区间为空时，结束查找。</div>
+    <div class="field-art journal" aria-hidden="true"></div>
+    <div class="bs-kicker">换个目标，跟随指引练习</div>
     <div class="bsn-goals" data-text-ignore role="group" aria-label="选择目标星标">
-      ${goals.map(n => `<button type="button" data-bsn="goal" data-goal="${n}" aria-pressed="${n === goal}">${n}</button>`).join('')}
-    </div>
-    <p class="bs-copy">中间有两颗星时，取靠左的一颗。搜索区间为空时，返回 −1。</p>
-    ${moon}
-  </div>`
-  const right = `<div class="bsn-console" data-text-ignore data-goal="${goal}" data-step="0">
+      ${goals.map(n => `<button type="button" data-bsn="goal" data-goal="${n}" aria-pressed="false">${n}</button>`).join('')}
+    </div>`
+  const right = `<div class="field-challenge" data-text-ignore>
+    <h2 class="bs-title">新的信号</h2><div>这一次，寻找星标 13。</div>
+    <div class="field-stars">${starValues.map(n=>`<button data-bsn="pick" data-goal="${n}" type="button">${n}</button>`).join('')}</div>
+    <div class="field-path">我的查找路径</div>
+    <div class="bs-actions"><button type="button" data-bsn="empty">目标不存在</button><button type="button" data-bsn="restart">重来</button></div>
+    <div class="field-coach"><span>✦　小 E</span><div role="status">先点击中点。你会在什么时候停下来？</div></div>
+    <button type="button" data-bsn="guide">切换到引导练习</button>
+  </div><div hidden class="bsn-console" data-text-ignore data-goal="${goal}" data-step="0">
     <h2 class="bs-title">定位星标 <i>${goal}</i></h2>
     <div class="bsn-map" aria-hidden="true" style="--bsn-point:${position(mid)}">
       ${satellite}<div class="bsn-beam"></div><div class="bsn-reticle"></div>
@@ -74,7 +68,7 @@ export function binaryNightPages(): [string, string] {
     </div>
     <div class="bsn-tools">
       <button type="button" data-bsn="reset">重置</button>
-      <button type="button" data-bsn="cycle">换个目标</button>
+      <button type="button" data-bsn="cycle">换个目标</button><button type="button" data-bsn="challenge">挑战 13</button>
     </div>
   </div>`
   return [left, right]
@@ -131,8 +125,36 @@ export function handleBinaryNight(target: HTMLElement): boolean {
   const button = target.closest<HTMLButtonElement>('button[data-bsn]')
   const book = button?.closest('.book-host, .study-article')
   if (!button || !book) return false
+  const challenge=book.querySelector<HTMLElement>('.field-challenge')!
+  const action=button.dataset.bsn
+  if(action==='pick'||action==='empty'||action==='restart'){
+    const frames=route(13)
+    const message=challenge.querySelector('[role=status]')!
+    let step=Number(challenge.dataset.step||0)
+    const {mid}=frames[step]
+    const done=action==='empty'&&mid<0
+    if(action==='restart')step=0
+    else if(action==='pick'&&Number(button.dataset.goal)===starValues[mid])step++
+    else if(!done){
+      message.textContent=mid<0?'没有剩余星标了，现在可以下结论。':action==='empty'?'区间还没空。先用比较过程验证你的判断。':'只看剩余区间。偶数个星标时选靠左的中点。'
+      return true
+    }
+    challenge.dataset.step=String(step)
+    const {left,right}=frames[step]
+    challenge.querySelectorAll<HTMLButtonElement>('[data-bsn=pick]').forEach((el,i)=>el.disabled=i<left||i>right)
+    challenge.querySelector<HTMLButtonElement>('[data-bsn=empty]')!.disabled=done
+    challenge.querySelector('.field-path')!.textContent=step?frames.slice(0,step).map(f=>starValues[f.mid]).join(' → '):'我的查找路径'
+    message.textContent=done?'区间已空，未找到 13，返回 −1。':left>right?'现在还有可以检查的星标吗？':step?'继续选择剩余区间的中点。':'先点击中点。你会在什么时候停下来？'
+    return true
+  }
+  challenge.hidden=action!=='challenge'
+  book.querySelectorAll<HTMLElement>('.bsn-console').forEach(el=>el.hidden=!challenge.hidden)
+  if(action==='challenge'){
+    book.querySelectorAll('[data-bsn=goal]').forEach(el=>el.setAttribute('aria-pressed','false'))
+    return true
+  }
   const controls = book.querySelectorAll<HTMLElement>('.bsn-console')
-  for (const root of controls) update(root, button.dataset.bsn!, Number(button.dataset.goal))
+  for (const root of controls) update(root, action==='guide'?'reset':button.dataset.bsn!, Number(button.dataset.goal))
   for (const option of book.querySelectorAll<HTMLElement>('[data-bsn=goal]')) {
     option.setAttribute('aria-pressed', String(option.dataset.goal === controls[0]?.dataset.goal))
   }

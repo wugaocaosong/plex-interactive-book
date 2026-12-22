@@ -1,0 +1,20 @@
+.reader .field-sheet.ai-cargo-left .ai-yard{height:40cqh;flex:1 1 38cqh;display:flex;align-items:end;max-height:60cqw;position:relative}
+.reader .ai-cargo-left .ai-train{width:100%;bottom:6%}
+.cargo-lab{display:grid;gap:3cqh;align-content:center}
+.cargo-incoming{width:20%;margin-left:20%;color:var(--atlas-blue);font:600 6cqw Georgia;text-align:center}
+.cargo-buttons{display:flex;gap:2cqw;justify-content:center}
+.reader .leaf-content .cargo-inline{font:500 15px/1.55 var(--atlas-serif);text-align:center;color:var(--atlas-ink);border-block:1px solid var(--atlas-line);padding:10px 0}
+.reader .leaf-content figure:has(.cargo-inline) img[hidden]{display:none!important}
+.reader .leaf-content [data-cargo]{cursor:pointer;background:transparent;color:var(--atlas-blue);font:inherit;border:1px solid currentColor;border-radius:4px;padding:.28em .6em;margin:0 .1em}
+.reader .leaf-content [data-cargo]:is(:hover,:focus-visible,[aria-pressed=true]):enabled{color:var(--atlas-paper);background:var(--atlas-blue)}
+.reader .leaf-content [data-cargo]:disabled{opacity:.4;cursor:default}
+.cargo-cells{display:grid;grid-template-columns:repeat(var(--slots),minmax(0,1fr));text-align:center}
+.reader .leaf-content .cargo-cells :is(button,b){display:block;width:100%;margin:0;font:600 clamp(18px,5cqw,30px)/1.6 Georgia,var(--atlas-serif);color:var(--atlas-ink);background:var(--atlas-tint);border:1px solid var(--atlas-line);padding:0;border-radius:0}
+.reader .leaf-content .cargo-cells .cargo-active :is(button,b){background:#f7d17b;color:#162b49}
+.cargo-cells small{font:500 14px/1.6 var(--atlas-mono);color:var(--atlas-blue)}
+.cargo-inline [role=status]{min-height:3.2em;margin:.4em 0}
+.cargo-lab [role=status]{min-height:4.7em;border-left:2px solid #c99a42;padding-left:1em}
+@media(prefers-reduced-motion:no-preference){.cargo-active b{animation:cargo-slide .32s ease-out}}
+@keyframes cargo-slide{from{transform:translateX(-45%);opacity:.5}}
+
+.cargo-land{height:min(26cqw,120px);background:url(/atlas/field-notes.png) right bottom/200% 310%;mix-blend-mode:multiply}

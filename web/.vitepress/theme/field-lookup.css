@@ -1,0 +1,9 @@
+.ob-strip{width:99%;display:flex;justify-content:center;gap:1px;background:radial-gradient(ellipse at 70% 50%,#28558c,#0c2345);padding:2cqh 0;border-radius:5px}
+.ob-strip span{flex:1;max-width:22%;display:grid;gap:1cqh;color:#fff4cf;font:500 min(4.5cqw,4cqh) Georgia;padding:.4em 0}
+.ob-strip b{font-size:1.24em}
+.ob-strip .selected{background:#f5d281;color:#122849}
+.ob-strip .out{opacity:.4}
+.ob-question{padding:6cqh 5cqw;font-size:1.2em;border-block:1px solid var(--atlas-line);background:var(--atlas-tint)}
+.reader .leaf-content .lowerpoint-right .fi-actions button{padding-inline:.3em}
+@media(prefers-reduced-motion:no-preference){.ob-strip .selected{animation:fs-settle .28s ease-out}}
+.guide-link{display:block;padding:3cqh 2cqw;border-block:1px solid var(--atlas-line);color:var(--atlas-blue)}.flashterms-right .ob-question{width:95%;overflow-wrap:anywhere}

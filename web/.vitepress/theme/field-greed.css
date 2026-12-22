@@ -1,0 +1,9 @@
+.gr-tray{display:flex;flex-wrap:wrap;justify-content:center;gap:1cqw;width:95%;min-height:11cqw;border-bottom:3px double #bb8a42}
+.gr-tray b{display:grid;place-items:center;border-radius:50%;width:11cqw;height:11cqw;border:3px double #9c712d;background:linear-gradient(120deg,#fff1bf,#dfad53);color:#463318;font:600 5cqw Georgia}
+.gr-gauge{width:90%;background:var(--atlas-tint);border:1px solid var(--atlas-blue)}
+.gr-gauge i{display:block;height:5cqh;background:#467ab6}
+.gr-rope{display:flex;width:98%;justify-content:space-evenly;background:linear-gradient(transparent 39%,#c09045 40% 60%,transparent 61%)}
+.reader .leaf-content .gr-rope button{width:10%;padding:2cqh 0;background:var(--atlas-paper)}
+.reader .leaf-content .gr-rope button[aria-pressed=true]{background:#f7d68c;color:#193962;border-style:dashed;transform:translateY(-1cqh)}
+@media(prefers-reduced-motion:no-preference){.gr-water{animation:gr-fill .48s ease-out;transform-origin:50% 95%}.gr-tray b:last-child{animation:fs-settle .26s ease-out}}
+@keyframes gr-fill{from{transform:scaleY(.65)}}

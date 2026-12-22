@@ -1,0 +1,11 @@
+.fs-diagram .branch-map{position:relative;width:min(96%,56cqh);aspect-ratio:1.55;flex:none}
+.fs-diagram .branch-map svg{position:absolute;inset:0;width:100%;height:100%;stroke:var(--atlas-blue);stroke-width:2}
+.reader .leaf-content .fs-lab .branch-node{display:grid;place-items:center;position:absolute;transform:translate(-50%,-50%);width:17%;aspect-ratio:1;padding:0;border:2px solid #163c70;border-radius:50%;font:600 min(5cqw,4cqh) Georgia;color:white;background:#174780;box-shadow:inset 0 0 0 2px #ffffff38,0 3px var(--atlas-line)}
+.reader .leaf-content .fs-lab .branch-node.lit,.branch-array .lit{background:#f7ce77;color:#192f50;border-color:#bc8434}
+.reader .leaf-content .fs-lab button.branch-node:is(:hover,:focus-visible){outline:2px solid #bc8434;outline-offset:3px}
+.branch-array{display:flex;width:94%;justify-content:center}
+.branch-array span{width:14%;border:1px solid var(--atlas-line);color:var(--atlas-blue);font:600 4.5cqw Georgia;padding:.25em 0}
+.branch-array small{display:block;font-size:.78em;margin-top:.3em}
+@media(prefers-reduced-motion:no-preference){.branch-node.moving{animation:branch-turn .48s ease-in-out}.branch-map:has(.moving) svg{animation:branch-rewire .48s ease-in}}
+@keyframes branch-turn{from{left:var(--from-x);top:var(--from-y)}}
+@keyframes branch-rewire{from{opacity:0}65%{opacity:.12}}

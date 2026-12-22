@@ -1,0 +1,15 @@
+.sc-bars,.sc-tiles,.sc-tracks,.sc-trays{display:flex;align-items:flex-end;justify-content:center;width:100%;gap:2%}
+.sc-bars{gap:4%;height:30cqh;border-bottom:3px double var(--atlas-blue);background:repeating-linear-gradient(to top,var(--atlas-line) 0 1px,transparent 1px 20%)}
+.reader .leaf-content .fs-lab .sc-bars>*{width:16%;height:calc(20% * var(--v));min-height:1.5em;display:grid;place-items:center;font:600 min(6cqw,4cqh) Georgia;color:#fff;background:#164786;border:1px solid #173e78;padding:0;border-radius:4px 4px 0 0}
+.reader .leaf-content .fs-lab .sc-bars .sorted{background:var(--atlas-tint);color:var(--atlas-ink)}
+.reader .leaf-content .fs-lab .sc-bars .focus,.reader .leaf-content .fs-lab .sc-bars button:is(:hover,:focus-visible){color:#413112;background:#f7d68c}
+.sc-tiles b{flex:1;max-width:20%;padding:1.8cqh 0;font:600 min(4.6cqw,3.8cqh) Georgia;border:1px solid var(--atlas-blue);background:var(--atlas-tint);border-radius:4px}
+.sc-tiles b.gold{background:#f7d68c}
+.sc-tracks,.sc-trays{align-items:stretch;gap:3%}
+.sc-tracks>div,.sc-trays>div{flex:1;display:grid;gap:1cqh}
+.sc-tracks .sc-tiles{min-height:10cqh;border-bottom:4px double var(--atlas-line)}
+.sc-tracks b{max-width:31%}
+.sc-trays>div{font-size:4cqw;padding:1cqh 0;border:1px solid var(--atlas-line);border-top:0;align-content:start}
+.sc-trays strong{background:var(--atlas-tint)}
+@media(prefers-reduced-motion:no-preference){.sc-bars>*{animation:sc-transfer .45s ease-out}}
+@keyframes sc-transfer{from{transform:translateX(var(--dx))}}

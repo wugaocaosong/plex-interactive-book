@@ -1,0 +1,120 @@
+
+/* P8 shared field guide: use the reader's paper, ink and text preferences. */
+.reader .field-sheet {
+  --gold:#f5cf74;--line:color-mix(in srgb,var(--bs-blue) 55%,transparent);
+  justify-content:space-evenly;gap:2cqh;counter-reset:rule;
+  font:500 clamp(14px,min(4.6cqw,4.1cqh),21px)/1.55 var(--atlas-serif)
+}
+.field-sheet [hidden]{display:none!important}
+.reader .field-sheet .bs-title{letter-spacing:.02em}
+.reader .field-sheet .bs-actions{gap:2cqw}
+.reader .field-sheet .bs-actions button{padding-inline:3cqw}
+.field-sheet button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.field-art{width:100%;height:62cqw;flex:1 1 0;max-height:61cqw;background:url('/atlas/field-notes.png') left top/200% 308% no-repeat;mix-blend-mode:multiply;mask-image:linear-gradient(black 94%,transparent)}
+.field-art.ridge{background-position:right top;max-height:42cqw}
+.field-art.rover,.field-art.rocket{background-position:left 49%}
+.field-art.rocket{background-position:right 49%}
+.field-art.journal{background-position:left bottom}
+.theme-dark .field-art{mix-blend-mode:screen;filter:invert(1) hue-rotate(180deg)}
+.reader .book-host .book-leaf:has(.bs-sky-left),.reader .book-host .book-leaf:has(.bs-night-left),.reader .book-host .book-leaf:has(.bs-night-right){
+  background:var(--atlas-paper) var(--atlas-tooth) 0 0/152px 152px;
+}
+.reader .field-sheet.bs-sky-left{justify-content:center;gap:3.5cqh}
+.reader .book-host .book-leaf:has(.bs-sky-right),.reader .study-article .bs-sky-right,.reader .field-sheet.bs-night-right:has(.bsn-console:not([hidden])){
+  background:#081d43 url('/atlas/night.webp') center/cover no-repeat;
+  --atlas-ink:white;--atlas-blue:#e4f3ff;--atlas-line:#8cafdb;color:white
+}
+.reader .study-article .bs-sky-right{padding:1em}
+.reader .field-sheet.bs-sky-right{justify-content:flex-start;gap:7cqh;text-align:center;color:#fff;--bs-blue:#fff;--bs-paper:#0c2150;--bs-ink:#fff}
+.reader .leaf-content .bs-sky-right .bs-title{text-align:center;font-size:min(9cqw,8cqh)}
+.reader .field-sheet.bs-sky-right .bs-index{justify-content:center;gap:2cqw}
+.reader .field-sheet.bs-sky-right .bs-index a{color:white}
+.bs-sky-right .bs-choose{display:grid;gap:5cqh}
+.bs-sky-right .bs-choose .bs-values{border:0;background:linear-gradient(#fff9,#fff9) center/100% 1px no-repeat}
+.bs-sky-right .bs-values span,.field-stars button{border:1px solid currentColor;border-radius:100%;aspect-ratio:1;display:grid;place-items:center;background:#0b2050}
+.bs-sky-right .bs-values span.is-focus{color:#ffe4a6;border-color:#ffd082;background:#674421;box-shadow:0 0 14px #feb52f}
+.bs-sky-right .bs-values .is-focus:after{border-bottom-color:#ffcf74}
+.reader .field-sheet .bs-values:not(.bs-choose *){border:1px solid var(--line);font-size:min(6cqw,5cqh);line-height:1.65}
+.field-sheet .bs-values:not(.bs-choose *) span+span{border-left:1px solid var(--line)}
+.field-sheet .bs-values:not(.bs-choose *) .is-focus,.field-sheet .bs-keys .is-focus,.field-sheet .bsc-line[aria-current]{background:linear-gradient(110deg,#ffebaf,var(--gold));color:#13284c}
+.field-proof,.field-player,.field-challenge,.field-race{display:grid;gap:2.6cqh;text-align:center}
+.field-braces{display:flex;justify-content:space-around;font-size:.85em;color:var(--bs-blue)}
+.field-braces span{width:46%;border:solid currentColor;border-width:0 1px 1px}
+.field-zoom{background:var(--bs-tint);border:1px solid var(--line);margin:auto;padding:.2em .7em;font:600 min(6cqw,5cqh) Georgia}
+.field-proof.mixed .bs-values span:nth-child(2){background:#ac452b;color:white}
+.field-proof.mixed .field-zoom{text-decoration:line-through}
+.field-sheet .bs-instrument{border-top:1px solid var(--line);padding-top:2cqh;text-align:center}
+.bs-instrument .bs-keys{position:static;height:8cqh;margin:1cqh auto}
+.reader .field-sheet .bs-row.is-pending{opacity:1}
+.bs-row.is-pending .bs-values,.bs-row.is-pending .bs-row-head span{visibility:hidden}
+.bs-row.is-pending{background:linear-gradient(var(--line),var(--line)) bottom/100% 1px no-repeat}
+.field-stops{display:flex;justify-content:space-around;background:linear-gradient(var(--line),var(--line)) center/70% 1px no-repeat}
+.field-stops button,.field-challenge>button{color:var(--bs-blue);background:var(--bs-paper);border:1px solid var(--line);border-radius:2em;padding:.25em 1em;cursor:pointer;font:500 .78em var(--atlas-serif)}
+[data-round="1"] [data-bs=seek-0],[data-round="2"] [data-bs=seek-1],[data-round="3"] [data-bs=seek-2]{background:var(--bs-blue);color:var(--bs-paper)}
+.reader .field-sheet:is(.bs-compare-left,.bs-compare-right),.reader .leaf-content .field-sheet:is(.bs-compare-left,.bs-compare-right) .bs-title{text-align:center}
+.field-sheet:is(.bs-compare-left,.bs-compare-right)>:last-child{height:8cqh;line-height:8cqh;margin:0}
+.field-path{font:600 min(5.2cqw,4.7cqh)/1.4 var(--atlas-serif);white-space:nowrap}
+.field-count{font-size:1.6em;line-height:1.2}
+.field-count b{font:700 min(16cqw,14cqh)/1 Georgia}
+.field-race .checked{background:var(--bs-tint)}
+@media(prefers-reduced-motion:no-preference){
+  .field-race :is(.is-focus,.checked){animation:field-probe .34s both;animation-delay:calc(var(--order)*.23s)}
+  .book-leaf[aria-hidden=false] .bs-diorama{transform-origin:bottom;animation:field-open .75s ease-out}
+}
+@keyframes field-probe{from{opacity:.45;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes field-open{from{transform:perspective(850px) rotateX(70deg)}to{transform:perspective(850px) rotateX(0)}}
+.reader .bs-sheet .bsc-source{font-size:min(4.1cqw,3.3cqh);line-height:5.2cqh}
+.field-quiz{text-align:center;font-size:.85em}
+.field-quiz .bs-actions{margin-top:1cqh}
+.reader .bs-code-right:has(.field-quiz:not([hidden])) .bsc-note{display:none}
+.field-sheet .field-rule{border-bottom:1px solid var(--line);padding-bottom:1.6cqh}
+.field-rule:before{counter-increment:rule;content:counter(rule,decimal-leading-zero);font:italic bold 1.35em Georgia;color:var(--bs-blue);padding-right:.55em;margin-right:.55em;border-right:1px solid #c39845}
+.field-challenge{gap:4cqh;text-align:start}
+.field-stars{display:grid;grid-template-columns:repeat(8,1fr);gap:.6cqw}
+.reader .field-stars button{color:var(--bs-blue);padding:0;background:transparent;font:600 5.3cqw Georgia;cursor:pointer}
+.field-stars button:disabled{opacity:.32}
+.field-stars button:hover:enabled{background:var(--gold);color:#13284c}
+.field-challenge .field-path{border-bottom:1px dashed var(--line);padding-bottom:1em}
+.field-coach{border-left:2px solid #cba24c;padding-left:1em;min-height:4.8em}
+.field-coach span{color:var(--bs-blue);font-weight:bold}
+.reader .field-sheet.bs-night-right:has(.field-challenge:not([hidden])),.reader .book-host .book-leaf:has(.bs-night-right .field-challenge:not([hidden])){
+  --atlas-ink:#13284c;--atlas-blue:#19458e;--bs-ink:#13284c;--bs-blue:#19458e;--bs-paper:#fff9eb;background-color:#fff9eb;color:#13284c
+}
+.reader .field-sheet.bs-night-right:has(.bsn-console:not([hidden])){padding:.6em}
+
+.reader .leaf-content .bs-sheet.bs-sky-right .bs-title{color:white}
+.reader .bs-sky-right .bs-choose{grid-template-columns:minmax(0,1fr)}
+.reader .bs-sky-right .bs-values{grid-template-columns:repeat(8,minmax(0,1fr));gap:.6cqw;align-items:center}
+.reader .bs-sky-right .bs-values span{width:100%;height:auto;min-width:0;font-size:5.5cqw;line-height:1}
+.reader .leaf-content .field-sheet.bs-night-right .field-challenge button{border-color:var(--bs-blue);color:var(--bs-blue);cursor:pointer}
+.reader .leaf-content .field-sheet .field-stars button{min-width:0;min-height:0;line-height:1;border-radius:50%;padding:0;font:600 5cqw Georgia}
+.reader .leaf-content .field-sheet .field-stars button:hover:enabled{background:var(--gold)}
+.field-rule:nth-of-type(2):before{content:'02'}
+.field-rule:nth-of-type(3):before{content:'03'}
+.reader .book-leaf:has(.bs-night-left) :is(.leaf-footer b,.leaf-header::after){color:var(--bs-blue);--atlas-blue:#31569a}
+.reader .field-sheet .field-path{white-space:normal;overflow-wrap:anywhere}
+.reader .bs-compare-left .field-path{font-size:min(4.6cqw,4cqh)}
+.reader .field-sheet .field-race .field-path{height:6cqh}
+.reader .field-sheet .bs-row.is-pending:after{content:'等待推演';display:block;margin-top:-7cqh;height:7cqh;font-size:.85em;color:var(--bs-blue);text-align:center}
+.reader .bs-sheet.bs-code-right:has(.field-quiz:not([hidden])){gap:.6cqh}
+.reader .field-sheet .field-quiz button{min-height:6cqh}
+.reader .field-challenge{gap:2.4cqh}
+.field-coach{min-height:4em;padding-left:19cqw;background:url('/brand/handbook-e/portrait.png') left center/17cqw auto no-repeat}
+.reader .field-sheet.bs-sky-right::after{content:"";height:19cqh;background:url('/brand/handbook-e/portrait.png') no-repeat 6% center/contain}
+.reader .field-sheet.bs-sky-right{gap:5.6cqh}
+.reader .field-sheet .bs-diorama{perspective:850px;transform-style:preserve-3d}
+.reader .field-sheet .bs-diorama .bs-keys{transform:translateZ(15px);transform-style:preserve-3d}
+.reader .field-sheet .bs-diorama::before{content:'';position:absolute;bottom:1%;width:96%;height:29%;transform-origin:bottom;transform:rotateX(60deg);box-shadow:0 6px 0 #243765,0 10px 10px #101e4255;background:linear-gradient(90deg,#e6d6b8,#fff9ea,#d5bc93)}
+.reader .field-sheet .bs-diorama .bs-flap{flex:1 1 12.5%;min-width:0;transition:flex-basis .55s,transform .55s,opacity .55s}
+.reader .field-sheet .bs-diorama .bs-flap.is-out{flex:0 1 0%;border:none;opacity:0}
+.reader .field-sheet .bs-diorama .bs-flap:not(.is-out){max-width:23%}
+.reader .field-sheet .bs-diorama .bs-keys{justify-content:center}
+.reader .field-sheet .bs-diorama .bs-flap.is-focus{box-shadow:0 4px #997645,0 9px 15px #09163844;transform:translateY(-10%) translateZ(8px)}
+.reader .field-sheet .bs-diorama .bs-flap.is-out{transform:rotateX(-90deg)}
+.reader .field-sheet .bs-actions [data-bs=shuffle]::before{display:none}
+@container(max-height:445px){
+ .reader .field-challenge{gap:1.6cqh}
+ .reader .field-sheet .field-coach{font-size:15px}
+ .reader .field-sheet .field-race{gap:1.6cqh}
+ .reader .field-sheet .field-proof{gap:1.5cqh}
+}

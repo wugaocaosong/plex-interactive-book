@@ -1,0 +1,11 @@
+.dc-strips,.dc-towers{display:flex;width:100%;gap:2%;justify-content:center}
+.dc-strips b{flex:1;padding:4cqh 0;word-spacing:2cqw;border:1px solid var(--atlas-blue);background:var(--atlas-tint);font:600 6cqw Georgia}
+.dc-towers{height:39cqh;padding:1cqh 2%;border:2px solid var(--atlas-line);border-radius:7px;background:radial-gradient(ellipse at 40% 10%,#264e82,transparent 70%),linear-gradient(#0d2040,#416189)}
+.reader .leaf-content .fs-lab .dc-towers button{width:32%;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;position:relative;padding:0;border:1px solid transparent;color:#ffda93;background:linear-gradient(90deg,transparent 47%,#d3ab62 48%,#fff1c9 51%,#b58542 53%,transparent 54%) center 40%/100% 73% no-repeat}
+.dc-towers button span{font:bold 5cqw Georgia;line-height:6cqh;width:96%;border-top:4px double #f7d581}
+.dc-towers b{border-radius:30%;background:linear-gradient(#fff1be,#dba851);border:1px solid #70501a;color:#142439;line-height:5.3cqh;box-shadow:0 2px 4px #112b50}
+.dc-towers b:is([data-ring="2"],[data-ring="4"]){background:linear-gradient(#badfff,#4577ae);border-color:#102e55}
+.reader .leaf-content .fs-lab .dc-towers button:is(:focus-visible,:hover,[aria-pressed=true]){outline:1px solid #f4d281;background-color:#ffffff12}
+.dc-towers [aria-pressed=true] b:last-child{transform:translateY(-3cqh)}
+@media(prefers-reduced-motion:no-preference){.dc-towers [aria-pressed=true] b:last-child{animation:dc-lift .24s ease-out}.dc-strips b{animation:fs-settle .3s ease-out}}
+@keyframes dc-lift{from{transform:translateY(0)}}

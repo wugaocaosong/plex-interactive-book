@@ -1,0 +1,6 @@
+.signal-bars{display:flex;width:95%;height:14cqh;align-items:flex-end;justify-content:space-around;padding:1cqh 1cqw 0;background:repeating-linear-gradient(#ffffff12 0 1px,transparent 1px 3cqh),#112e55;border-radius:5px}
+.signal-bars b{display:grid;place-items:start center;width:10%;height:var(--level);color:#112e55;background:#9cc9ee;font:600 min(4.8cqw,3.4cqh) Georgia}
+.signal-bars b.now{background:#ffda83;box-shadow:0 0 12px #fcc64e77}
+.signal-bars b.past{opacity:.63}
+.spectrum-right .fs-diagram .branch-map{width:min(75%,42cqh)}
+@media(prefers-reduced-motion:no-preference){.signal-bars b.now{animation:fs-settle .3s ease-out}}

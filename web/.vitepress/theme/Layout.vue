@@ -2,6 +2,7 @@
 import {composeHandbook,handlePaperFold} from './handbook-layout';
 import {composeAtlas, setAtlasFolio, chainSection} from './atlas';
 import {handleAtlasChain} from './atlas-chain';
+import {handleFieldLesson,withFieldLessons} from './field-lessons';
 import {handleBinarySpread, withBinarySpreads} from './binary-spreads';
 import {decorateArrayRoute, handleArraySpreads, withArraySpreads} from './array-spreads';
 import Coach from './paper/Coach.vue'
@@ -202,7 +203,11 @@ import {
 const { frontmatter } = useData();
 const router = useRouter();
 const manifest = ref<BookManifest>();
+import Journey from './Journey.vue'
+import {prepareDiagrams,clickDiagram,stopDiagram} from './diagram-player'
+import {core,visits,recordVisit,readVisits} from './reader-journey'
 const current = ref<BookPage>();
+watch(()=>current.value?.id,id=>{if(id)recordVisit(id)})
 const ready = ref(false);
 const loading = ref(true);
 const error = ref("");
@@ -214,7 +219,7 @@ const sectionIndex = computed(() =>
 const cover = computed(() => current.value?.kind === "cover");
 const backCover = computed(() => current.value?.kind === "back-cover");
 const menu = ref<
-  "contents" | "bookmarks" | "settings" | "notes" | "more" | "controls" | "qa" | "products" | null
+  "journey" | "contents" | "bookmarks" | "settings" | "notes" | "more" | "controls" | "qa" | "products" | null
 >(null);
 const mapView = ref(true);
 const recommendedSectionId = ref<string>();
@@ -511,6 +516,7 @@ function decorateTerms(root: HTMLElement) {
   const entry = sections.value.find(s => s.id === root.dataset.section);
   if (entry) composeHandbook(root, entry, sections.value);
   if (entry) composeAtlas(root, entry);
+  if(entry)prepareDiagrams(root,entry.id)
   decorateArrayRoute(root);
   decorateAtlasCode(root);
   if (root.dataset.section) {
@@ -835,11 +841,11 @@ const menuLabel = computed(
   () =>
     ({
       contents: "星域目录",
-      bookmarks: "我的书签",
+      journey: "学习进度", bookmarks: "我的书签",
       settings: "阅读设置",
       qa: "QA 留言板",
       controls: "翻页设置",
-      notes: "学习笔记",
+      notes: "我的笔记",
       more: "设置",
       products: "谱联产品",
     })[menu.value || "contents"],
@@ -1140,11 +1146,7 @@ const groups = computed(() => {
   return [...map];
 });
 const progress = computed(() =>
-  sections.value.length
-    ? Math.round(
-        (Math.max(0, sectionIndex.value) / (sections.value.length - 1)) * 100,
-      )
-    : 0,
+  Math.round(100*core.filter(s=>visits.value[s.id]).length/core.length),
 );
 let flip: PageFlip | undefined;
 let resizeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -1326,7 +1328,7 @@ function getPage(id: string) {
         .then((page: BookPage) => ({ ...page, html: cleanReaderContent(page.html) }))
         .then(restoreInlineExamples)
         .then(withBinarySpreads)
-        .then(withArraySpreads)
+        .then(withArraySpreads).then(withFieldLessons)
         .catch((e) => {
           cache.delete(id);
           throw e;
@@ -1492,10 +1494,12 @@ function confirmBookmark(pick: { tag: BookmarkTag; note: string }) {
   bookmarkPicker.value = false;
   flash("已收进书签");
 }
+const bookmarkGroup = ref("");
 const bookmarkQuery = ref("");
 const bookmarkSort = ref<"recent" | "chapter">("recent");
 function confirmClear() {
   if (!window.confirm("确定清空全部书签？此操作不可恢复。")) return;
+  bookmarkGroup.value = "";
   bookmarks.value = [];
   saveStore("bookmarks", bookmarks.value);
   flash("已清空书签");
@@ -1514,14 +1518,14 @@ function relativeTime(iso?: string) {
   return `${Math.floor(h / 24)} 天前`;
 }
 const sortedBookmarks = computed(() => {
-  let rows = bookmarks.value;
+  let rows = bookmarks.value.filter(b=>!bookmarkGroup.value||sectionGroup(b.sectionId)===bookmarkGroup.value);
   if (bookmarkQuery.value) {
     const q = bookmarkQuery.value.toLowerCase();
     rows = rows.filter((b) => (b.title + (b.excerpt || "") + (b.note || "")).toLowerCase().includes(q));
   }
   const list = [...rows];
   if (bookmarkSort.value === "chapter") {
-    list.sort((a, b) => sectionGroup(a.sectionId).localeCompare(sectionGroup(b.sectionId)) || (b.createdAt || "").localeCompare(a.createdAt || ""));
+    list.sort((a, b) => sectionGroup(a.sectionId).localeCompare(sectionGroup(b.sectionId),'zh-CN',{numeric:true}) || (b.createdAt || "").localeCompare(a.createdAt || ""));
   } else {
     list.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   }
@@ -1609,6 +1613,24 @@ async function openLesson(id:string){
   openUnit(page?.mode||'profile',id);
 }
 let montyLabDelay: ReturnType<typeof setTimeout> | undefined;
+async function openExperiment(id:string,kind:string,key:string){
+  await flushLearning()
+  closeOverlay()
+  if(kind==='分治'){
+    await chapterActivity(id,key)
+  }else if(kind==='交互' && key in conceptTitles){
+    conceptId.value=key as ConceptId
+    openPanel('graph-experiment')
+  }else if(kind==='示例'){
+    panelSource.value=await getPage(id)
+    codeIndex.value=Number(key)
+    panelBlock.value=undefined
+    openPanel('code')
+  }else if(kind==='演示'){
+    teachingScene.value=key as SceneId
+    openPanel('teaching')
+  }else await navigate(id,key?{sectionId:id,blockId:key,offset:0}:undefined)
+}
 async function openPaperFromLab(id:string){
   await flushLearning()
   closeOverlay()
@@ -1696,6 +1718,7 @@ function openPanel(type: typeof panel.value) {
   );
 }
 function stopAnimation() {
+  stopDiagram()
   clearInterval(animationTimer);
   animationTimer = undefined;
   host.value
@@ -1728,6 +1751,10 @@ async function stepFigure(figure: HTMLElement, delta: number) {
     `${next + 1} / ${frames.length}`;
 }
 async function clickBook(event: MouseEvent) {
+  if(clickDiagram(event.target as HTMLElement))return
+  const hit=(event.target as HTMLElement).closest<HTMLElement>('[data-cargo],[data-chain-action],[data-action="paper-binary-next"],[data-field-key],[data-ai-action],[data-bs],[data-action="step-next"],[data-action="step-play"]')
+  if(hit&&!/reset|original/.test(hit.dataset.fieldKey||hit.dataset.cargo||hit.dataset.chainAction||hit.dataset.aiAction||hit.dataset.bs||''))recordVisit(hit.closest<HTMLElement>('[data-field-page]')?.dataset.fieldPage||hit.closest<HTMLElement>('[data-section]')?.dataset.section||sectionId.value,true)
+  if (handleFieldLesson(event.target as HTMLElement)) return;
   if (handleArraySpreads(event.target as HTMLElement)) return;
   if (handleBinarySpread(event.target as HTMLElement)) return;
   if (handleAtlasChain(event.target as HTMLElement)) return;
@@ -2276,6 +2303,7 @@ onMounted(async () => {
     await migrateLegacy();
     await migrateLessonData();
     await recordUnitVisit(sectionId.value);
+    await readVisits().catch(()=>{});
     await loadNotes();
     preferences.value = sanitizePreferences(
       await getLearning(
@@ -2680,7 +2708,7 @@ onBeforeUnmount(() => {
       <button @click="openMenu('contents')"><Compass :size="22"/><span>章节目录</span></button>
       <button @click="openMenu('bookmarks')"><Bookmark :size="21"/><span>我的书签</span></button>
       <button @click="openMenu('notes')"><NotebookPen :size="21"/><span>我的笔记</span></button>
-      <button @click="openUnit('progress')"><ChartNoAxesCombined :size="21"/><span>学习进度</span></button><i class="rail-status" aria-hidden="true"/>
+      <button @click="openMenu('journey')"><ChartNoAxesCombined :size="21"/><span>学习进度</span></button><i class="rail-status" aria-hidden="true"/>
     </nav>
     <nav class="reader-rail reader-rail-right" aria-label="学习创作工具" :inert="(overlayOpen && !montySceneReady && !montyCodeReady) || loading" @click.capture="leaveMontyStageForNavigation">
       <div class="rail-heading" aria-hidden="true"><Orbit :size="30"/><small>CREATE</small></div>
@@ -2703,7 +2731,7 @@ onBeforeUnmount(() => {
       <button
         class="bottom-progress"
         aria-label="查看学习进度"
-        @click="openUnit('progress')"
+        @click="openMenu('journey')"
       >
         <span>{{ progress }}% 全书</span
         ><meter :value="progress" min="0" max="100" aria-label="全书阅读进度" />
@@ -2828,6 +2856,9 @@ onBeforeUnmount(() => {
         <div v-if="menu === 'more'" class="more-tools">
           <button @click="openMenu('settings')">阅读设置</button>
           <button @click="menu=null; learningJosephus=false; openPanel('learning')">立体实验室</button>
+          <button @click="openMenu('bookmarks')">我的书签</button>
+          <button @click="openMenu('notes')">我的笔记</button>
+          <button @click="openMenu('journey')">学习进度</button>
           <button @click="openMenu('controls')">翻页设置</button>
           <button @click="toggleMode(); closeOverlay()">阅读模式</button>
           <button @click="openMenu('products')">谱联产品</button>
@@ -3047,6 +3078,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
         </div>
+        <Journey v-if="menu==='journey'" :current="sectionId" @go="(id,blockId)=>navigate(id,{sectionId:id,blockId,offset:0})" @review="closeOverlay();openUnit('progress')" />
         <LearningNotebook
           v-if="menu === 'notes'"
           @navigate="(place) => navigate(place.sectionId, place)"
@@ -3060,6 +3092,7 @@ onBeforeUnmount(() => {
               <option value="recent">最近收藏</option>
               <option value="chapter">按章节</option>
             </select>
+            <select v-model="bookmarkGroup" aria-label="书签章节"><option value="">全部章节</option><option v-for="g in [...new Set(sections.filter(s=>bookmarks.some(b=>b.sectionId===s.id)).map(s=>sectionGroup(s.id)))]" :key="g" :value="g">{{g}}</option></select>
             <button class="bookmark-clear" @click="confirmClear">清空</button>
           </div>
           <div class="bookmark-filters">
@@ -3071,7 +3104,7 @@ onBeforeUnmount(() => {
               @click="bookmarkFilter = item.key"
             >{{ item.icon }} {{ item.label }}</button>
           </div>
-          <p v-if="!filteredBookmarks.length" class="bookmark-empty">还没有书签。点页面右上角的书签图标收藏当前页。</p>
+          <p v-if="!filteredBookmarks.length" class="bookmark-empty">{{bookmarks.length?'没有符合筛选条件的书签。':'还没有书签。点页面右上角的书签图标收藏当前页。'}}</p>
           <template v-for="[group, marks] in groupedBookmarks" :key="group">
             <h4 class="bookmark-chapter">{{ group }}</h4>
             <article
@@ -3109,7 +3142,7 @@ onBeforeUnmount(() => {
     </div>
     <div v-if="panel==='learning'" class="learning-tree-overlay" @click.self="closeOverlay">
       <button class="learning-tree-close" aria-label="关闭实验目录" @click="closeOverlay">×</button>
-      <LearningHub :section-id="sectionId" :initial-josephus="learningJosephus" @monty="openMontyFromLab" @paper="openPaperFromLab" />
+      <LearningHub :section-id="sectionId" :initial-josephus="learningJosephus" @monty="openMontyFromLab" @paper="openPaperFromLab" @experiment="openExperiment" />
     </div>
     <FloatingToolWindow v-if="panel && panel!=='learning' && panel!=='graph-experiment' && !(panel==='unit' && unitMode==='story')" :title="panelLabel" storage-key="activity-window" :direct-scroll="panel==='chapter-quiz'" mobile-fullscreen @close="closeOverlay">
       <section class="content-dialog movable-activity" :data-window="panel">

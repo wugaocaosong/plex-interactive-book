@@ -1,0 +1,13 @@
+.field-art.relay-art{background-position:right bottom}
+.st-bay{display:grid;grid-template-columns:repeat(var(--size),1fr);gap:1cqw;width:94%;margin-inline:auto}
+.st-bay b{display:grid;place-items:center;aspect-ratio:1;max-height:12cqh;border:1px solid var(--atlas-blue);background:var(--atlas-tint);border-radius:3px;box-shadow:inset 0 0 0 3px var(--atlas-paper),0 3px var(--atlas-line);font:600 5cqw Georgia}
+.st-bay .current{background:#f7d68c;color:#182943}
+.st-bay .vacant{border-style:dashed;background:none;opacity:.55}
+.st-memory{width:86%;display:grid;gap:1.5cqh}
+.st-memory>div{padding:1.5cqh 0;border:2px solid transparent;border-radius:5px}
+.st-memory .resident{border-color:#c89030}
+@media(prefers-reduced-motion:no-preference){
+.relay-right .fs-diagram path{stroke-dasharray:150;animation:relay-connect .4s ease-out}
+.st-bay .current{animation:fs-settle .3s ease-out}
+}
+@keyframes relay-connect{from{stroke-dashoffset:150}}

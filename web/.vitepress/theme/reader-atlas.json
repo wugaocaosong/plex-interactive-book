@@ -1,0 +1,3165 @@
+[
+  {
+    "name": "前言",
+    "sections": [
+      {
+        "id": "chapter_preface/about_the_book",
+        "title": "0.1 关于本书",
+        "block": "startmap-right"
+      },
+      {
+        "id": "chapter_preface/suggestions",
+        "title": "0.2 如何使用本书",
+        "block": "readkeys-right"
+      }
+    ],
+    "labs": []
+  },
+  {
+    "name": "初识算法",
+    "sections": [
+      {
+        "id": "chapter_introduction/algorithms_are_everywhere",
+        "title": "1.1 算法无处不在",
+        "block": "daily-letters"
+      },
+      {
+        "id": "chapter_introduction/what_is_dsa",
+        "title": "1.2 算法是什么",
+        "block": "rover-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "unit/monty/rules",
+        "kind": "专题",
+        "title": "任务规则：挑中豪车",
+        "key": ""
+      },
+      {
+        "id": "unit/monty/code-start",
+        "kind": "专题",
+        "title": "三轮之后：写下你的发现",
+        "key": ""
+      },
+      {
+        "id": "unit/monty/cases",
+        "kind": "专题",
+        "title": "枚举：把核心放在三个位置",
+        "key": ""
+      },
+      {
+        "id": "unit/monty/explain",
+        "kind": "专题",
+        "title": "解释：空门不是白白消失",
+        "key": ""
+      },
+      {
+        "id": "unit/monty/variables",
+        "kind": "专题",
+        "title": "Python 补学：变量与比较",
+        "key": ""
+      },
+      {
+        "id": "unit/monty/conditions",
+        "kind": "专题",
+        "title": "Python 补学：条件决定选择",
+        "key": ""
+      },
+      {
+        "id": "unit/monty/repeat",
+        "kind": "专题",
+        "title": "Python 补学：循环与随机选择",
+        "key": ""
+      },
+      {
+        "id": "unit/monty/single-run",
+        "kind": "专题",
+        "title": "运行一次：把选择写成程序",
+        "key": ""
+      },
+      {
+        "id": "unit/monty/compare",
+        "kind": "专题",
+        "title": "批量实验：频率会波动",
+        "key": ""
+      },
+      {
+        "id": "unit/monty/practice",
+        "kind": "专题",
+        "title": "编程任务：填空、修错、修改",
+        "key": ""
+      },
+      {
+        "id": "unit/monty/quiz",
+        "kind": "专题",
+        "title": "自测：解释比猜中更重要",
+        "key": ""
+      },
+      {
+        "id": "unit/monty/reflection",
+        "kind": "专题",
+        "title": "回顾：你的直觉发生了什么变化？",
+        "key": ""
+      },
+      {
+        "id": "chapter_introduction/algorithms_are_everywhere",
+        "kind": "互动",
+        "title": "整理卡牌",
+        "key": "blk-5bab4783b8b2ec1a"
+      },
+      {
+        "id": "chapter_introduction/algorithms_are_everywhere",
+        "kind": "互动",
+        "title": "硬币找零",
+        "key": "blk-92d327acb8c99140"
+      },
+      {
+        "id": "chapter_introduction/algorithms_are_everywhere",
+        "kind": "动画",
+        "title": "查字典步骤",
+        "key": "blk-7c645996d8c1be4c"
+      },
+      {
+        "id": "chapter_introduction/what_is_dsa",
+        "kind": "互动",
+        "title": "定位站点",
+        "key": "blk-87b71f6bfc0ef01a"
+      },
+      {
+        "id": "chapter_introduction/what_is_dsa",
+        "kind": "互动",
+        "title": "拼装电台",
+        "key": "blk-d75e8b037d9f08be"
+      }
+    ]
+  },
+  {
+    "name": "复杂度分析",
+    "sections": [
+      {
+        "id": "chapter_computational_complexity/performance_evaluation",
+        "title": "2.1 算法效率评估",
+        "block": "stars-right"
+      },
+      {
+        "id": "chapter_computational_complexity/iteration_and_recursion",
+        "title": "2.2 迭代与递归",
+        "block": "sumstack-right"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "title": "2.3 时间复杂度",
+        "block": "growth-right"
+      },
+      {
+        "id": "chapter_computational_complexity/space_complexity",
+        "title": "2.4 空间复杂度",
+        "block": "peak-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "chapter_computational_complexity/iteration_and_recursion",
+        "kind": "图解",
+        "title": "求和函数的流程框图",
+        "key": "blk-50cde6f02cf6c54c"
+      },
+      {
+        "id": "chapter_computational_complexity/iteration_and_recursion",
+        "kind": "图解",
+        "title": "嵌套循环的流程框图",
+        "key": "blk-65af3c549a15bd6d"
+      },
+      {
+        "id": "chapter_computational_complexity/iteration_and_recursion",
+        "kind": "图解",
+        "title": "求和函数的递归过程",
+        "key": "blk-b6bc481f3ab9a3b5"
+      },
+      {
+        "id": "chapter_computational_complexity/iteration_and_recursion",
+        "kind": "图解",
+        "title": "递归调用深度",
+        "key": "blk-6de2c56b26a4a550"
+      },
+      {
+        "id": "chapter_computational_complexity/iteration_and_recursion",
+        "kind": "图解",
+        "title": "尾递归过程",
+        "key": "blk-2e26ee526e4dd954"
+      },
+      {
+        "id": "chapter_computational_complexity/iteration_and_recursion",
+        "kind": "图解",
+        "title": "斐波那契数列的递归树",
+        "key": "blk-143c347ecec22085"
+      },
+      {
+        "id": "chapter_computational_complexity/iteration_and_recursion",
+        "kind": "示例",
+        "title": "2.2 迭代与递归 · for_loop",
+        "key": "0"
+      },
+      {
+        "id": "chapter_computational_complexity/iteration_and_recursion",
+        "kind": "示例",
+        "title": "2.2 迭代与递归 · while_loop",
+        "key": "1"
+      },
+      {
+        "id": "chapter_computational_complexity/iteration_and_recursion",
+        "kind": "示例",
+        "title": "2.2 迭代与递归 · while_loop_ii",
+        "key": "2"
+      },
+      {
+        "id": "chapter_computational_complexity/iteration_and_recursion",
+        "kind": "示例",
+        "title": "2.2 迭代与递归 · nested_for_loop",
+        "key": "3"
+      },
+      {
+        "id": "chapter_computational_complexity/iteration_and_recursion",
+        "kind": "示例",
+        "title": "2.2 迭代与递归 · recur",
+        "key": "4"
+      },
+      {
+        "id": "chapter_computational_complexity/iteration_and_recursion",
+        "kind": "示例",
+        "title": "2.2 迭代与递归 · tail_recur",
+        "key": "5"
+      },
+      {
+        "id": "chapter_computational_complexity/iteration_and_recursion",
+        "kind": "示例",
+        "title": "2.2 迭代与递归 · fib",
+        "key": "6"
+      },
+      {
+        "id": "chapter_computational_complexity/iteration_and_recursion",
+        "kind": "示例",
+        "title": "2.2 迭代与递归 · for_loop_recur",
+        "key": "7"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "图解",
+        "title": "算法 A、B 和 C 的时间增长趋势",
+        "key": "blk-b3f05cd4e2ca989d"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "图解",
+        "title": "函数的渐近上界",
+        "key": "blk-8a7ed55ea566dba2"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "图解",
+        "title": "常见的时间复杂度类型",
+        "key": "blk-7a61388432553820"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "图解",
+        "title": "常数阶、线性阶和平方阶的时间复杂度",
+        "key": "blk-d155081d1c5fc69a"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "图解",
+        "title": "指数阶的时间复杂度",
+        "key": "blk-a77fd2c8c84579f8"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "图解",
+        "title": "对数阶的时间复杂度",
+        "key": "blk-52bdb8fe14bf60d3"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "图解",
+        "title": "线性对数阶的时间复杂度",
+        "key": "blk-9a4737172cf51430"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "图解",
+        "title": "阶乘阶的时间复杂度",
+        "key": "blk-0841e5bf5895f835"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "示例",
+        "title": "2.3 时间复杂度 · constant",
+        "key": "0"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "示例",
+        "title": "2.3 时间复杂度 · linear",
+        "key": "1"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "示例",
+        "title": "2.3 时间复杂度 · array_traversal",
+        "key": "2"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "示例",
+        "title": "2.3 时间复杂度 · quadratic",
+        "key": "3"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "示例",
+        "title": "2.3 时间复杂度 · bubble_sort",
+        "key": "4"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "示例",
+        "title": "2.3 时间复杂度 · exponential",
+        "key": "5"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "示例",
+        "title": "2.3 时间复杂度 · exp_recur",
+        "key": "6"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "示例",
+        "title": "2.3 时间复杂度 · logarithmic",
+        "key": "7"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "示例",
+        "title": "2.3 时间复杂度 · log_recur",
+        "key": "8"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "示例",
+        "title": "2.3 时间复杂度 · linear_log_recur",
+        "key": "9"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "示例",
+        "title": "2.3 时间复杂度 · factorial_recur",
+        "key": "10"
+      },
+      {
+        "id": "chapter_computational_complexity/time_complexity",
+        "kind": "示例",
+        "title": "2.3 时间复杂度 · find_one",
+        "key": "11"
+      },
+      {
+        "id": "chapter_computational_complexity/space_complexity",
+        "kind": "图解",
+        "title": "算法使用的相关空间",
+        "key": "blk-aa13ccc59a693926"
+      },
+      {
+        "id": "chapter_computational_complexity/space_complexity",
+        "kind": "图解",
+        "title": "常见的空间复杂度类型",
+        "key": "blk-f0b4f2ec41e7de57"
+      },
+      {
+        "id": "chapter_computational_complexity/space_complexity",
+        "kind": "图解",
+        "title": "递归函数产生的线性阶空间复杂度",
+        "key": "blk-0c2aefa36ef228e6"
+      },
+      {
+        "id": "chapter_computational_complexity/space_complexity",
+        "kind": "图解",
+        "title": "递归函数产生的平方阶空间复杂度",
+        "key": "blk-b61d2fed11f2556a"
+      },
+      {
+        "id": "chapter_computational_complexity/space_complexity",
+        "kind": "图解",
+        "title": "满二叉树产生的指数阶空间复杂度",
+        "key": "blk-57a37b0727a865f1"
+      },
+      {
+        "id": "chapter_computational_complexity/space_complexity",
+        "kind": "示例",
+        "title": "2.4 空间复杂度 · constant",
+        "key": "0"
+      },
+      {
+        "id": "chapter_computational_complexity/space_complexity",
+        "kind": "示例",
+        "title": "2.4 空间复杂度 · linear",
+        "key": "1"
+      },
+      {
+        "id": "chapter_computational_complexity/space_complexity",
+        "kind": "示例",
+        "title": "2.4 空间复杂度 · linear_recur",
+        "key": "2"
+      },
+      {
+        "id": "chapter_computational_complexity/space_complexity",
+        "kind": "示例",
+        "title": "2.4 空间复杂度 · quadratic",
+        "key": "3"
+      },
+      {
+        "id": "chapter_computational_complexity/space_complexity",
+        "kind": "示例",
+        "title": "2.4 空间复杂度 · quadratic_recur",
+        "key": "4"
+      },
+      {
+        "id": "chapter_computational_complexity/space_complexity",
+        "kind": "示例",
+        "title": "2.4 空间复杂度 · build_tree",
+        "key": "5"
+      },
+      {
+        "id": "chapter_computational_complexity/exercises",
+        "kind": "示例",
+        "title": "2.6 练习 · sum_iter",
+        "key": "0"
+      },
+      {
+        "id": "chapter_computational_complexity/exercises",
+        "kind": "示例",
+        "title": "2.6 练习 · linear_loop",
+        "key": "1"
+      }
+    ]
+  },
+  {
+    "name": "数据结构",
+    "sections": [
+      {
+        "id": "chapter_data_structure/classification_of_data_structure",
+        "title": "3.1 数据结构分类",
+        "block": "dispatch-right"
+      },
+      {
+        "id": "chapter_data_structure/basic_data_types",
+        "title": "3.2 基本数据类型",
+        "block": "payload-right"
+      },
+      {
+        "id": "chapter_data_structure/number_encoding",
+        "title": "3.3 数字编码 *",
+        "block": "switches-right"
+      },
+      {
+        "id": "chapter_data_structure/character_encoding",
+        "title": "3.4 字符编码 *",
+        "block": "telegram-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "chapter_data_structure/classification_of_data_structure",
+        "kind": "图解",
+        "title": "线性数据结构与非线性数据结构",
+        "key": "blk-0ee6ac2fdbf61f4b"
+      },
+      {
+        "id": "chapter_data_structure/classification_of_data_structure",
+        "kind": "图解",
+        "title": "内存条、内存空间、内存地址",
+        "key": "blk-e3fe8308a430036a"
+      },
+      {
+        "id": "chapter_data_structure/classification_of_data_structure",
+        "kind": "图解",
+        "title": "连续空间存储与分散空间存储",
+        "key": "blk-06411c0e47b31ca6"
+      },
+      {
+        "id": "chapter_data_structure/number_encoding",
+        "kind": "图解",
+        "title": "原码、反码与补码之间的相互转换",
+        "key": "blk-943295d2547fd9d0"
+      },
+      {
+        "id": "chapter_data_structure/number_encoding",
+        "kind": "图解",
+        "title": "IEEE 754 标准下的 float 的计算示例",
+        "key": "blk-765243bec30b4bda"
+      },
+      {
+        "id": "chapter_data_structure/character_encoding",
+        "kind": "图解",
+        "title": "ASCII 码",
+        "key": "blk-7449c6ae5eb3f60b"
+      },
+      {
+        "id": "chapter_data_structure/character_encoding",
+        "kind": "图解",
+        "title": "Unicode 编码示例",
+        "key": "blk-c1cefacf5dc4df2d"
+      },
+      {
+        "id": "chapter_data_structure/character_encoding",
+        "kind": "图解",
+        "title": "UTF-8 编码示例",
+        "key": "blk-397b3b62d0294661"
+      }
+    ]
+  },
+  {
+    "name": "数组与链表",
+    "sections": [
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "title": "4.1 数组",
+        "block": "ai-practice-right"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/linked_list",
+        "title": "4.2 链表",
+        "block": "relay-right"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/list",
+        "title": "4.3 列表",
+        "block": "bay-right"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/ram_and_cache",
+        "title": "4.4 内存与缓存 *",
+        "block": "cacheline-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "互动",
+        "title": "移位方向",
+        "key": "ai-cargo-right"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "互动",
+        "title": "根据偏移求下标",
+        "key": "cargo-offset"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "互动",
+        "title": "数组扩容",
+        "key": "cargo-capacity"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "互动",
+        "title": "数组轨道",
+        "key": "ai-rail-right"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "互动",
+        "title": "追踪移动",
+        "key": "ai-trace-right"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "互动",
+        "title": "提示推演",
+        "key": "ai-hint-right"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "图解",
+        "title": "数组定义与存储方式",
+        "key": "blk-114ccd6f92554acc"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "图解",
+        "title": "数组元素的内存地址计算",
+        "key": "blk-ae060044abbf33b3"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "图解",
+        "title": "数组插入元素示例",
+        "key": "blk-cba806ffb70a654b"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "图解",
+        "title": "数组删除元素示例",
+        "key": "blk-7edc7e239881e17e"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "示例",
+        "title": "4.1 数组 · random_access",
+        "key": "0"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "示例",
+        "title": "4.1 数组 · insert",
+        "key": "1"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "示例",
+        "title": "4.1 数组 · remove",
+        "key": "2"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "示例",
+        "title": "4.1 数组 · traverse",
+        "key": "3"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "示例",
+        "title": "4.1 数组 · find",
+        "key": "4"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/array",
+        "kind": "示例",
+        "title": "4.1 数组 · extend",
+        "key": "5"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/linked_list",
+        "kind": "互动",
+        "title": "沿指针访问",
+        "key": "atlas-linked-trace"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/linked_list",
+        "kind": "图解",
+        "title": "链表定义与存储方式",
+        "key": "blk-d42866d48063b50c"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/linked_list",
+        "kind": "图解",
+        "title": "链表插入节点示例",
+        "key": "blk-5d87346be9751dc7"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/linked_list",
+        "kind": "图解",
+        "title": "链表删除节点",
+        "key": "blk-396ec1ac5f9cbc96"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/linked_list",
+        "kind": "图解",
+        "title": "常见链表种类",
+        "key": "blk-efb085434b1d8da3"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/linked_list",
+        "kind": "示例",
+        "title": "4.2 链表 · insert",
+        "key": "0"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/linked_list",
+        "kind": "示例",
+        "title": "4.2 链表 · remove",
+        "key": "1"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/linked_list",
+        "kind": "示例",
+        "title": "4.2 链表 · access",
+        "key": "2"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/linked_list",
+        "kind": "示例",
+        "title": "4.2 链表 · find",
+        "key": "3"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/list",
+        "kind": "示例",
+        "title": "4.3 列表 · my_list",
+        "key": "0"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/josephus-code",
+        "kind": "专题",
+        "title": "用 Python 找到留下的人",
+        "key": ""
+      },
+      {
+        "id": "chapter_array_and_linkedlist/ram_and_cache",
+        "kind": "图解",
+        "title": "计算机存储系统",
+        "key": "blk-dd53308582e74a4e"
+      },
+      {
+        "id": "chapter_array_and_linkedlist/ram_and_cache",
+        "kind": "图解",
+        "title": "硬盘、内存和缓存之间的数据流通",
+        "key": "blk-2f1126d438fd546a"
+      }
+    ]
+  },
+  {
+    "name": "栈与队列",
+    "sections": [
+      {
+        "id": "chapter_stack_and_queue/stack",
+        "title": "5.1 栈",
+        "block": "repair-right"
+      },
+      {
+        "id": "chapter_stack_and_queue/queue",
+        "title": "5.2 队列",
+        "block": "docking-right"
+      },
+      {
+        "id": "chapter_stack_and_queue/deque",
+        "title": "5.3 双向队列",
+        "block": "conveyor-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "chapter_stack_and_queue/stack",
+        "kind": "演示",
+        "title": "栈顶装载与卸载演示",
+        "key": "stack"
+      },
+      {
+        "id": "chapter_stack_and_queue/stack",
+        "kind": "动画",
+        "title": "基于链表实现栈的入栈出栈操作",
+        "key": "blk-df86df72b42c405c"
+      },
+      {
+        "id": "chapter_stack_and_queue/stack",
+        "kind": "动画",
+        "title": "基于数组实现栈的入栈出栈操作",
+        "key": "blk-677966846ac61d95"
+      },
+      {
+        "id": "chapter_stack_and_queue/stack",
+        "kind": "图解",
+        "title": "栈的先入后出规则",
+        "key": "blk-1189ae16eb7efccd"
+      },
+      {
+        "id": "chapter_stack_and_queue/stack",
+        "kind": "示例",
+        "title": "5.1 栈 · linkedlist_stack",
+        "key": "0"
+      },
+      {
+        "id": "chapter_stack_and_queue/stack",
+        "kind": "示例",
+        "title": "5.1 栈 · array_stack",
+        "key": "1"
+      },
+      {
+        "id": "chapter_stack_and_queue/queue",
+        "kind": "演示",
+        "title": "队列舱顺序放行演示",
+        "key": "queue"
+      },
+      {
+        "id": "chapter_stack_and_queue/queue",
+        "kind": "动画",
+        "title": "基于链表实现队列的入队出队操作",
+        "key": "blk-93cf0aa99ac3fff2"
+      },
+      {
+        "id": "chapter_stack_and_queue/queue",
+        "kind": "动画",
+        "title": "基于数组实现队列的入队出队操作",
+        "key": "blk-ee29925be10ae9e3"
+      },
+      {
+        "id": "chapter_stack_and_queue/queue",
+        "kind": "图解",
+        "title": "队列的先入先出规则",
+        "key": "blk-6df697eadb20afe2"
+      },
+      {
+        "id": "chapter_stack_and_queue/queue",
+        "kind": "示例",
+        "title": "5.2 队列 · linkedlist_queue",
+        "key": "0"
+      },
+      {
+        "id": "chapter_stack_and_queue/queue",
+        "kind": "示例",
+        "title": "5.2 队列 · array_queue",
+        "key": "1"
+      },
+      {
+        "id": "chapter_stack_and_queue/deque",
+        "kind": "演示",
+        "title": "双端舱门调度演示",
+        "key": "deque"
+      },
+      {
+        "id": "chapter_stack_and_queue/deque",
+        "kind": "动画",
+        "title": "基于链表实现双向队列的入队出队操作",
+        "key": "blk-499db53b5bd904ba"
+      },
+      {
+        "id": "chapter_stack_and_queue/deque",
+        "kind": "动画",
+        "title": "基于数组实现双向队列的入队出队操作",
+        "key": "blk-98fc0dda220755c7"
+      },
+      {
+        "id": "chapter_stack_and_queue/deque",
+        "kind": "图解",
+        "title": "双向队列的操作",
+        "key": "blk-158ff0b384ea24c6"
+      },
+      {
+        "id": "chapter_stack_and_queue/deque",
+        "kind": "示例",
+        "title": "5.3 双向队列 · linkedlist_deque",
+        "key": "0"
+      },
+      {
+        "id": "chapter_stack_and_queue/deque",
+        "kind": "示例",
+        "title": "5.3 双向队列 · array_deque",
+        "key": "1"
+      }
+    ]
+  },
+  {
+    "name": "哈希表",
+    "sections": [
+      {
+        "id": "chapter_hashing/hash_map",
+        "title": "6.1 哈希表",
+        "block": "rehash-right"
+      },
+      {
+        "id": "chapter_hashing/hash_collision",
+        "title": "6.2 哈希冲突",
+        "block": "tombstone-right"
+      },
+      {
+        "id": "chapter_hashing/hash_algorithm",
+        "title": "6.3 哈希算法",
+        "block": "bucketline-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "chapter_hashing/hash_map",
+        "kind": "演示",
+        "title": "信标编号入槽演示",
+        "key": "hash"
+      },
+      {
+        "id": "chapter_hashing/hash_map",
+        "kind": "图解",
+        "title": "哈希表的抽象表示",
+        "key": "blk-d0d72bbf90e48f41"
+      },
+      {
+        "id": "chapter_hashing/hash_map",
+        "kind": "图解",
+        "title": "哈希函数工作原理",
+        "key": "blk-3404112ab9100614"
+      },
+      {
+        "id": "chapter_hashing/hash_map",
+        "kind": "图解",
+        "title": "哈希冲突示例",
+        "key": "blk-39a401cdc3d9a53a"
+      },
+      {
+        "id": "chapter_hashing/hash_map",
+        "kind": "图解",
+        "title": "哈希表扩容",
+        "key": "blk-8b56d3aa113d885d"
+      },
+      {
+        "id": "chapter_hashing/hash_map",
+        "kind": "示例",
+        "title": "6.1 哈希表 · array_hash_map",
+        "key": "0"
+      },
+      {
+        "id": "chapter_hashing/hash_collision",
+        "kind": "演示",
+        "title": "哈希冲突处理演示",
+        "key": "hash"
+      },
+      {
+        "id": "chapter_hashing/hash_collision",
+        "kind": "图解",
+        "title": "链式地址哈希表",
+        "key": "blk-92eb5f24f0631e0b"
+      },
+      {
+        "id": "chapter_hashing/hash_collision",
+        "kind": "图解",
+        "title": "开放寻址（线性探测）哈希表的键值对分布",
+        "key": "blk-74c1d50a879a9573"
+      },
+      {
+        "id": "chapter_hashing/hash_collision",
+        "kind": "图解",
+        "title": "在开放寻址中删除元素导致的查询问题",
+        "key": "blk-498d419a2dd82fd8"
+      },
+      {
+        "id": "chapter_hashing/hash_collision",
+        "kind": "示例",
+        "title": "6.2 哈希冲突 · hash_map_chaining",
+        "key": "0"
+      },
+      {
+        "id": "chapter_hashing/hash_collision",
+        "kind": "示例",
+        "title": "6.2 哈希冲突 · hash_map_open_addressing",
+        "key": "1"
+      },
+      {
+        "id": "chapter_hashing/hash_algorithm",
+        "kind": "图解",
+        "title": "哈希冲突的最佳情况与最差情况",
+        "key": "blk-8e7bd65ed073b40c"
+      },
+      {
+        "id": "chapter_hashing/hash_algorithm",
+        "kind": "示例",
+        "title": "6.3 哈希算法 · rot_hash",
+        "key": "0"
+      }
+    ]
+  },
+  {
+    "name": "树",
+    "sections": [
+      {
+        "id": "chapter_tree/binary_tree",
+        "title": "7.1 二叉树",
+        "block": "leafhunt-right"
+      },
+      {
+        "id": "chapter_tree/binary_tree_traversal",
+        "title": "7.2 二叉树遍历",
+        "block": "orbit-right"
+      },
+      {
+        "id": "chapter_tree/array_representation_of_tree",
+        "title": "7.3 二叉树数组表示",
+        "block": "treeindex-right"
+      },
+      {
+        "id": "chapter_tree/binary_search_tree",
+        "title": "7.4 二叉搜索树",
+        "block": "bstpath-right"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "title": "7.5 AVL 树 *",
+        "block": "balance-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "chapter_tree/binary_tree",
+        "kind": "图解",
+        "title": "父节点、子节点、子树",
+        "key": "blk-caf8d6520661a379"
+      },
+      {
+        "id": "chapter_tree/binary_tree",
+        "kind": "图解",
+        "title": "二叉树的常用术语",
+        "key": "blk-cebf8ed2170830d7"
+      },
+      {
+        "id": "chapter_tree/binary_tree",
+        "kind": "图解",
+        "title": "在二叉树中插入与删除节点",
+        "key": "blk-187764a54ddb1662"
+      },
+      {
+        "id": "chapter_tree/binary_tree",
+        "kind": "图解",
+        "title": "完美二叉树",
+        "key": "blk-c38c40db38e79d0a"
+      },
+      {
+        "id": "chapter_tree/binary_tree",
+        "kind": "图解",
+        "title": "完全二叉树",
+        "key": "blk-ab1216438dbec36e"
+      },
+      {
+        "id": "chapter_tree/binary_tree",
+        "kind": "图解",
+        "title": "完满二叉树",
+        "key": "blk-86728ccacb4c572e"
+      },
+      {
+        "id": "chapter_tree/binary_tree",
+        "kind": "图解",
+        "title": "平衡二叉树",
+        "key": "blk-988cb78ef065330e"
+      },
+      {
+        "id": "chapter_tree/binary_tree",
+        "kind": "图解",
+        "title": "二叉树的最佳结构与最差结构",
+        "key": "blk-9255c1628ab1ec63"
+      },
+      {
+        "id": "chapter_tree/binary_tree_traversal",
+        "kind": "演示",
+        "title": "巡检机器人遍历树站演示",
+        "key": "traversal"
+      },
+      {
+        "id": "chapter_tree/binary_tree_traversal",
+        "kind": "动画",
+        "title": "前序遍历的递归过程",
+        "key": "blk-c07e43affa21e1f5"
+      },
+      {
+        "id": "chapter_tree/binary_tree_traversal",
+        "kind": "图解",
+        "title": "二叉树的层序遍历",
+        "key": "blk-891d24378bc57f83"
+      },
+      {
+        "id": "chapter_tree/binary_tree_traversal",
+        "kind": "图解",
+        "title": "二叉搜索树的前序、中序、后序遍历",
+        "key": "blk-24a7f07da15b30c4"
+      },
+      {
+        "id": "chapter_tree/binary_tree_traversal",
+        "kind": "示例",
+        "title": "7.2 二叉树遍历 · level_order",
+        "key": "0"
+      },
+      {
+        "id": "chapter_tree/binary_tree_traversal",
+        "kind": "示例",
+        "title": "7.2 二叉树遍历 · post_order",
+        "key": "1"
+      },
+      {
+        "id": "chapter_tree/array_representation_of_tree",
+        "kind": "图解",
+        "title": "完美二叉树的数组表示",
+        "key": "blk-75b2ffcf6cfe8ce9"
+      },
+      {
+        "id": "chapter_tree/array_representation_of_tree",
+        "kind": "图解",
+        "title": "层序遍历序列对应多种二叉树可能性",
+        "key": "blk-975d3facb3b97c96"
+      },
+      {
+        "id": "chapter_tree/array_representation_of_tree",
+        "kind": "图解",
+        "title": "任意类型二叉树的数组表示",
+        "key": "blk-52a6c3bc343e59d6"
+      },
+      {
+        "id": "chapter_tree/array_representation_of_tree",
+        "kind": "图解",
+        "title": "完全二叉树的数组表示",
+        "key": "blk-71454aefab2d8a05"
+      },
+      {
+        "id": "chapter_tree/array_representation_of_tree",
+        "kind": "示例",
+        "title": "7.3 二叉树数组表示 · array_binary_tree",
+        "key": "0"
+      },
+      {
+        "id": "chapter_tree/binary_search_tree",
+        "kind": "动画",
+        "title": "二叉搜索树查找节点示例",
+        "key": "blk-5f3570b44235dda8"
+      },
+      {
+        "id": "chapter_tree/binary_search_tree",
+        "kind": "动画",
+        "title": "在二叉搜索树中删除节点（度为 2 ）",
+        "key": "blk-c3ee077023775e7b"
+      },
+      {
+        "id": "chapter_tree/binary_search_tree",
+        "kind": "图解",
+        "title": "二叉搜索树",
+        "key": "blk-6b5c90c7dace2ab6"
+      },
+      {
+        "id": "chapter_tree/binary_search_tree",
+        "kind": "图解",
+        "title": "在二叉搜索树中插入节点",
+        "key": "blk-75cab35171253933"
+      },
+      {
+        "id": "chapter_tree/binary_search_tree",
+        "kind": "图解",
+        "title": "在二叉搜索树中删除节点（度为 0 ）",
+        "key": "blk-4b75765fb15a89fa"
+      },
+      {
+        "id": "chapter_tree/binary_search_tree",
+        "kind": "图解",
+        "title": "在二叉搜索树中删除节点（度为 1 ）",
+        "key": "blk-b5260c6a2f6d002c"
+      },
+      {
+        "id": "chapter_tree/binary_search_tree",
+        "kind": "图解",
+        "title": "二叉搜索树的中序遍历序列",
+        "key": "blk-c349518586a46b70"
+      },
+      {
+        "id": "chapter_tree/binary_search_tree",
+        "kind": "图解",
+        "title": "二叉搜索树退化",
+        "key": "blk-8a353c8bf069c556"
+      },
+      {
+        "id": "chapter_tree/binary_search_tree",
+        "kind": "示例",
+        "title": "7.4 二叉搜索树 · search",
+        "key": "0"
+      },
+      {
+        "id": "chapter_tree/binary_search_tree",
+        "kind": "示例",
+        "title": "7.4 二叉搜索树 · insert",
+        "key": "1"
+      },
+      {
+        "id": "chapter_tree/binary_search_tree",
+        "kind": "示例",
+        "title": "7.4 二叉搜索树 · remove",
+        "key": "2"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "动画",
+        "title": "右旋操作步骤",
+        "key": "blk-b47773f29d4ece01"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "图解",
+        "title": "AVL 树在删除节点后发生退化",
+        "key": "blk-ba752a7d6ad8a291"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "图解",
+        "title": "AVL 树在插入节点后发生退化",
+        "key": "blk-43507f8b9c2fe648"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "图解",
+        "title": "有 grand_child 的右旋操作",
+        "key": "blk-a8cd11c8232d828f"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "图解",
+        "title": "左旋操作",
+        "key": "blk-655c0f245e254dcc"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "图解",
+        "title": "有 grand_child 的左旋操作",
+        "key": "blk-267bdc495e4741d4"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "图解",
+        "title": "先左旋后右旋",
+        "key": "blk-601dab1c33e5fe24"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "图解",
+        "title": "先右旋后左旋",
+        "key": "blk-0e76cee9f74a0e6e"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "图解",
+        "title": "AVL 树的四种旋转情况",
+        "key": "blk-e72c411ef028dc81"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "示例",
+        "title": "7.5 AVL 树 * · update_height",
+        "key": "0"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "示例",
+        "title": "7.5 AVL 树 * · balance_factor",
+        "key": "1"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "示例",
+        "title": "7.5 AVL 树 * · right_rotate",
+        "key": "2"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "示例",
+        "title": "7.5 AVL 树 * · left_rotate",
+        "key": "3"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "示例",
+        "title": "7.5 AVL 树 * · rotate",
+        "key": "4"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "示例",
+        "title": "7.5 AVL 树 * · insert_helper",
+        "key": "5"
+      },
+      {
+        "id": "chapter_tree/avl_tree",
+        "kind": "示例",
+        "title": "7.5 AVL 树 * · remove_helper",
+        "key": "6"
+      }
+    ]
+  },
+  {
+    "name": "堆",
+    "sections": [
+      {
+        "id": "chapter_heap/heap",
+        "title": "8.1 堆",
+        "block": "uplink-right"
+      },
+      {
+        "id": "chapter_heap/build_heap",
+        "title": "8.2 建堆操作",
+        "block": "sift-right"
+      },
+      {
+        "id": "chapter_heap/top_k",
+        "title": "8.3 Top-k 问题",
+        "block": "spectrum-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "chapter_heap/heap",
+        "kind": "演示",
+        "title": "优先级调度堆演示",
+        "key": "heap"
+      },
+      {
+        "id": "chapter_heap/heap",
+        "kind": "动画",
+        "title": "元素入堆步骤",
+        "key": "blk-c109ff4b51fd686e"
+      },
+      {
+        "id": "chapter_heap/heap",
+        "kind": "动画",
+        "title": "堆顶元素出堆步骤",
+        "key": "blk-0f386bd6cafddec0"
+      },
+      {
+        "id": "chapter_heap/heap",
+        "kind": "图解",
+        "title": "小顶堆与大顶堆",
+        "key": "blk-45bb13e21087305b"
+      },
+      {
+        "id": "chapter_heap/heap",
+        "kind": "图解",
+        "title": "堆的表示与存储",
+        "key": "blk-70475c07d1cf70c9"
+      },
+      {
+        "id": "chapter_heap/heap",
+        "kind": "示例",
+        "title": "8.1 堆 · parent",
+        "key": "0"
+      },
+      {
+        "id": "chapter_heap/heap",
+        "kind": "示例",
+        "title": "8.1 堆 · peek",
+        "key": "1"
+      },
+      {
+        "id": "chapter_heap/heap",
+        "kind": "示例",
+        "title": "8.1 堆 · sift_up",
+        "key": "2"
+      },
+      {
+        "id": "chapter_heap/heap",
+        "kind": "示例",
+        "title": "8.1 堆 · sift_down",
+        "key": "3"
+      },
+      {
+        "id": "chapter_heap/build_heap",
+        "kind": "演示",
+        "title": "从底向上建堆演示",
+        "key": "heap"
+      },
+      {
+        "id": "chapter_heap/build_heap",
+        "kind": "图解",
+        "title": "完美二叉树的各层节点数量",
+        "key": "blk-24ebbde4fbe19619"
+      },
+      {
+        "id": "chapter_heap/build_heap",
+        "kind": "示例",
+        "title": "8.2 建堆操作 · __init__",
+        "key": "0"
+      },
+      {
+        "id": "chapter_heap/top_k",
+        "kind": "动画",
+        "title": "基于堆寻找最大的 k 个元素",
+        "key": "blk-0af810ad34623e66"
+      },
+      {
+        "id": "chapter_heap/top_k",
+        "kind": "图解",
+        "title": "遍历寻找最大的 k 个元素",
+        "key": "blk-c799b21c338d231a"
+      },
+      {
+        "id": "chapter_heap/top_k",
+        "kind": "图解",
+        "title": "排序寻找最大的 k 个元素",
+        "key": "blk-8d7e0f03125527b8"
+      },
+      {
+        "id": "chapter_heap/top_k",
+        "kind": "示例",
+        "title": "8.3 Top-k 问题 · top_k_heap",
+        "key": "0"
+      }
+    ]
+  },
+  {
+    "name": "图",
+    "sections": [
+      {
+        "id": "chapter_graph/graph",
+        "title": "9.1 图",
+        "block": "skymatrix-right"
+      },
+      {
+        "id": "chapter_graph/graph_operations",
+        "title": "9.2 图基础操作",
+        "block": "skyedit-right"
+      },
+      {
+        "id": "chapter_graph/graph_traversal",
+        "title": "9.3 图的遍历",
+        "block": "skywalk-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "chapter_graph/graph",
+        "kind": "图解",
+        "title": "图",
+        "key": "blk-157a9f3fdf4d8540"
+      },
+      {
+        "id": "chapter_graph/graph",
+        "kind": "图解",
+        "title": "链表、树、图之间的关系",
+        "key": "blk-c08a6c7116eeaeb8"
+      },
+      {
+        "id": "chapter_graph/graph",
+        "kind": "图解",
+        "title": "有向图与无向图",
+        "key": "blk-1ce2e5c37e51ed1d"
+      },
+      {
+        "id": "chapter_graph/graph",
+        "kind": "图解",
+        "title": "连通图与非连通图",
+        "key": "blk-29c1ae665b5b9a1f"
+      },
+      {
+        "id": "chapter_graph/graph",
+        "kind": "图解",
+        "title": "有权图与无权图",
+        "key": "blk-fcc687192b691c22"
+      },
+      {
+        "id": "chapter_graph/graph",
+        "kind": "图解",
+        "title": "图的邻接矩阵表示",
+        "key": "blk-4dd36a3538633de5"
+      },
+      {
+        "id": "chapter_graph/graph",
+        "kind": "图解",
+        "title": "图的邻接表表示",
+        "key": "blk-22be3c8c501b542c"
+      },
+      {
+        "id": "chapter_graph/graph_operations",
+        "kind": "动画",
+        "title": "图解步骤 1 / 5 · 邻接矩阵的初始化、增删边、增删顶点",
+        "key": "blk-0f806c9544f1aaf8"
+      },
+      {
+        "id": "chapter_graph/graph_operations",
+        "kind": "动画",
+        "title": "图解步骤 1 / 5 · 邻接表的初始化、增删边、增删顶点",
+        "key": "blk-e0f967c1ee98a3a9"
+      },
+      {
+        "id": "chapter_graph/graph_operations",
+        "kind": "示例",
+        "title": "9.2 图基础操作 · graph_adjacency_matrix",
+        "key": "0"
+      },
+      {
+        "id": "chapter_graph/graph_operations",
+        "kind": "示例",
+        "title": "9.2 图基础操作 · graph_adjacency_list",
+        "key": "1"
+      },
+      {
+        "id": "chapter_graph/graph_traversal",
+        "kind": "动画",
+        "title": "图解步骤 1 / 11 · 图的广度优先遍历步骤",
+        "key": "blk-ef70d1bc808c3261"
+      },
+      {
+        "id": "chapter_graph/graph_traversal",
+        "kind": "动画",
+        "title": "图解步骤 1 / 11 · 图的深度优先遍历步骤",
+        "key": "blk-57f264137fbeedf2"
+      },
+      {
+        "id": "chapter_graph/graph_traversal",
+        "kind": "图解",
+        "title": "图的广度优先遍历",
+        "key": "blk-15b0ed3e6ee817ca"
+      },
+      {
+        "id": "chapter_graph/graph_traversal",
+        "kind": "图解",
+        "title": "图的深度优先遍历",
+        "key": "blk-1839a01a87077a0b"
+      },
+      {
+        "id": "chapter_graph/graph_traversal",
+        "kind": "示例",
+        "title": "9.3 图的遍历 · graph_bfs",
+        "key": "0"
+      },
+      {
+        "id": "chapter_graph/graph_traversal",
+        "kind": "示例",
+        "title": "9.3 图的遍历 · graph_dfs",
+        "key": "1"
+      },
+      {
+        "id": "unit/lab/index",
+        "kind": "专题",
+        "title": "实验导览　从一张地图开始",
+        "key": ""
+      },
+      {
+        "id": "unit/lab/index",
+        "kind": "示例",
+        "title": "实验导览 从一张地图开始 · route_planner.py",
+        "key": "0"
+      },
+      {
+        "id": "unit/lab/graph",
+        "kind": "专题",
+        "title": "实验一　建图：把航线写成两张表",
+        "key": ""
+      },
+      {
+        "id": "unit/lab/graph",
+        "kind": "示例",
+        "title": "实验一 建图：把航线写成两张表 · route_planner.py",
+        "key": "0"
+      },
+      {
+        "id": "unit/lab/graph",
+        "kind": "示例",
+        "title": "实验一 建图：把航线写成两张表 · lab-graph-b1.py",
+        "key": "1"
+      },
+      {
+        "id": "unit/lab/graph",
+        "kind": "示例",
+        "title": "实验一 建图：把航线写成两张表 · lab-graph-b2.py",
+        "key": "2"
+      },
+      {
+        "id": "unit/lab/graph",
+        "kind": "示例",
+        "title": "实验一 建图：把航线写成两张表 · lab-graph-a1.py",
+        "key": "3"
+      },
+      {
+        "id": "unit/lab/graph",
+        "kind": "示例",
+        "title": "实验一 建图：把航线写成两张表 · lab-graph-c1.py",
+        "key": "4"
+      },
+      {
+        "id": "unit/lab/traversal",
+        "kind": "专题",
+        "title": "实验二　遍历：最少几跳能到",
+        "key": ""
+      },
+      {
+        "id": "unit/lab/traversal",
+        "kind": "示例",
+        "title": "实验二 遍历：最少几跳能到 · route_planner.py",
+        "key": "0"
+      },
+      {
+        "id": "unit/lab/traversal",
+        "kind": "示例",
+        "title": "实验二 遍历：最少几跳能到 · lab-traversal-b1.py",
+        "key": "1"
+      },
+      {
+        "id": "unit/lab/traversal",
+        "kind": "示例",
+        "title": "实验二 遍历：最少几跳能到 · lab-traversal-a1.py",
+        "key": "2"
+      },
+      {
+        "id": "unit/lab/traversal",
+        "kind": "示例",
+        "title": "实验二 遍历：最少几跳能到 · lab-traversal-c1.py",
+        "key": "3"
+      },
+      {
+        "id": "unit/lab/sort-search",
+        "kind": "专题",
+        "title": "实验三　排序与检索：先理牌，再抽牌",
+        "key": ""
+      },
+      {
+        "id": "unit/lab/sort-search",
+        "kind": "示例",
+        "title": "实验三 排序与检索：先理牌，再抽牌 · route_planner.py",
+        "key": "0"
+      },
+      {
+        "id": "unit/lab/sort-search",
+        "kind": "示例",
+        "title": "实验三 排序与检索：先理牌，再抽牌 · lab-sort-b1.py",
+        "key": "1"
+      },
+      {
+        "id": "unit/lab/sort-search",
+        "kind": "示例",
+        "title": "实验三 排序与检索：先理牌，再抽牌 · lab-sort-b2.py",
+        "key": "2"
+      },
+      {
+        "id": "unit/lab/sort-search",
+        "kind": "示例",
+        "title": "实验三 排序与检索：先理牌，再抽牌 · lab-sort-a1.py",
+        "key": "3"
+      },
+      {
+        "id": "unit/lab/sort-search",
+        "kind": "示例",
+        "title": "实验三 排序与检索：先理牌，再抽牌 · lab-sort-c1.py",
+        "key": "4"
+      },
+      {
+        "id": "unit/lab/dispatch",
+        "kind": "专题",
+        "title": "实验四　综合调度：谁先送、怎么送",
+        "key": ""
+      },
+      {
+        "id": "unit/lab/dispatch",
+        "kind": "示例",
+        "title": "实验四 综合调度：谁先送、怎么送 · route_planner.py",
+        "key": "0"
+      },
+      {
+        "id": "unit/lab/dispatch",
+        "kind": "示例",
+        "title": "实验四 综合调度：谁先送、怎么送 · lab-dispatch-b1.py",
+        "key": "1"
+      },
+      {
+        "id": "unit/lab/dispatch",
+        "kind": "示例",
+        "title": "实验四 综合调度：谁先送、怎么送 · lab-dispatch-a1.py",
+        "key": "2"
+      },
+      {
+        "id": "unit/lab/dispatch",
+        "kind": "示例",
+        "title": "实验四 综合调度：谁先送、怎么送 · lab-dispatch-c1.py",
+        "key": "3"
+      },
+      {
+        "id": "unit/lab/report",
+        "kind": "专题",
+        "title": "实验报告　对照、反思与延伸",
+        "key": ""
+      },
+      {
+        "id": "unit/lab/report",
+        "kind": "示例",
+        "title": "实验报告 对照、反思与延伸 · route_planner.py",
+        "key": "0"
+      },
+      {
+        "id": "unit/lab/report",
+        "kind": "示例",
+        "title": "实验报告 对照、反思与延伸 · lab-report-full.py",
+        "key": "1"
+      }
+    ]
+  },
+  {
+    "name": "搜索",
+    "sections": [
+      {
+        "id": "chapter_searching/binary_search",
+        "title": "10.1 二分查找",
+        "block": "bs-fold-right"
+      },
+      {
+        "id": "chapter_searching/binary_search_insertion",
+        "title": "10.2 二分查找插入点",
+        "block": "lowerpoint-right"
+      },
+      {
+        "id": "chapter_searching/binary_search_edge",
+        "title": "10.3 二分查找边界",
+        "block": "limits-right"
+      },
+      {
+        "id": "chapter_searching/replace_linear_by_hashing",
+        "title": "10.4 哈希优化策略",
+        "block": "twostars-right"
+      },
+      {
+        "id": "chapter_searching/searching_algorithm_revisited",
+        "title": "10.5 重识搜索算法",
+        "block": "choosefind-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "chapter_searching/binary_search",
+        "kind": "互动",
+        "title": "星标折叠",
+        "key": "handbook-binary-fold"
+      },
+      {
+        "id": "chapter_searching/binary_search",
+        "kind": "互动",
+        "title": "预测中点",
+        "key": "bs-sky-right"
+      },
+      {
+        "id": "chapter_searching/binary_search",
+        "kind": "互动",
+        "title": "区间追踪",
+        "key": "bs-trace-right"
+      },
+      {
+        "id": "chapter_searching/binary_search",
+        "kind": "互动",
+        "title": "查找比较",
+        "key": "bs-compare-right"
+      },
+      {
+        "id": "chapter_searching/binary_search",
+        "kind": "互动",
+        "title": "代码单步",
+        "key": "bs-code-right"
+      },
+      {
+        "id": "chapter_searching/binary_search",
+        "kind": "互动",
+        "title": "独立挑战",
+        "key": "bs-night-right"
+      },
+      {
+        "id": "chapter_searching/binary_search",
+        "kind": "专题",
+        "title": "二分查找 · 交互练习",
+        "key": "activity"
+      },
+      {
+        "id": "chapter_searching/binary_search",
+        "kind": "动画",
+        "title": "图解步骤 1 / 7 · 二分查找流程",
+        "key": "blk-25340ddf400b80a8"
+      },
+      {
+        "id": "chapter_searching/binary_search",
+        "kind": "图解",
+        "title": "搜索",
+        "key": "blk-e6b1e401f84d127a"
+      },
+      {
+        "id": "chapter_searching/binary_search",
+        "kind": "图解",
+        "title": "二分查找示例数据",
+        "key": "blk-2c7355adedb51bdd"
+      },
+      {
+        "id": "chapter_searching/binary_search",
+        "kind": "图解",
+        "title": "两种区间定义",
+        "key": "blk-4dacbcfa4093cfe0"
+      },
+      {
+        "id": "chapter_searching/binary_search",
+        "kind": "示例",
+        "title": "10.1 二分查找 · binary_search",
+        "key": "0"
+      },
+      {
+        "id": "chapter_searching/binary_search",
+        "kind": "示例",
+        "title": "10.1 二分查找 · binary_search_lcro",
+        "key": "1"
+      },
+      {
+        "id": "chapter_searching/binary_search_insertion",
+        "kind": "动画",
+        "title": "图解步骤 1 / 8 · 二分查找重复元素的插入点的步骤",
+        "key": "blk-6e850b5478e3770f"
+      },
+      {
+        "id": "chapter_searching/binary_search_insertion",
+        "kind": "图解",
+        "title": "二分查找插入点示例数据",
+        "key": "blk-0faf1857cec3623f"
+      },
+      {
+        "id": "chapter_searching/binary_search_insertion",
+        "kind": "图解",
+        "title": "线性查找重复元素的插入点",
+        "key": "blk-1ad74d4286693337"
+      },
+      {
+        "id": "chapter_searching/binary_search_insertion",
+        "kind": "示例",
+        "title": "10.2 二分查找插入点 · binary_search_insertion_simple",
+        "key": "0"
+      },
+      {
+        "id": "chapter_searching/binary_search_insertion",
+        "kind": "示例",
+        "title": "10.2 二分查找插入点 · binary_search_insertion",
+        "key": "1"
+      },
+      {
+        "id": "chapter_searching/binary_search_edge",
+        "kind": "图解",
+        "title": "将查找右边界转化为查找左边界",
+        "key": "blk-e71324699d9a8f40"
+      },
+      {
+        "id": "chapter_searching/binary_search_edge",
+        "kind": "图解",
+        "title": "将查找边界转化为查找元素",
+        "key": "blk-64ae8043ee7827b7"
+      },
+      {
+        "id": "chapter_searching/binary_search_edge",
+        "kind": "示例",
+        "title": "10.3 二分查找边界 · binary_search_left_edge",
+        "key": "0"
+      },
+      {
+        "id": "chapter_searching/binary_search_edge",
+        "kind": "示例",
+        "title": "10.3 二分查找边界 · binary_search_right_edge",
+        "key": "1"
+      },
+      {
+        "id": "chapter_searching/replace_linear_by_hashing",
+        "kind": "动画",
+        "title": "图解步骤 1 / 3 · 辅助哈希表求解两数之和",
+        "key": "blk-6c07b72625dd673f"
+      },
+      {
+        "id": "chapter_searching/replace_linear_by_hashing",
+        "kind": "图解",
+        "title": "线性查找求解两数之和",
+        "key": "blk-d1ebe259fa476b71"
+      },
+      {
+        "id": "chapter_searching/replace_linear_by_hashing",
+        "kind": "示例",
+        "title": "10.4 哈希优化策略 · two_sum_brute_force",
+        "key": "0"
+      },
+      {
+        "id": "chapter_searching/replace_linear_by_hashing",
+        "kind": "示例",
+        "title": "10.4 哈希优化策略 · two_sum_hash_table",
+        "key": "1"
+      },
+      {
+        "id": "chapter_searching/searching_algorithm_revisited",
+        "kind": "图解",
+        "title": "多种搜索策略",
+        "key": "blk-dd17530fa8bf84ad"
+      }
+    ]
+  },
+  {
+    "name": "排序",
+    "sections": [
+      {
+        "id": "chapter_sorting/sorting_algorithm",
+        "title": "11.1 排序算法",
+        "block": "stability-right"
+      },
+      {
+        "id": "chapter_sorting/selection_sort",
+        "title": "11.2 选择排序",
+        "block": "minimum-right"
+      },
+      {
+        "id": "chapter_sorting/bubble_sort",
+        "title": "11.3 冒泡排序",
+        "block": "adjacent-right"
+      },
+      {
+        "id": "chapter_sorting/insertion_sort",
+        "title": "11.4 插入排序",
+        "block": "insertbox-right"
+      },
+      {
+        "id": "chapter_sorting/quick_sort",
+        "title": "11.5 快速排序",
+        "block": "pivot-right"
+      },
+      {
+        "id": "chapter_sorting/merge_sort",
+        "title": "11.6 归并排序",
+        "block": "tworails-right"
+      },
+      {
+        "id": "chapter_sorting/heap_sort",
+        "title": "11.7 堆排序",
+        "block": "heapend-right"
+      },
+      {
+        "id": "chapter_sorting/bucket_sort",
+        "title": "11.8 桶排序",
+        "block": "bins-right"
+      },
+      {
+        "id": "chapter_sorting/counting_sort",
+        "title": "11.9 计数排序",
+        "block": "tally-right"
+      },
+      {
+        "id": "chapter_sorting/radix_sort",
+        "title": "11.10 基数排序",
+        "block": "digits-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "chapter_sorting/sorting_algorithm",
+        "kind": "图解",
+        "title": "排序",
+        "key": "blk-a1787f7f8fb855ad"
+      },
+      {
+        "id": "chapter_sorting/sorting_algorithm",
+        "kind": "图解",
+        "title": "数据类型和判断规则示例",
+        "key": "blk-4f575a20e347ba8e"
+      },
+      {
+        "id": "chapter_sorting/selection_sort",
+        "kind": "动画",
+        "title": "图解步骤 1 / 11 · 选择排序步骤",
+        "key": "blk-6d0811b40becbafc"
+      },
+      {
+        "id": "chapter_sorting/selection_sort",
+        "kind": "图解",
+        "title": "选择排序非稳定示例",
+        "key": "blk-1f88d0cbf5c89671"
+      },
+      {
+        "id": "chapter_sorting/selection_sort",
+        "kind": "示例",
+        "title": "11.2 选择排序 · selection_sort",
+        "key": "0"
+      },
+      {
+        "id": "chapter_sorting/bubble_sort",
+        "kind": "动画",
+        "title": "图解步骤 1 / 7 · 利用元素交换操作模拟冒泡",
+        "key": "blk-5c90939a78c012f5"
+      },
+      {
+        "id": "chapter_sorting/bubble_sort",
+        "kind": "图解",
+        "title": "冒泡排序流程",
+        "key": "blk-ccafdd5b274b5ce0"
+      },
+      {
+        "id": "chapter_sorting/bubble_sort",
+        "kind": "示例",
+        "title": "11.3 冒泡排序 · bubble_sort",
+        "key": "0"
+      },
+      {
+        "id": "chapter_sorting/bubble_sort",
+        "kind": "示例",
+        "title": "11.3 冒泡排序 · bubble_sort_with_flag",
+        "key": "1"
+      },
+      {
+        "id": "chapter_sorting/insertion_sort",
+        "kind": "图解",
+        "title": "单次插入操作",
+        "key": "blk-2a6df1795acd48fc"
+      },
+      {
+        "id": "chapter_sorting/insertion_sort",
+        "kind": "图解",
+        "title": "插入排序流程",
+        "key": "blk-e6da2299d25a8faa"
+      },
+      {
+        "id": "chapter_sorting/insertion_sort",
+        "kind": "示例",
+        "title": "11.4 插入排序 · insertion_sort",
+        "key": "0"
+      },
+      {
+        "id": "chapter_sorting/quick_sort",
+        "kind": "互动",
+        "title": "基准与平衡",
+        "key": "balance-right"
+      },
+      {
+        "id": "chapter_sorting/quick_sort",
+        "kind": "动画",
+        "title": "图解步骤 1 / 9 · 哨兵划分步骤",
+        "key": "blk-64cf567d796ee615"
+      },
+      {
+        "id": "chapter_sorting/quick_sort",
+        "kind": "图解",
+        "title": "快速排序流程",
+        "key": "blk-e03dc243f980484e"
+      },
+      {
+        "id": "chapter_sorting/quick_sort",
+        "kind": "示例",
+        "title": "11.5 快速排序 · partition",
+        "key": "0"
+      },
+      {
+        "id": "chapter_sorting/quick_sort",
+        "kind": "示例",
+        "title": "11.5 快速排序 · quick_sort",
+        "key": "1"
+      },
+      {
+        "id": "chapter_sorting/quick_sort",
+        "kind": "示例",
+        "title": "11.5 快速排序 · partition",
+        "key": "2"
+      },
+      {
+        "id": "chapter_sorting/quick_sort",
+        "kind": "示例",
+        "title": "11.5 快速排序 · quick_sort",
+        "key": "3"
+      },
+      {
+        "id": "chapter_sorting/merge_sort",
+        "kind": "动画",
+        "title": "图解步骤 1 / 10 · 归并排序步骤",
+        "key": "blk-e83bfe0903b751ff"
+      },
+      {
+        "id": "chapter_sorting/merge_sort",
+        "kind": "图解",
+        "title": "归并排序的划分与合并阶段",
+        "key": "blk-9b63da46aaa99a6e"
+      },
+      {
+        "id": "chapter_sorting/merge_sort",
+        "kind": "示例",
+        "title": "11.6 归并排序 · merge_sort",
+        "key": "0"
+      },
+      {
+        "id": "chapter_sorting/heap_sort",
+        "kind": "动画",
+        "title": "图解步骤 1 / 12 · 堆排序步骤",
+        "key": "blk-4fbf61873bf8251a"
+      },
+      {
+        "id": "chapter_sorting/heap_sort",
+        "kind": "示例",
+        "title": "11.7 堆排序 · heap_sort",
+        "key": "0"
+      },
+      {
+        "id": "chapter_sorting/bucket_sort",
+        "kind": "图解",
+        "title": "桶排序算法流程",
+        "key": "blk-c795d7a0c0a3c9ef"
+      },
+      {
+        "id": "chapter_sorting/bucket_sort",
+        "kind": "图解",
+        "title": "递归划分桶",
+        "key": "blk-06cfb109fc897a02"
+      },
+      {
+        "id": "chapter_sorting/bucket_sort",
+        "kind": "图解",
+        "title": "根据概率分布划分桶",
+        "key": "blk-c1e24fd0a3022cbe"
+      },
+      {
+        "id": "chapter_sorting/bucket_sort",
+        "kind": "示例",
+        "title": "11.8 桶排序 · bucket_sort",
+        "key": "0"
+      },
+      {
+        "id": "chapter_sorting/counting_sort",
+        "kind": "动画",
+        "title": "图解步骤 1 / 8 · 计数排序步骤",
+        "key": "blk-4851071cfe05965b"
+      },
+      {
+        "id": "chapter_sorting/counting_sort",
+        "kind": "图解",
+        "title": "计数排序流程",
+        "key": "blk-55288641acff893c"
+      },
+      {
+        "id": "chapter_sorting/counting_sort",
+        "kind": "示例",
+        "title": "11.9 计数排序 · counting_sort_naive",
+        "key": "0"
+      },
+      {
+        "id": "chapter_sorting/counting_sort",
+        "kind": "示例",
+        "title": "11.9 计数排序 · counting_sort",
+        "key": "1"
+      },
+      {
+        "id": "chapter_sorting/radix_sort",
+        "kind": "图解",
+        "title": "基数排序算法流程",
+        "key": "blk-6cb31ae8ae6bedf2"
+      },
+      {
+        "id": "chapter_sorting/radix_sort",
+        "kind": "示例",
+        "title": "11.10 基数排序 · radix_sort",
+        "key": "0"
+      }
+    ]
+  },
+  {
+    "name": "分治",
+    "sections": [
+      {
+        "id": "chapter_divide_and_conquer/divide_and_conquer",
+        "title": "12.1 分治算法",
+        "block": "modules-right"
+      },
+      {
+        "id": "chapter_divide_and_conquer/binary_search_recur",
+        "title": "12.2 分治搜索策略",
+        "block": "recursearch-right"
+      },
+      {
+        "id": "chapter_divide_and_conquer/build_binary_tree_problem",
+        "title": "12.3 构建树问题",
+        "block": "rebuild-right"
+      },
+      {
+        "id": "chapter_divide_and_conquer/hanota_problem",
+        "title": "12.4 汉诺塔问题",
+        "block": "tower-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "chapter_divide_and_conquer/divide_and_conquer",
+        "kind": "演示",
+        "title": "拆分合并演示",
+        "key": "merge"
+      },
+      {
+        "id": "chapter_divide_and_conquer/divide_and_conquer",
+        "kind": "分治",
+        "title": "12.1 分治算法 · 打开互动实验",
+        "key": "merge"
+      },
+      {
+        "id": "chapter_divide_and_conquer/divide_and_conquer",
+        "kind": "分治",
+        "title": "12.1 分治算法 · 进入虚拟实验台",
+        "key": "lab-merge"
+      },
+      {
+        "id": "chapter_divide_and_conquer/divide_and_conquer",
+        "kind": "分治",
+        "title": "12.1 分治算法 · 开始即时测验",
+        "key": "quiz-merge"
+      },
+      {
+        "id": "chapter_divide_and_conquer/divide_and_conquer",
+        "kind": "分治",
+        "title": "12.1 分治算法 · 动手写代码",
+        "key": "code-merge"
+      },
+      {
+        "id": "chapter_divide_and_conquer/divide_and_conquer",
+        "kind": "图解",
+        "title": "归并排序的分治策略",
+        "key": "blk-81807a723fd7ba6a"
+      },
+      {
+        "id": "chapter_divide_and_conquer/divide_and_conquer",
+        "kind": "图解",
+        "title": "划分数组前后的冒泡排序",
+        "key": "blk-36cfc72842640c78"
+      },
+      {
+        "id": "chapter_divide_and_conquer/divide_and_conquer",
+        "kind": "图解",
+        "title": "桶排序的并行计算",
+        "key": "blk-064f6500fc02acd2"
+      },
+      {
+        "id": "chapter_divide_and_conquer/binary_search_recur",
+        "kind": "演示",
+        "title": "递归二分查找演示",
+        "key": "binary"
+      },
+      {
+        "id": "chapter_divide_and_conquer/binary_search_recur",
+        "kind": "分治",
+        "title": "12.2 分治搜索策略 · 动手写代码",
+        "key": "code-search"
+      },
+      {
+        "id": "chapter_divide_and_conquer/binary_search_recur",
+        "kind": "分治",
+        "title": "12.2 分治搜索策略 · 进入虚拟实验台",
+        "key": "lab-search"
+      },
+      {
+        "id": "chapter_divide_and_conquer/binary_search_recur",
+        "kind": "分治",
+        "title": "12.2 分治搜索策略 · 开始即时测验",
+        "key": "quiz-search"
+      },
+      {
+        "id": "chapter_divide_and_conquer/binary_search_recur",
+        "kind": "图解",
+        "title": "二分查找的分治过程",
+        "key": "blk-b1c4ec075a03fa4e"
+      },
+      {
+        "id": "chapter_divide_and_conquer/binary_search_recur",
+        "kind": "示例",
+        "title": "12.2 分治搜索策略 · binary_search",
+        "key": "0"
+      },
+      {
+        "id": "chapter_divide_and_conquer/build_binary_tree_problem",
+        "kind": "演示",
+        "title": "前序／中序构建树演示",
+        "key": "tree"
+      },
+      {
+        "id": "chapter_divide_and_conquer/build_binary_tree_problem",
+        "kind": "动画",
+        "title": "构建二叉树的递归过程",
+        "key": "blk-44a3a3fcaf9a3125"
+      },
+      {
+        "id": "chapter_divide_and_conquer/build_binary_tree_problem",
+        "kind": "分治",
+        "title": "12.3 构建树问题 · 动手写代码",
+        "key": "code-tree"
+      },
+      {
+        "id": "chapter_divide_and_conquer/build_binary_tree_problem",
+        "kind": "分治",
+        "title": "12.3 构建树问题 · 进入虚拟实验台",
+        "key": "lab-tree"
+      },
+      {
+        "id": "chapter_divide_and_conquer/build_binary_tree_problem",
+        "kind": "分治",
+        "title": "12.3 构建树问题 · 开始即时测验",
+        "key": "quiz-tree"
+      },
+      {
+        "id": "chapter_divide_and_conquer/build_binary_tree_problem",
+        "kind": "图解",
+        "title": "构建二叉树的示例数据",
+        "key": "blk-8329872e556cc9b0"
+      },
+      {
+        "id": "chapter_divide_and_conquer/build_binary_tree_problem",
+        "kind": "图解",
+        "title": "在前序遍历和中序遍历中划分子树",
+        "key": "blk-716f7fc43d8c3c20"
+      },
+      {
+        "id": "chapter_divide_and_conquer/build_binary_tree_problem",
+        "kind": "图解",
+        "title": "根节点和左右子树的索引区间表示",
+        "key": "blk-1f464a13e28c7cd3"
+      },
+      {
+        "id": "chapter_divide_and_conquer/build_binary_tree_problem",
+        "kind": "图解",
+        "title": "每个递归函数中的划分结果",
+        "key": "blk-5e1944ac1f23dc96"
+      },
+      {
+        "id": "chapter_divide_and_conquer/build_binary_tree_problem",
+        "kind": "示例",
+        "title": "12.3 构建树问题 · build_tree",
+        "key": "0"
+      },
+      {
+        "id": "chapter_divide_and_conquer/hanota_problem",
+        "kind": "演示",
+        "title": "汉诺塔演示",
+        "key": "hanoi"
+      },
+      {
+        "id": "chapter_divide_and_conquer/hanota_problem",
+        "kind": "动画",
+        "title": "规模为 1 的问题的解",
+        "key": "b7"
+      },
+      {
+        "id": "chapter_divide_and_conquer/hanota_problem",
+        "kind": "动画",
+        "title": "规模为 2 的问题的解",
+        "key": "b10"
+      },
+      {
+        "id": "chapter_divide_and_conquer/hanota_problem",
+        "kind": "动画",
+        "title": "规模为 3 的问题的解",
+        "key": "b16"
+      },
+      {
+        "id": "chapter_divide_and_conquer/hanota_problem",
+        "kind": "分治",
+        "title": "12.4 汉诺塔问题 · 打开互动实验",
+        "key": "hanoi"
+      },
+      {
+        "id": "chapter_divide_and_conquer/hanota_problem",
+        "kind": "分治",
+        "title": "12.4 汉诺塔问题 · 动手写代码",
+        "key": "code-hanoi"
+      },
+      {
+        "id": "chapter_divide_and_conquer/hanota_problem",
+        "kind": "分治",
+        "title": "12.4 汉诺塔问题 · 进入虚拟实验台",
+        "key": "lab-hanoi"
+      },
+      {
+        "id": "chapter_divide_and_conquer/hanota_problem",
+        "kind": "分治",
+        "title": "12.4 汉诺塔问题 · 开始即时测验",
+        "key": "quiz-hanoi"
+      },
+      {
+        "id": "chapter_divide_and_conquer/hanota_problem",
+        "kind": "图解",
+        "title": "汉诺塔问题示例",
+        "key": "blk-49bf5f40c96cf7b9"
+      },
+      {
+        "id": "chapter_divide_and_conquer/hanota_problem",
+        "kind": "图解",
+        "title": "解决汉诺塔问题的分治策略",
+        "key": "blk-3b2d20769b1aac2b"
+      },
+      {
+        "id": "chapter_divide_and_conquer/hanota_problem",
+        "kind": "图解",
+        "title": "汉诺塔问题的递归树",
+        "key": "blk-48e29ddcf13b97cf"
+      },
+      {
+        "id": "chapter_divide_and_conquer/hanota_problem",
+        "kind": "示例",
+        "title": "12.4 汉诺塔问题 · solve_hanota",
+        "key": "0"
+      },
+      {
+        "id": "chapter_divide_and_conquer/summary",
+        "kind": "分治",
+        "title": "12.5 小结 · 开始综合自检",
+        "key": "quiz-summary"
+      },
+      {
+        "id": "chapter_divide_and_conquer/exercises",
+        "kind": "分治",
+        "title": "12.6 练习 · 动手写代码",
+        "key": "code-power"
+      },
+      {
+        "id": "chapter_divide_and_conquer/exercises",
+        "kind": "分治",
+        "title": "12.6 练习 · 进入虚拟实验台",
+        "key": "lab-power"
+      },
+      {
+        "id": "chapter_divide_and_conquer/exercises",
+        "kind": "分治",
+        "title": "12.6 练习 · 开始即时测验",
+        "key": "quiz-power"
+      },
+      {
+        "id": "chapter_divide_and_conquer/exercises",
+        "kind": "示例",
+        "title": "12.6 练习 · fast_pow",
+        "key": "0"
+      }
+    ]
+  },
+  {
+    "name": "回溯",
+    "sections": [
+      {
+        "id": "chapter_backtracking/backtracking_algorithm",
+        "title": "13.1 回溯算法",
+        "block": "canyon-right"
+      },
+      {
+        "id": "chapter_backtracking/permutations_problem",
+        "title": "13.2 全排列问题",
+        "block": "permute-right"
+      },
+      {
+        "id": "chapter_backtracking/subset_sum_problem",
+        "title": "13.3 子集和问题",
+        "block": "totalnine-right"
+      },
+      {
+        "id": "chapter_backtracking/n_queens_problem",
+        "title": "13.4 N 皇后问题",
+        "block": "queens-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "chapter_backtracking/backtracking_algorithm",
+        "kind": "动画",
+        "title": "尝试与回退",
+        "key": "blk-faff370845b4b85e"
+      },
+      {
+        "id": "chapter_backtracking/backtracking_algorithm",
+        "kind": "图解",
+        "title": "在前序遍历中搜索节点",
+        "key": "blk-20ccb5625510f912"
+      },
+      {
+        "id": "chapter_backtracking/backtracking_algorithm",
+        "kind": "图解",
+        "title": "根据约束条件剪枝",
+        "key": "blk-430cc93ad1ab4ec3"
+      },
+      {
+        "id": "chapter_backtracking/backtracking_algorithm",
+        "kind": "图解",
+        "title": "保留与删除 return 的搜索过程对比",
+        "key": "blk-efc770356a7ae2e0"
+      },
+      {
+        "id": "chapter_backtracking/backtracking_algorithm",
+        "kind": "示例",
+        "title": "13.1 回溯算法 · pre_order",
+        "key": "0"
+      },
+      {
+        "id": "chapter_backtracking/backtracking_algorithm",
+        "kind": "示例",
+        "title": "13.1 回溯算法 · pre_order",
+        "key": "1"
+      },
+      {
+        "id": "chapter_backtracking/backtracking_algorithm",
+        "kind": "示例",
+        "title": "13.1 回溯算法 · pre_order",
+        "key": "2"
+      },
+      {
+        "id": "chapter_backtracking/backtracking_algorithm",
+        "kind": "示例",
+        "title": "13.1 回溯算法 · backtrack",
+        "key": "3"
+      },
+      {
+        "id": "chapter_backtracking/permutations_problem",
+        "kind": "演示",
+        "title": "全排列搜索树演示",
+        "key": "permutations"
+      },
+      {
+        "id": "chapter_backtracking/permutations_problem",
+        "kind": "图解",
+        "title": "全排列的递归树",
+        "key": "blk-9eafeb7363d43021"
+      },
+      {
+        "id": "chapter_backtracking/permutations_problem",
+        "kind": "图解",
+        "title": "全排列剪枝示例",
+        "key": "blk-2df5a1f9b30dbfea"
+      },
+      {
+        "id": "chapter_backtracking/permutations_problem",
+        "kind": "图解",
+        "title": "重复排列",
+        "key": "blk-88750a3c4ab975ab"
+      },
+      {
+        "id": "chapter_backtracking/permutations_problem",
+        "kind": "图解",
+        "title": "重复排列剪枝",
+        "key": "blk-40ae7f10123646d6"
+      },
+      {
+        "id": "chapter_backtracking/permutations_problem",
+        "kind": "图解",
+        "title": "两种剪枝条件的作用范围",
+        "key": "blk-4d141c8d7c5270d8"
+      },
+      {
+        "id": "chapter_backtracking/permutations_problem",
+        "kind": "示例",
+        "title": "13.2 全排列问题 · permutations_i",
+        "key": "0"
+      },
+      {
+        "id": "chapter_backtracking/permutations_problem",
+        "kind": "示例",
+        "title": "13.2 全排列问题 · permutations_ii",
+        "key": "1"
+      },
+      {
+        "id": "chapter_backtracking/subset_sum_problem",
+        "kind": "图解",
+        "title": "子集搜索与越界剪枝",
+        "key": "blk-52f3673f77801b91"
+      },
+      {
+        "id": "chapter_backtracking/subset_sum_problem",
+        "kind": "图解",
+        "title": "不同选择顺序导致的重复子集",
+        "key": "blk-f188a96d9e0d279b"
+      },
+      {
+        "id": "chapter_backtracking/subset_sum_problem",
+        "kind": "图解",
+        "title": "子集和 I 回溯过程",
+        "key": "blk-21a72d2b023ee914"
+      },
+      {
+        "id": "chapter_backtracking/subset_sum_problem",
+        "kind": "图解",
+        "title": "相等元素导致的重复子集",
+        "key": "blk-fc51a9c35773f16f"
+      },
+      {
+        "id": "chapter_backtracking/subset_sum_problem",
+        "kind": "图解",
+        "title": "子集和 II 回溯过程",
+        "key": "blk-f9b6826b3803ac18"
+      },
+      {
+        "id": "chapter_backtracking/subset_sum_problem",
+        "kind": "示例",
+        "title": "13.3 子集和问题 · subset_sum_i_naive",
+        "key": "0"
+      },
+      {
+        "id": "chapter_backtracking/subset_sum_problem",
+        "kind": "示例",
+        "title": "13.3 子集和问题 · subset_sum_i",
+        "key": "1"
+      },
+      {
+        "id": "chapter_backtracking/subset_sum_problem",
+        "kind": "示例",
+        "title": "13.3 子集和问题 · subset_sum_ii",
+        "key": "2"
+      },
+      {
+        "id": "chapter_backtracking/n_queens_problem",
+        "kind": "演示",
+        "title": "N 皇后冲突检查与回退演示",
+        "key": "queens"
+      },
+      {
+        "id": "chapter_backtracking/n_queens_problem",
+        "kind": "图解",
+        "title": "4 皇后问题的解",
+        "key": "blk-cd20aad569a6e5ec"
+      },
+      {
+        "id": "chapter_backtracking/n_queens_problem",
+        "kind": "图解",
+        "title": "n 皇后问题的约束条件",
+        "key": "blk-8fa0cc2b67080554"
+      },
+      {
+        "id": "chapter_backtracking/n_queens_problem",
+        "kind": "图解",
+        "title": "逐行放置策略",
+        "key": "blk-d021457e0fc502ef"
+      },
+      {
+        "id": "chapter_backtracking/n_queens_problem",
+        "kind": "图解",
+        "title": "处理列约束和对角线约束",
+        "key": "blk-3d4342cd865c2a91"
+      },
+      {
+        "id": "chapter_backtracking/n_queens_problem",
+        "kind": "示例",
+        "title": "13.4 N 皇后问题 · n_queens",
+        "key": "0"
+      }
+    ]
+  },
+  {
+    "name": "动态规划",
+    "sections": [
+      {
+        "id": "chapter_dynamic_programming/intro_to_dynamic_programming",
+        "title": "14.1 初探动态规划",
+        "block": "stepcount-right"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_problem_features",
+        "title": "14.2 DP 问题特性",
+        "block": "stepcost-right"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_solution_pipeline",
+        "title": "14.3 DP 解题思路",
+        "block": "minroute-right"
+      },
+      {
+        "id": "chapter_dynamic_programming/knapsack_problem",
+        "title": "14.4 0-1 背包问题",
+        "block": "payload-right"
+      },
+      {
+        "id": "chapter_dynamic_programming/unbounded_knapsack_problem",
+        "title": "14.5 完全背包问题",
+        "block": "repeatpack-right"
+      },
+      {
+        "id": "chapter_dynamic_programming/edit_distance_problem",
+        "title": "14.6 编辑距离问题",
+        "block": "edittable-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "chapter_dynamic_programming/intro_to_dynamic_programming",
+        "kind": "演示",
+        "title": "爬楼梯状态转移演示",
+        "key": "stairs"
+      },
+      {
+        "id": "chapter_dynamic_programming/intro_to_dynamic_programming",
+        "kind": "图解",
+        "title": "爬到第 3 阶的方案数量",
+        "key": "blk-b0f30a14afa1fb0b"
+      },
+      {
+        "id": "chapter_dynamic_programming/intro_to_dynamic_programming",
+        "kind": "图解",
+        "title": "方案数量递推关系",
+        "key": "blk-f2db4fe963e144b0"
+      },
+      {
+        "id": "chapter_dynamic_programming/intro_to_dynamic_programming",
+        "kind": "图解",
+        "title": "爬楼梯对应递归树",
+        "key": "blk-223aae3f0b11a534"
+      },
+      {
+        "id": "chapter_dynamic_programming/intro_to_dynamic_programming",
+        "kind": "图解",
+        "title": "记忆化搜索对应递归树",
+        "key": "blk-c4124a4360046e42"
+      },
+      {
+        "id": "chapter_dynamic_programming/intro_to_dynamic_programming",
+        "kind": "图解",
+        "title": "爬楼梯的动态规划过程",
+        "key": "blk-79319b1e40344fc0"
+      },
+      {
+        "id": "chapter_dynamic_programming/intro_to_dynamic_programming",
+        "kind": "示例",
+        "title": "14.1 初探动态规划 · climbing_stairs_backtrack",
+        "key": "0"
+      },
+      {
+        "id": "chapter_dynamic_programming/intro_to_dynamic_programming",
+        "kind": "示例",
+        "title": "14.1 初探动态规划 · climbing_stairs_dfs",
+        "key": "1"
+      },
+      {
+        "id": "chapter_dynamic_programming/intro_to_dynamic_programming",
+        "kind": "示例",
+        "title": "14.1 初探动态规划 · climbing_stairs_dfs_mem",
+        "key": "2"
+      },
+      {
+        "id": "chapter_dynamic_programming/intro_to_dynamic_programming",
+        "kind": "示例",
+        "title": "14.1 初探动态规划 · climbing_stairs_dp",
+        "key": "3"
+      },
+      {
+        "id": "chapter_dynamic_programming/intro_to_dynamic_programming",
+        "kind": "示例",
+        "title": "14.1 初探动态规划 · climbing_stairs_dp_comp",
+        "key": "4"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_problem_features",
+        "kind": "图解",
+        "title": "爬到第 3 阶的最小代价",
+        "key": "blk-ea0cf074f777bd19"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_problem_features",
+        "kind": "图解",
+        "title": "爬楼梯最小代价的动态规划过程",
+        "key": "blk-c218ce42f10a5d37"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_problem_features",
+        "kind": "图解",
+        "title": "带约束爬到第 3 阶的方案数量",
+        "key": "blk-20e66f3e431489f2"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_problem_features",
+        "kind": "图解",
+        "title": "考虑约束下的递推关系",
+        "key": "blk-e3c5d90b9a277307"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_problem_features",
+        "kind": "示例",
+        "title": "14.2 DP 问题特性 · min_cost_climbing_stairs_dp",
+        "key": "0"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_problem_features",
+        "kind": "示例",
+        "title": "14.2 DP 问题特性 · min_cost_climbing_stairs_dp_comp",
+        "key": "1"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_problem_features",
+        "kind": "示例",
+        "title": "14.2 DP 问题特性 · climbing_stairs_constraint_dp",
+        "key": "2"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_solution_pipeline",
+        "kind": "动画",
+        "title": "最小路径和的动态规划过程",
+        "key": "blk-e8db9da8a849de82"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_solution_pipeline",
+        "kind": "图解",
+        "title": "最小路径和示例数据",
+        "key": "blk-00c057a41783dd41"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_solution_pipeline",
+        "kind": "图解",
+        "title": "状态定义与 dp 表",
+        "key": "blk-e8d11c92af380860"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_solution_pipeline",
+        "kind": "图解",
+        "title": "最优子结构与状态转移方程",
+        "key": "blk-aa6d65ae158e794c"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_solution_pipeline",
+        "kind": "图解",
+        "title": "边界条件与状态转移顺序",
+        "key": "blk-1b61c8a712b382d2"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_solution_pipeline",
+        "kind": "图解",
+        "title": "暴力搜索递归树",
+        "key": "blk-726acb1b5b7dcd21"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_solution_pipeline",
+        "kind": "图解",
+        "title": "记忆化搜索递归树",
+        "key": "blk-f5f6161da5060ef3"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_solution_pipeline",
+        "kind": "示例",
+        "title": "14.3 DP 解题思路 · min_path_sum_dfs",
+        "key": "0"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_solution_pipeline",
+        "kind": "示例",
+        "title": "14.3 DP 解题思路 · min_path_sum_dfs_mem",
+        "key": "1"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_solution_pipeline",
+        "kind": "示例",
+        "title": "14.3 DP 解题思路 · min_path_sum_dp",
+        "key": "2"
+      },
+      {
+        "id": "chapter_dynamic_programming/dp_solution_pipeline",
+        "kind": "示例",
+        "title": "14.3 DP 解题思路 · min_path_sum_dp_comp",
+        "key": "3"
+      },
+      {
+        "id": "chapter_dynamic_programming/knapsack_problem",
+        "kind": "演示",
+        "title": "0-1 背包填表与选取演示",
+        "key": "knapsack"
+      },
+      {
+        "id": "chapter_dynamic_programming/knapsack_problem",
+        "kind": "动画",
+        "title": "0-1 背包问题的动态规划过程",
+        "key": "blk-50650ba087189a43"
+      },
+      {
+        "id": "chapter_dynamic_programming/knapsack_problem",
+        "kind": "动画",
+        "title": "0-1 背包的空间优化后的动态规划过程",
+        "key": "blk-939e0b21bc8be1ad"
+      },
+      {
+        "id": "chapter_dynamic_programming/knapsack_problem",
+        "kind": "图解",
+        "title": "0-1 背包的示例数据",
+        "key": "blk-256c5649416678eb"
+      },
+      {
+        "id": "chapter_dynamic_programming/knapsack_problem",
+        "kind": "图解",
+        "title": "0-1 背包问题的暴力搜索递归树",
+        "key": "blk-695a47e50d7f4aac"
+      },
+      {
+        "id": "chapter_dynamic_programming/knapsack_problem",
+        "kind": "图解",
+        "title": "0-1 背包问题的记忆化搜索递归树",
+        "key": "blk-503b7bffe95ec6a5"
+      },
+      {
+        "id": "chapter_dynamic_programming/knapsack_problem",
+        "kind": "示例",
+        "title": "14.4 0-1 背包问题 · knapsack_dfs",
+        "key": "0"
+      },
+      {
+        "id": "chapter_dynamic_programming/knapsack_problem",
+        "kind": "示例",
+        "title": "14.4 0-1 背包问题 · knapsack_dfs_mem",
+        "key": "1"
+      },
+      {
+        "id": "chapter_dynamic_programming/knapsack_problem",
+        "kind": "示例",
+        "title": "14.4 0-1 背包问题 · knapsack_dp",
+        "key": "2"
+      },
+      {
+        "id": "chapter_dynamic_programming/knapsack_problem",
+        "kind": "示例",
+        "title": "14.4 0-1 背包问题 · knapsack_dp_comp",
+        "key": "3"
+      },
+      {
+        "id": "chapter_dynamic_programming/unbounded_knapsack_problem",
+        "kind": "动画",
+        "title": "完全背包问题在空间优化后的动态规划过程",
+        "key": "blk-56436413a0795cfc"
+      },
+      {
+        "id": "chapter_dynamic_programming/unbounded_knapsack_problem",
+        "kind": "动画",
+        "title": "零钱兑换问题的动态规划过程",
+        "key": "blk-d7184a1d917b42cc"
+      },
+      {
+        "id": "chapter_dynamic_programming/unbounded_knapsack_problem",
+        "kind": "图解",
+        "title": "完全背包问题的示例数据",
+        "key": "blk-61f74f3cbf8fa572"
+      },
+      {
+        "id": "chapter_dynamic_programming/unbounded_knapsack_problem",
+        "kind": "图解",
+        "title": "零钱兑换问题的示例数据",
+        "key": "blk-2bb6da7e7de4c68b"
+      },
+      {
+        "id": "chapter_dynamic_programming/unbounded_knapsack_problem",
+        "kind": "图解",
+        "title": "零钱兑换问题 II 的示例数据",
+        "key": "blk-5645a3d55490254d"
+      },
+      {
+        "id": "chapter_dynamic_programming/unbounded_knapsack_problem",
+        "kind": "示例",
+        "title": "14.5 完全背包问题 · unbounded_knapsack_dp",
+        "key": "0"
+      },
+      {
+        "id": "chapter_dynamic_programming/unbounded_knapsack_problem",
+        "kind": "示例",
+        "title": "14.5 完全背包问题 · unbounded_knapsack_dp_comp",
+        "key": "1"
+      },
+      {
+        "id": "chapter_dynamic_programming/unbounded_knapsack_problem",
+        "kind": "示例",
+        "title": "14.5 完全背包问题 · coin_change_dp",
+        "key": "2"
+      },
+      {
+        "id": "chapter_dynamic_programming/unbounded_knapsack_problem",
+        "kind": "示例",
+        "title": "14.5 完全背包问题 · coin_change_dp_comp",
+        "key": "3"
+      },
+      {
+        "id": "chapter_dynamic_programming/unbounded_knapsack_problem",
+        "kind": "示例",
+        "title": "14.5 完全背包问题 · coin_change_ii_dp",
+        "key": "4"
+      },
+      {
+        "id": "chapter_dynamic_programming/unbounded_knapsack_problem",
+        "kind": "示例",
+        "title": "14.5 完全背包问题 · coin_change_ii_dp_comp",
+        "key": "5"
+      },
+      {
+        "id": "chapter_dynamic_programming/edit_distance_problem",
+        "kind": "动画",
+        "title": "编辑距离的动态规划过程",
+        "key": "blk-ad60730fe4d09b03"
+      },
+      {
+        "id": "chapter_dynamic_programming/edit_distance_problem",
+        "kind": "图解",
+        "title": "编辑距离的示例数据",
+        "key": "blk-a748bbaaa75b5281"
+      },
+      {
+        "id": "chapter_dynamic_programming/edit_distance_problem",
+        "kind": "图解",
+        "title": "基于决策树模型表示编辑距离问题",
+        "key": "blk-c54e32b0160215ac"
+      },
+      {
+        "id": "chapter_dynamic_programming/edit_distance_problem",
+        "kind": "图解",
+        "title": "编辑距离的状态转移",
+        "key": "blk-b968ae32d7eed6e2"
+      },
+      {
+        "id": "chapter_dynamic_programming/edit_distance_problem",
+        "kind": "示例",
+        "title": "14.6 编辑距离问题 · edit_distance_dp",
+        "key": "0"
+      },
+      {
+        "id": "chapter_dynamic_programming/edit_distance_problem",
+        "kind": "示例",
+        "title": "14.6 编辑距离问题 · edit_distance_dp_comp",
+        "key": "1"
+      }
+    ]
+  },
+  {
+    "name": "贪心",
+    "sections": [
+      {
+        "id": "chapter_greedy/greedy_algorithm",
+        "title": "15.1 贪心算法",
+        "block": "market-right"
+      },
+      {
+        "id": "chapter_greedy/fractional_knapsack_problem",
+        "title": "15.2 分数背包问题",
+        "block": "fraction-right"
+      },
+      {
+        "id": "chapter_greedy/max_capacity_problem",
+        "title": "15.3 最大容量问题",
+        "block": "reservoir-right"
+      },
+      {
+        "id": "chapter_greedy/max_product_cutting_problem",
+        "title": "15.4 最大切分乘积问题",
+        "block": "cutrope-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "chapter_greedy/greedy_algorithm",
+        "kind": "图解",
+        "title": "零钱兑换的贪心策略",
+        "key": "blk-f560b52ccc193c6e"
+      },
+      {
+        "id": "chapter_greedy/greedy_algorithm",
+        "kind": "图解",
+        "title": "贪心算法无法找出最优解的示例",
+        "key": "blk-2231a7211441c6d5"
+      },
+      {
+        "id": "chapter_greedy/greedy_algorithm",
+        "kind": "示例",
+        "title": "15.1 贪心算法 · coin_change_greedy",
+        "key": "0"
+      },
+      {
+        "id": "chapter_greedy/fractional_knapsack_problem",
+        "kind": "演示",
+        "title": "分数背包演示",
+        "key": "fractional"
+      },
+      {
+        "id": "chapter_greedy/fractional_knapsack_problem",
+        "kind": "图解",
+        "title": "分数背包问题的示例数据",
+        "key": "blk-be9b838e559266a7"
+      },
+      {
+        "id": "chapter_greedy/fractional_knapsack_problem",
+        "kind": "图解",
+        "title": "物品在单位重量下的价值",
+        "key": "blk-acdbe105338459bd"
+      },
+      {
+        "id": "chapter_greedy/fractional_knapsack_problem",
+        "kind": "图解",
+        "title": "分数背包问题的贪心策略",
+        "key": "blk-14d79f64c65c1e7c"
+      },
+      {
+        "id": "chapter_greedy/fractional_knapsack_problem",
+        "kind": "图解",
+        "title": "分数背包问题的几何表示",
+        "key": "blk-f2f766d176faab01"
+      },
+      {
+        "id": "chapter_greedy/fractional_knapsack_problem",
+        "kind": "示例",
+        "title": "15.2 分数背包问题 · fractional_knapsack",
+        "key": "0"
+      },
+      {
+        "id": "chapter_greedy/max_capacity_problem",
+        "kind": "演示",
+        "title": "最大容量双指针演示",
+        "key": "capacity"
+      },
+      {
+        "id": "chapter_greedy/max_capacity_problem",
+        "kind": "动画",
+        "title": "最大容量问题的贪心过程",
+        "key": "blk-c78b37b820a70f4f"
+      },
+      {
+        "id": "chapter_greedy/max_capacity_problem",
+        "kind": "图解",
+        "title": "最大容量问题的示例数据",
+        "key": "blk-0cafc8f199b10dbe"
+      },
+      {
+        "id": "chapter_greedy/max_capacity_problem",
+        "kind": "图解",
+        "title": "初始状态",
+        "key": "blk-342746dec4e9c720"
+      },
+      {
+        "id": "chapter_greedy/max_capacity_problem",
+        "kind": "图解",
+        "title": "向内移动长板后的状态",
+        "key": "blk-84bad03cc27698b9"
+      },
+      {
+        "id": "chapter_greedy/max_capacity_problem",
+        "kind": "图解",
+        "title": "向内移动短板后的状态",
+        "key": "blk-745714c6e9cb0c7a"
+      },
+      {
+        "id": "chapter_greedy/max_capacity_problem",
+        "kind": "图解",
+        "title": "移动短板导致被跳过的状态",
+        "key": "blk-fcfe1cf102b4f00e"
+      },
+      {
+        "id": "chapter_greedy/max_capacity_problem",
+        "kind": "示例",
+        "title": "15.3 最大容量问题 · max_capacity",
+        "key": "0"
+      },
+      {
+        "id": "chapter_greedy/max_product_cutting_problem",
+        "kind": "图解",
+        "title": "最大切分乘积的问题定义",
+        "key": "blk-107bdbc2345c63db"
+      },
+      {
+        "id": "chapter_greedy/max_product_cutting_problem",
+        "kind": "图解",
+        "title": "切分导致乘积变大",
+        "key": "blk-fdee470f1ad734a9"
+      },
+      {
+        "id": "chapter_greedy/max_product_cutting_problem",
+        "kind": "图解",
+        "title": "最优切分因子",
+        "key": "blk-7c641dbb43060c5c"
+      },
+      {
+        "id": "chapter_greedy/max_product_cutting_problem",
+        "kind": "图解",
+        "title": "最大切分乘积的计算方法",
+        "key": "blk-562fcd23fbd4f7b5"
+      },
+      {
+        "id": "chapter_greedy/max_product_cutting_problem",
+        "kind": "示例",
+        "title": "15.4 最大切分乘积问题 · max_product_cutting",
+        "key": "0"
+      }
+    ]
+  },
+  {
+    "name": "附录",
+    "sections": [
+      {
+        "id": "chapter_appendix/installation",
+        "title": "16.1 编程环境安装",
+        "block": "envcheck-right"
+      },
+      {
+        "id": "chapter_appendix/contribution",
+        "title": "16.2 一起参与创作",
+        "block": "errata-right"
+      },
+      {
+        "id": "chapter_appendix/terminology",
+        "title": "16.3 术语表",
+        "block": "flashterms-right"
+      }
+    ],
+    "labs": [
+      {
+        "id": "chapter_appendix/installation",
+        "kind": "演示",
+        "title": "编辑、运行与修正演示",
+        "key": "workflow"
+      }
+    ]
+  }
+]

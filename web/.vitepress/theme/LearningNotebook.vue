@@ -88,7 +88,7 @@ function relativeTime(iso?: string) {
 
 /* 统计 */
 const stats = computed(() => {
-  const chapters = new Set(notes.value.map((n) => n.sectionId));
+  const chapters = new Set(notes.value.map((n) => sectionGroup(n.sectionId)));
   return {
     total: notes.value.length,
     highlight: notes.value.filter((n) => n.kind === "highlight").length,
@@ -118,7 +118,7 @@ const filtered = computed(() =>
     (n) =>
       (!kind.value || n.kind === kind.value) &&
       (!colorFilter.value || colorOf(n) === colorFilter.value) &&
-      (!chapter.value || n.sectionId === chapter.value) &&
+      (!chapter.value || sectionGroup(n.sectionId) === chapter.value) &&
       (!tag.value || smartTag(n) === tag.value) &&
       (n.exact + n.note).includes(query.value),
   ),
@@ -211,8 +211,8 @@ onMounted(() => {
         <option value="note">批注</option></select
       ><select v-model="chapter" aria-label="笔记章节">
         <option value="">全部章节</option>
-        <option v-for="id in [...new Set(notes.map((n) => n.sectionId))]" :key="id" :value="id">
-          {{ sectionTitle(id) }}
+        <option v-for="group in [...new Set(manifest?.pages.filter(p=>notes.some(n=>n.sectionId===p.id)).map(p=>p.group).filter(Boolean))]" :key="group" :value="group">
+          {{ group }}
         </option>
       </select>
     </div>

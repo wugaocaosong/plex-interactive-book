@@ -1,0 +1,11 @@
+.field-art:is(.repair-art,.ring-art,.belt-art){background-image:url('/atlas/field-docks.png');background-size:100% 316%;max-height:31.6cqw;flex:none;height:31.6cqw}
+.field-art.ring-art{background-position:center 48%}
+.field-art.belt-art{background-position:center bottom}
+.dock-stacks{display:grid;width:92%;grid-template-columns:1fr 1fr;gap:6%}
+.dock-stacks .fs-stack{width:100%;padding:1cqh 1cqw;border:2px solid var(--atlas-line);border-top:none;margin-bottom:1cqh}
+.dock-stacks .fs-stack b{font-size:4cqw}
+.dock-belt{width:96%;display:flex;align-items:end;justify-content:center;gap:2cqw;min-height:23cqw;border-bottom:4cqw double #ad8c4c;background:linear-gradient(transparent 92%,var(--atlas-line) 92%)}
+.dock-belt b{display:grid;place-items:center;width:19%;aspect-ratio:1;font:600 6cqw Georgia;border:3px double currentColor;background:var(--atlas-tint);color:var(--atlas-blue)}
+.dock-belt b:is(:first-child,:last-child){background:#f7d68c;color:#162e56}
+.reader .leaf-content .conveyor-right .fi-actions button{padding-inline:.4em}
+@media(prefers-reduced-motion:no-preference){.dock-belt b{animation:fs-settle .25s ease-out}}

@@ -162,3 +162,22 @@ for (const [mode, theme] of [['flip', 'dark'], ['study', 'light']]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   })
 }
+test('cargo copy direction, undo, address and capacity',async({page})=>{
+  await page.goto(lesson+'#ai-cargo-left@0')
+  const panel=page.locator(visible+' .ai-cargo-right')
+  const act=(key:string)=>panel.locator('[data-cargo='+key+']').click()
+  await act('forward')
+  await expect(panel.getByRole('status')).toContainText('覆盖')
+  await act('back')
+  await expect(panel.locator('.cargo-state b')).toHaveText(['1','2','5','4','空'])
+  await act('reverse')
+  for(let i=0;i<3;i++)await act('advance')
+  await expect(panel.locator('.cargo-state b')).toHaveText(states[4])
+  await checkFit(panel,1)
+  for(const [hash,kind,slot,answer] of [['blk-ae060044abbf33b3','address',3,'1012'],['blk-cba806ffb70a654b','insert',1,'丢失'],['blk-7edc7e239881e17e','delete',2,'左移 2'],['cargo-capacity','grow',8,'余下 3']]){
+    await page.goto(lesson+'#'+hash+'@0')
+    const lab=page.locator(visible+' [data-cargo-lab='+kind+']')
+    await lab.locator('[data-cargo=slot'+slot+']').click()
+    await expect(lab.getByRole('status')).toContainText(String(answer))
+  }
+})

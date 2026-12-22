@@ -1,0 +1,9 @@
+.beacon-lines{display:grid;gap:1cqh;width:94%}
+.beacon-lines>div{display:flex;align-items:center;gap:3cqw;border-bottom:1px solid var(--atlas-line);padding-bottom:1cqh}
+.beacon-lines strong,.beacon-lines b{display:grid;place-items:center;width:min(12cqw,6.5cqh);aspect-ratio:1;font:600 4.25cqw Georgia}
+.beacon-lines strong{background:var(--atlas-tint);color:var(--atlas-blue);border:1px solid currentColor}
+.beacon-lines b{position:relative;border-radius:50%;background:#1b417a;color:white}
+.beacon-lines b:before{content:'';position:absolute;right:100%;width:3cqw;height:1px;background:var(--atlas-blue)}
+.beacon-lines .selected{background:#f7d68c;color:#142639}
+@media(prefers-reduced-motion:no-preference){.beacon-plot path{stroke-dasharray:400;animation:beacon-trace .5s ease-out}.beacon-lines .selected{animation:fs-settle .3s ease-out}}
+@keyframes beacon-trace{from{stroke-dashoffset:400}}

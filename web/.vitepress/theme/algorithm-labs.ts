@@ -406,6 +406,7 @@ export function buildLab(id: string, input: LabInput): LabStep[] {
         .filter((n) => n.id > 0)
         .map((n) => [Math.floor((n.id - 1) / 2), n.id]),
       order: number[] = [];
+    Object.assign(steps[0], {nodes, edges, values: []});
     const visit = (i: number) => {
       order.push(tree[i]!);
       emit(
@@ -468,6 +469,7 @@ export function buildLab(id: string, input: LabInput): LabStep[] {
       ),
       seen = new Set<number>(),
       order: number[] = [];
+    Object.assign(steps[0], {nodes, edges, values: []});
     const visit = (node: number) => {
       order.push(node);
       emit(
@@ -511,6 +513,7 @@ export function buildLab(id: string, input: LabInput): LabStep[] {
   } else {
     if (!Number.isInteger(input.n) || input.n < 0 || input.n > 8)
       throw Error("递归输入限定为 0 到 8 的整数");
+    Object.assign(steps[0], {stack: [], values: []});
     const stack: string[] = [];
     const counts: Record<number, number> = {};
     let calls = 0;

@@ -28,13 +28,13 @@ async function fold(panel: Locator) {
 }
 
 for (const [width, height] of [[1440, 900], [1280, 720]]) {
-  test('the five binary search spreads stay paired and readable at ' + width, async ({ page }) => {
+  test('the six binary search spreads stay paired and readable at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(lesson)
     const leaves = page.locator(visible)
     const next = page.locator('.bottom-navigation [aria-label="下一页"]')
-    for (const name of ['sky', 'fold', 'trace', 'code', 'night']) {
+    for (const name of ['sky', 'fold', 'trace', 'compare', 'code', 'night']) {
       if (name !== 'sky') await next.click()
       const left = leaves.first().locator('.bs-' + name + '-left')
       const right = leaves.last().locator('.bs-' + name + '-right')
@@ -42,7 +42,7 @@ for (const [width, height] of [[1440, 900], [1280, 720]]) {
       await expect(left).toBeVisible()
       await expect(right).toBeVisible()
       await checkFit(leaves.locator('.bs-sheet'))
-      if (width !== 1440) continue
+
       if (name === 'sky') {
         const status = right.getByRole('status')
         const initial = await status.textContent()
@@ -52,16 +52,42 @@ for (const [width, height] of [[1440, 900], [1280, 720]]) {
         await right.locator('[data-bs=right]').click()
         await expect(right.locator('.bs-values .is-out')).toHaveCount(4)
       } else if (name === 'fold') {
+        await right.locator('[data-bs=shuffle]').click()
+        await expect(right.locator('.field-hypothesis')).toContainText('被排除')
+        await right.locator('[data-bs=shuffle]').click()
         await fold(right)
       } else if (name === 'trace') {
         const trace = right.locator('[data-round]')
+        await expect(trace).toHaveAttribute('data-round', '1')
+        await right.locator('[data-bs=play]').click()
+        await expect(trace).toHaveAttribute('data-round', '2')
+        await right.locator('[data-bs=play]').click()
+        await right.locator('[data-bs=seek-2]').click()
         await expect(trace).toHaveAttribute('data-round', '3')
         await right.locator('[data-bs=prev]').click()
         await expect(trace).toHaveAttribute('data-round', '2')
         await right.locator('[data-bs=next]').click()
         await expect(trace).toHaveAttribute('data-round', '3')
+      } else if(name === 'compare'){
+        await right.locator('[data-bs=goal-2]').click()
+        await expect(left.locator('.field-count')).toContainText('1 次')
+        await expect(right.locator('.field-count')).toContainText('3 次')
+        await right.locator('[data-bs=goal-21]').click()
+        await expect(left.locator('.field-count')).toContainText('8 次')
+        await expect(right.locator('.field-count')).toContainText('4 次')
+        await checkFit(left)
       } else if (name === 'code') {
         const advance = right.locator('[data-bsc=round]')
+        await advance.click()
+        await advance.click()
+        await right.locator('[data-bsc=next]').click()
+        await right.locator('[data-bsc=next]').click()
+        await right.locator('[data-value="5"]').click()
+        await expect(right.locator('.field-quiz')).toContainText('再算一次')
+        await checkFit(right)
+        await right.locator('[data-value="4"]').click()
+        await expect(right.getByRole('status')).toContainText('右端移到下标 4')
+        await right.locator('[data-bsc=reset]').click()
         for (const value of ['9', '15', '11']) {
           await advance.click()
           await expect(right.locator('.bs-values .is-focus')).toHaveText(value)
@@ -71,6 +97,12 @@ for (const [width, height] of [[1440, 900], [1280, 720]]) {
         await expect(right.getByRole('status')).toContainText(/下标\D*4/)
         await expect(left.locator('[aria-current=step]')).toContainText('return m')
       } else {
+        await right.locator('[data-bsn=empty]').click()
+        await expect(right.getByRole('status')).toContainText('还没空')
+        for(const n of [9,15,11]) await right.locator('[data-bsn=pick][data-goal="'+n+'"]').click()
+        await right.locator('[data-bsn=empty]').click()
+        await expect(right.getByRole('status')).toContainText('未找到 13')
+        await right.locator('[data-bsn=guide]').click()
         const act = (name: string) => right.locator('[data-bsn=' + name + ']').click()
         for (const step of ['right', 'left', 'hit']) await act(step)
         await expect(right.getByRole('status')).toContainText(/下标\D*4/)

@@ -1,0 +1,10 @@
+.sky-net{width:98%;height:30cqh;position:relative;background:radial-gradient(ellipse at 22% 64%,#3469a2,transparent 47%),radial-gradient(ellipse at 90% 27%,#295793,transparent 50%),#0a2346;border:3px double #c6a261;border-radius:10px}
+.fs-diagram .sky-net svg{position:absolute;inset:0;width:100%;height:100%;stroke-width:2}
+.reader .leaf-content .fs-lab .sky-net button{position:absolute;transform:translate(-50%,-50%);width:min(14cqw,8cqh);aspect-ratio:1;border-radius:50%;padding:0;font:600 min(5cqw,4cqh) Georgia;color:white;background:#153f78;border:1px solid #bdddfb}
+.reader .leaf-content .fs-lab .sky-net button.seen{background:#307782}
+.reader .leaf-content .fs-lab .sky-net button[aria-pressed=true]{color:#152648;background:#ffda88;box-shadow:0 0 16px #ffda8899}
+.reader .leaf-content .fs-lab .sky-net button:is(:hover,:focus-visible){outline:2px solid white;outline-offset:2px}
+.sky-row{display:flex;width:80%;border:1px solid var(--atlas-line)}
+.sky-row span{flex:1;font:600 4cqw Georgia;border-right:1px solid var(--atlas-line)}
+.sky-row b{display:block;background:var(--atlas-tint);padding:1cqh}
+@media(prefers-reduced-motion:no-preference){.sky-net line{animation:beacon-trace .42s ease-out;stroke-dasharray:400}}

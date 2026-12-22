@@ -10,9 +10,9 @@ import {
   type LabStep,
 } from "./algorithm-labs";
 import { getLearning, putLearning } from "./learning-store";
-const props = defineProps<{ initialGroup?: number }>();
+const props = defineProps<{ initialGroup?: number; initialId?:string }>();
 const algorithm = ref(
-    algorithms.find((a) => a.group === (props.initialGroup || 0))!.id,
+    props.initialId || algorithms.find((a) => a.group === (props.initialGroup || 0))!.id,
   ),
   input = ref<LabInput>(structuredClone(defaultInput)),
   text = ref(""),

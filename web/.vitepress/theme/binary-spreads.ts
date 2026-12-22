@@ -22,93 +22,78 @@ function strip(round: number) {
 const reset = (action: string) =>
   `<button type="button" class="bs-reset" data-bs="${action}" title="重置" aria-label="重置">↺</button>`
 
+
+const art = (kind:string) => `<div class="field-art ${kind}" aria-hidden="true"></div>`
+const action = (id:string, label:string) => `<button type="button" data-bs="${id}">${label}</button>`
 function introPages() {
-  return [`
+  return [`<div class="bs-kicker">观测任务　·　搜索</div>
     <h2 class="bs-title"><i>10.1</i> 二分查找</h2>
     <div class="bs-question">找一颗星，要看遍整片星空吗？</div>
-    <div class="bs-window" aria-hidden="true"></div>
-    <div class="bs-passage">
-      <h2 class="bs-rule">有序，才有捷径</h2>
-      <p class="bs-copy">星标按编号从小到大排列。二分查找先比较中间的数，若不相等，就能排除至少一半的范围。</p>
-      <p class="bs-aside">有两个中间位置时，取靠左的一个。</p>
-    </div>`,`
-    <nav class="bs-index" aria-label="本节探索路线" data-text-ignore>
-      <a href="#bs-fold-left">折页</a><a href="#bs-trace-left">推演</a><a href="#bs-code-left">代码</a><a href="#bs-night-left">夜航</a>
-    </nav>
-    <div class="bs-window" aria-hidden="true"></div>
-    <div class="bs-passage bs-choose" data-text-ignore>
-      <h2 class="bs-rule">寻找星标 11</h2>${strip(0)}
-      <div class="bs-prompt" role="status" aria-live="polite">9 小于 11，接下来查哪边？</div>
-      <div class="bs-actions">
-        <button type="button" data-bs="left">查左边</button>
-        <button type="button" data-bs="right">查右边</button>${reset('sky-reset')}
-      </div>
+    <p class="bs-copy">观测站收到一段微弱的信号。它来自编号 11 的星标。</p>
+    <p class="bs-copy">星标从小到大排列。先看中间一个，有两个中点时取靠左的那个。</p>${art('observatory')}`,
+    `<nav class="bs-index" aria-label="本节探索路线" data-text-ignore>
+    ${['原理','推演','对照','代码','挑战'].map((label,i)=>`<a href="#bs-${stages[i+1]}-left">${label}</a>`).join('')}</nav>
+    <h2 class="bs-title">寻找星标 11</h2>
+    <div class="bs-choose" data-text-ignore>${strip(0)}
+      <div class="bs-prompt" role="status">9 小于 11，接下来查哪边？</div>
+      <div class="bs-actions">${action('left','查左边')}${action('right','查右边')}${reset('sky-reset')}</div>
     </div>`]
 }
 
-// The engraving and its folds share a hinge. Keep this drawing independent of the page turn.
-function wing(mirror: boolean) {
-  return `<g transform="translate(210 157) scale(${mirror ? -1 : 1} 1)">
-    <path d="M-154 -67L-1 14L-75 21Z" fill="none" stroke-width="4"/>
-    <g class="bs-wing">
-      <path d="M-1 0L-191 -85L-146 -139L41 -61Z" fill="var(--bs-paper)" stroke-width="2"/>
-      <path d="M-1 0L-191 -85V-72L-1 14Z" fill="var(--bs-tint)" stroke-width="2"/>
-      ${Array.from({length: 4}, (_, i)=>`<path d="M-187 ${-82+2.6*i}l182 82" opacity=".6"/>`).join('')}
-      <path d="M-179 -88L-144 -130L28 -59L-4 -10Z" fill="none"/>
-      <path stroke-dasharray="3 3" fill="none" d="M-179 -88Q-70 -102 -3 -9M-145 -129Q-86 -45 24 -57M-110 -115L-143 -72M-47 -90L-84 -45M-11 -73L-44 -30"/>
-      <path d="M-122 -88l32 26 14 -12 35 25 22 -4" fill="none" opacity=".8"/>
-      ${[[-122,-88],[-90,-62],[-76,-74],[-41,-49],[-19,-53]].map(([x,y],i)=>`<path transform="translate(${x} ${y}) scale(${i===2?1:.48})" d="M0 -12L2 -2L9 0L2 2L0 12L-2 2L-9 0L-2 -2Z" fill="currentColor"/>`).join('')}
-    </g>
-    <circle cy="9" r="8" fill="var(--bs-paper)" stroke-width="2"/><circle cy="9" r="3" fill="currentColor"/>
-  </g>`
-}
-
 function foldPages() {
-  return [`
-    <div class="bs-kicker">折页原理</div>
-    <h2 class="bs-title">把不可能的一半折起来</h2>
-    <p class="bs-copy">中点比目标小，就折起中点和左边的数。中点比目标大，就折起中点和右边的数。</p>
-    <svg class="bs-hinge" viewBox="0 0 420 212" stroke="currentColor" role="img" aria-label="两页星图沿中央转轴向内收拢">
-      <path d="M65 192H362L344 178H82ZM65 192V200H362V192" fill="var(--bs-tint)" stroke-width="2"/>
-      ${wing(false)}${wing(true)}
-      <path d="M115 17Q156 -3 186 32M305 17Q264 -3 234 32" fill="none" stroke-dasharray="4 3" stroke-width="1.6"/>
-      <path d="M177 29l10 5 -2 -11M243 29l-10 5 2 -11" fill="currentColor"/>
-    </svg>
-    <div class="bs-rule">折起后，数字还在原位吗？</div>
-    <p class="bs-copy">折起只表示不再查找。剩下的数字仍保留原来的下标，从 0 开始计数。</p>`,`
-    <h2 class="bs-title">折页实验 · 寻找星标 11</h2>
-    <div class="bs-diorama" data-text-ignore>
-      <img src="/atlas/dish.webp" width="1536" height="1024" alt="纸艺射电望远镜与雪山"/>
-      <div class="bs-keys">${starValues.map((v,i)=>`<span class="bs-flap${i===rounds[0].mid?' is-focus':''}">${v}</span>`).join('')}</div>
+  return [`<h2 class="bs-title">为什么能排除一半？</h2>
+    <p class="bs-copy">星标按编号从小到大排列。每次查找时，我们只在尚未排除的区间内选择中点。</p>
+    <p class="bs-copy">这次的目标是 11，中点是 9。左边的编号都不大于 9，所以目标不可能出现在左边。</p>
+    <p class="bs-copy">中点本身也不等于目标。下一轮从它右边的第一个位置开始，保留原来的下标。</p>
+    ${art('ridge')}`, `<h2 class="bs-title">看清边界</h2>
+    <div class="field-proof" data-text-ignore>
+      ${strip(0)}
+      <div class="field-braces"><span>排除左半区</span><span>保留右半区</span></div>
+      <div class="field-zoom">11　15　18　21</div>
+      <div class="field-hypothesis" aria-live="polite">如果编号没有按顺序排列呢？</div>
+      <div class="bs-actions">${action('shuffle','打乱顺序试试')}</div>
     </div>
     <div class="bs-instrument" data-text-ignore data-step="0">
-      <div class="bs-prompt" role="status" aria-live="polite">9 小于 11，折起哪一边？</div>
-      <div class="bs-actions"><button type="button" data-bs="fold-left">折起左边</button>
-        <button type="button" data-bs="fold-right">折起右边</button>${reset('fold-reset')}</div>
+      <div class="bs-keys">${starValues.map((v,i)=>`<span class="bs-flap${i===rounds[0].mid?' is-focus':''}">${v}</span>`).join('')}</div>
+      <div class="bs-prompt" role="status">9 小于 11，折起哪一边？</div>
+      <div class="bs-actions">${action('fold-left','折起左边')}${action('fold-right','折起右边')}${reset('fold-reset')}</div>
     </div>`]
 }
 
 function tracePages() {
-  return [`
-    <div class="bs-kicker">算法图解</div>
-    <h2 class="bs-title">一次比较，排除一半</h2>
-    <img class="bs-lenses" src="/atlas/focus.webp" width="1536" height="1024" data-action="image" tabindex="0" role="button" aria-label="放大望远镜分解图" alt="从广阔视野到一个焦点"/>
-    <div class="bs-rule">从广阔视野到一个焦点</div>
-    <p class="bs-copy">从整个数组开始，每轮只保留可能包含目标的区间。中点等于目标，就返回下标。如果区间已空，就返回 −1。</p>
-    <div class="bs-aside">下标从 0 开始，区间两端都算在内。</div>`,`
-    <h2 class="bs-title">三次比较，找到 <i>11</i></h2>
-    <div class="bs-trace" data-round="3" data-text-ignore>
-      ${rounds.map(({left,right,mid},i)=>`
-        <div class="bs-row">
-          <div class="bs-row-head"><strong>第${['一','二','三'][i]}次</strong><span>下标 ${left===right?left:left+' 至 '+right}</span><b>${starValues[mid]} ${['&lt;','&gt;','='][i]} 11</b></div>
-          ${strip(i)}
-        </div>`).join('')}
-      <div class="bs-prompt" aria-live="polite" role="status">找到 11，下标是 4。</div>
-      <div class="bs-actions"><button type="button" data-bs="prev">上一步</button><button type="button" data-bs="next">重新推演</button></div>
+  return [`<h2 class="bs-title">追踪查找区间</h2><div class="bs-kicker">目标星标　11</div>
+    ${rounds.map(({left,right},i)=>`<div class="bs-row" data-text-ignore>
+    <div class="bs-row-head"><strong>第${i+1}轮</strong><span>下标 ${left} 至 ${right}</span></div>
+    ${strip(i)}</div>`).join('')}
+    <div class="field-summary">先比较中点，判断下一轮的范围。</div>`,
+    `<h2 class="bs-title">让区间动起来</h2>
+    <div class="bs-diorama" data-text-ignore>
+      <img src="/atlas/dish.webp" width="1536" height="1024" alt="纸艺射电望远镜与雪山"/>
+      <div class="bs-keys">${starValues.map((v,i)=>`<span class="bs-flap${i===3?' is-focus':''}">${v}</span>`).join('')}</div>
+    </div>
+    <div class="field-player" data-round="1" data-text-ignore>
+      <div class="bs-prompt" role="status">第 1 轮　9 小于 11，保留右侧。</div>
+      <div class="field-stops">${rounds.map((_,i)=>action('seek-'+i,'第 '+(i+1)+' 轮')).join('')}</div>
+      <div class="bs-actions">${action('prev','上一步')}${action('play','播放')}${action('next','下一步')}</div>
     </div>`]
 }
 
-const stages = ['sky','fold','trace','code','night']
+function race(goal:number, binary:boolean) {
+  const path = binary ? binaryFrames(starValues,goal).filter(f=>f.mid>=0).map(f=>starValues[f.mid])
+    : starValues.slice(0,starValues.indexOf(goal)+1)
+  return `<div class="field-goal">✦　目标星标　${goal}　✦</div>
+    <div class="bs-values">${starValues.map(v=>`<span style="--order:${path.indexOf(v)}" class="${v===goal?'is-focus':path.includes(v)?'checked':''}">${v}</span>`).join('')}</div>
+    <div class="field-path">${path.join(' → ')}</div><div class="field-count"><b>${path.length}</b> 次比较</div>`
+}
+function comparePages() {
+  return [false,true].map(binary=>`<h2 class="bs-title">${binary?'二分':'顺序'}查找</h2>
+    <div class="field-race" data-text-ignore aria-live="polite">${race(11,binary)}</div>
+    ${art(binary?'rocket':'rover')}
+    ${binary?`<div class="bs-actions" data-text-ignore>${[2,21,11].map(v=>action('goal-'+v,'改查 '+v)).join('')}</div>`:
+    '<div class="bs-question">换个目标，结果还一样吗？</div>'}`)
+}
+
+const stages = ['sky','fold','trace','compare','code','night']
 // Both reading modes and note restoration must see the same source blocks.
 export function withBinarySpreads(page: BookPage): BookPage {
   if (page.id !== binarySection || typeof document === 'undefined') return page
@@ -116,15 +101,17 @@ export function withBinarySpreads(page: BookPage): BookPage {
   body.innerHTML = page.html
   if (body.querySelector('.bs-sheet')) return page
   const pages = document.createDocumentFragment()
-  for (const [i, pair] of [introPages(),foldPages(),tracePages(),binaryCodePages(page.codeExamples.length),binaryNightPages()].entries()) {
+  for (const [i, pair] of [introPages(),foldPages(),tracePages(),comparePages(),binaryCodePages(page.codeExamples.length),binaryNightPages()].entries()) {
     pair.forEach((html, side) => {
       const key = 'bs-' + stages[i] + (side ? '-right' : '-left')
       const sheet = document.createElement('section')
-      sheet.className = 'bs-sheet ' + key
+      sheet.className = 'bs-sheet field-sheet ' + key
       sheet.dataset.block = key
       sheet.dataset.paperBreak = 'before'
       if (!side) sheet.dataset.spreadStart = 'true'
       sheet.innerHTML = html
+      if (key==='bs-trace-left') sheet.querySelectorAll('.bs-row').forEach((row,j)=>row.classList.toggle('is-pending',j>0))
+      if (key==='bs-trace-right') sheet.querySelector<HTMLButtonElement>('[data-bs=prev]')!.disabled = true
       pages.append(sheet)
     })
   }
@@ -135,17 +122,33 @@ export function withBinarySpreads(page: BookPage): BookPage {
   return {...page, html:body.innerHTML, codeExamples:[...page.codeExamples, binaryCodeExample]}
 }
 
-function predict(sheet: HTMLElement, action: string) {
-  const mid = rounds[0].mid
-  const correct = action === 'right'
-  sheet.querySelectorAll('.bs-values span').forEach((el,i) => {
-    el.classList.toggle('is-out', correct && i <= mid)
-    el.classList.toggle('is-focus', !correct && i === mid)
-  })
-  sheet.querySelector('[role=status]')!.textContent = correct ? '对！只需再查 11、15、18、21。'
-    : action === 'left' ? '左侧的数都小于 11，再试试。' : '9 小于 11，接下来查哪边？'
+
+function predict(sheet:HTMLElement, action:string) {
+  const box=sheet.querySelector<HTMLElement>('.bs-choose')!
+  let step=Number(box.dataset.step||0)
+  const status=box.querySelector('[role=status]')!
+  if(action==='sky-reset') step=0
+  else if (action===(starValues[rounds[step].mid]<target?'right':'left')) step++
+  else {
+    status.textContent=step?'15 和右边的数都太大了。':'左侧的数都小于 11，再试试。'
+    return
+  }
+  box.dataset.step=String(step)
+  box.querySelector('.bs-values')!.outerHTML=strip(step)
+  status.textContent=['9 小于 11，接下来查哪边？','15 大于 11，接下来查哪边？','找到了！11 的下标是 4。'][step]
+  box.querySelectorAll<HTMLButtonElement>('button:not(.bs-reset)').forEach(b=>b.disabled=step===2)
 }
 
+function shuffle(sheet:HTMLElement,button:HTMLButtonElement) {
+  const proof=sheet.querySelector('.field-proof')!
+  const mixed=proof.classList.toggle('mixed')
+  const values=mixed?[2,11,7,9,4,15,18,21]:starValues
+  proof.querySelectorAll('.bs-values span').forEach((el,i)=>el.textContent=String(values[i]))
+  proof.querySelector('.field-zoom')!.textContent=values.slice(4).join('　')
+  proof.querySelector('.field-hypothesis')!.textContent=mixed?'11 被排除了！无序时，中点无法决定方向。':'如果编号没有按顺序排列呢？'
+  button.textContent=mixed?'恢复有序':'打乱顺序试试'
+  sheet.querySelector<HTMLElement>('.bs-instrument')!.hidden=mixed
+}
 function fold(sheet: HTMLElement, action: string) {
   const controls = sheet.querySelector<HTMLElement>('.bs-instrument')!
   const status = controls.querySelector<HTMLElement>('[role=status]')!
@@ -173,18 +176,38 @@ function fold(sheet: HTMLElement, action: string) {
   if (found >= 0) bookEvent('complete','binary',binarySection)
 }
 
-function trace(sheet: HTMLElement, action: string) {
-  const box = sheet.querySelector<HTMLElement>('.bs-trace')!
-  const round = Number(box.dataset.round)
-  const count = action === 'prev' ? Math.max(1,round - 1) : round % rounds.length + 1
-  box.dataset.round = String(count)
-  box.querySelectorAll('.bs-row').forEach((row,i) => {
-    row.classList.toggle('is-pending', i >= count)
-    row.setAttribute('aria-hidden', String(i >= count))
+
+const players=new WeakMap<HTMLElement,number>()
+function trace(sheet:HTMLElement,action:string){
+  const box=sheet.querySelector<HTMLElement>('.field-player')!
+  const play=box.querySelector<HTMLButtonElement>('[data-bs=play]')!
+  const playing=players.has(box)
+  window.clearTimeout(players.get(box))
+  players.delete(box)
+  play.textContent='播放'
+  if(action==='play' && playing)return
+  const current=Number(box.dataset.round)-1
+  const step=action.startsWith('seek-')?Number(action.slice(5)):action==='prev'?Math.max(0,current-1):(current+1)%rounds.length
+  box.dataset.round=String(step+1)
+  const frame=rounds[step]
+  const left=sheet.closest('.book-host,.study-article')?.querySelector('.bs-trace-left')
+  left?.querySelectorAll('.bs-row').forEach((row,i)=>row.classList.toggle('is-pending',i>step))
+  if(left)left.querySelector('.field-summary')!.textContent=step===2?'三次比较，找到目标。':'先比较中点，判断下一轮的范围。'
+  sheet.querySelectorAll('.bs-flap').forEach((el,i)=>{
+    el.classList.toggle('is-out',i<frame.left||i>frame.right)
+    el.classList.toggle('is-focus',i===frame.mid)
   })
-  box.querySelector<HTMLButtonElement>('[data-bs=prev]')!.disabled = count === 1
-  box.querySelector('[data-bs=next]')!.textContent = count === rounds.length ? '重新推演' : '下一步'
-  box.querySelector('[role=status]')!.textContent = ['保留 9 右边的四个数。','保留 15 左边的 11。', '找到 11，下标是 '+answer+'。'][count-1]
+  box.querySelector('[role=status]')!.textContent=['第 1 轮　9 小于 11，保留右侧。','第 2 轮　15 大于 11，保留左侧。','第 3 轮　找到 11，下标为 '+answer+'。'][step]
+  box.querySelector<HTMLButtonElement>('[data-bs=prev]')!.disabled=!step
+  box.querySelector('[data-bs=next]')!.textContent=step===2?'重来':'下一步'
+  if(action==='play' && step<2){
+    play.textContent='暂停'
+    players.set(box,window.setTimeout(()=>{
+      players.delete(box)
+      play.textContent='播放'
+      if(box.isConnected&&!box.closest('[aria-hidden=true]'))trace(sheet,'play')
+    },1500))
+  }
 }
 
 export function handleBinarySpread(target: HTMLElement) {
@@ -192,8 +215,15 @@ export function handleBinarySpread(target: HTMLElement) {
   if (!sheet) return false
   const action = target.closest<HTMLButtonElement>('button[data-bs]')?.dataset.bs
   if (!action) return handleBinaryCode(target) || handleBinaryNight(target)
-  if (action.startsWith('fold-')) fold(sheet, action)
-  else if (action === 'prev' || action === 'next') trace(sheet,action)
+  if(action==='shuffle') shuffle(sheet,target.closest('button')!)
+  else if(action.startsWith('goal-')){
+    const goal=Number(action.slice(5))
+    sheet.closest('.book-host,.study-article')?.querySelectorAll('.field-race').forEach(el=>{
+      el.innerHTML=race(goal,!!el.closest('.bs-compare-right'))
+    })
+  }
+  else if (action.startsWith('fold-')) fold(sheet, action)
+  else if (sheet.classList.contains('bs-trace-right')) trace(sheet,action)
   else predict(sheet, action)
   return true
 }

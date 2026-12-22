@@ -1,0 +1,46 @@
+import { expect,test } from '@playwright/test'
+const leaf='.book-leaf[aria-hidden=false]'
+for(const width of [1280,390]){
+  test('four traversal orders and reversible records '+width,async({page})=>{
+    await page.setViewportSize({width,height:width===390?844:720})
+    await page.goto('/read/chapter_tree/binary_tree_traversal#orbit-right@0')
+    const lab=page.locator(leaf+' .orbit-lab')
+    const act=(key:string)=>lab.locator('[data-field-key='+key+']').click()
+    await act('node2')
+    await expect(lab.getByRole('status')).toContainText('返回 2')
+    await act('node5')
+    await act('back')
+    await expect(lab.locator('.orbit-path')).toContainText('1 → 2 → 4')
+    for(const [i,seq] of ['1245367','4251637','4526731','1234567'].entries()){
+      await act('mode'+i)
+      for(const node of seq)await act('node'+node)
+      await expect(lab.getByRole('status')).toContainText('巡检完成')
+      await expect(lab.locator('.orbit-path')).toContainText(seq.split('').join(' → '))
+    }
+    expect(await page.locator(leaf+' .field-sheet').evaluateAll(es=>es.map(e=>[e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight]))).toEqual(width===390?[[0,0]]:[[0,0],[0,0]])
+  })
+}
+test('partition, balance and capacity dependency',async({page})=>{
+  await page.setViewportSize({width:1280,height:720})
+  const visible=page.locator(leaf)
+  const act=(key:string)=>visible.locator('[data-field-key='+key+']').click()
+  await page.goto('/read/chapter_sorting/quick_sort#pivot-right@0')
+  for(let k=0;k<9;k++)await act('next')
+  await act('pick0')
+  await expect(visible.getByRole('status')).toContainText('相遇')
+  await act('pick3')
+  await expect(visible.getByRole('status')).toContainText('正确')
+  await page.goto('/read/chapter_sorting/quick_sort#balance-right@0')
+  await act('pivot6')
+  await expect(visible.locator('.balance-state')).toContainText('左侧 6 个')
+  await page.goto('/read/chapter_dynamic_programming/knapsack_problem#payload-right@0')
+  for(let k=0;k<3;k++)await act('next')
+  await expect(visible.getByRole('status')).toContainText('不合法')
+  await act('switch')
+  await expect(visible.getByRole('status')).toContainText('装两件')
+  await act('switch')
+  await act('descending')
+  for(let k=0;k<3;k++)await act('next')
+  await expect(visible.locator('.pack-table b')).toHaveText(['0','0','3','3','3'])
+  await expect(visible.getByRole('status')).toContainText('最大价值为 3')
+})

@@ -1,3 +1,4 @@
+import { cargoPair, decorateCargo, handleCargo } from './field-array'
 import type { BookPage, CodeExample } from './types'
 import {track} from './paper/coach'
 import { bookEvent } from './book-activity'
@@ -196,9 +197,9 @@ export function decorateArrayRoute(body: HTMLElement) {
     route.className = 'ai-route'
     route.dataset.textIgnore = ''
     route.setAttribute('aria-label', '插入元素 · 互动导读')
-    const labels = ['先移动哪个数？', '回放每一次移位', '对照 Python 代码', '为什么要倒着移？']
+    const labels = ['试一试两种移位方向', '先移动哪个数？', '回放每一次移位', '对照 Python 代码', '为什么要倒着移？']
     route.innerHTML = `<div class="ai-route-title">插入元素 ${astrolabe}</div>` +
-      ['practice','rail','trace','hint'].map((name, i) =>
+      ['cargo','practice','rail','trace','hint'].map((name, i) =>
         `<a href="#ai-${name}-left"><span>0${i + 1}</span>${labels[i]}<span aria-hidden="true">↗</span></a>`
       ).join('')
     briefing.after(route)
@@ -214,7 +215,8 @@ export function withArraySpreads(page: BookPage): BookPage {
   if (!heading || body.querySelector('.ai-sheet')) return page
   const sheets = document.createDocumentFragment()
   const codeIndex = page.codeExamples.length
-  const pairs = {practice: practice(), rail: rail(), trace: trace(codeIndex), hint: hint(codeIndex)}
+  decorateCargo(body)
+  const pairs = {cargo:cargoPair(train(0)), practice: practice(), rail: rail(), trace: trace(codeIndex), hint: hint(codeIndex)}
   for (const [name, pair] of Object.entries(pairs)) {
     pair.forEach((html, side) => {
       const key = `ai-${name}-${side ? 'right' : 'left'}`
@@ -222,7 +224,7 @@ export function withArraySpreads(page: BookPage): BookPage {
       sheet.dataset.block = key
       sheet.dataset.paperBreak = 'before'
       if (!side) sheet.dataset.spreadStart = 'true'
-      sheet.className = 'ai-sheet ' + key
+      sheet.className = (name==='cargo'?'bs-sheet field-sheet ':'ai-sheet ') + key
       if (name === 'rail' && side) sheet.dataset.step = String(steps.length)
       if (name === 'trace') sheet.dataset.step = '1'
       if (name === 'practice' && side) sheet.dataset.step = '0'
@@ -336,6 +338,7 @@ function follow(sheet: HTMLElement, delta: number) {
 }
 
 export function handleArraySpreads(target: HTMLElement): boolean {
+  if(handleCargo(target))return true
   const button = target.closest<HTMLButtonElement>('button[data-ai-action]')
   const sheet = button?.closest<HTMLElement>('.ai-sheet')
   if (!button || !sheet) return false

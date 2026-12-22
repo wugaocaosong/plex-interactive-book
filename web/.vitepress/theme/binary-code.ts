@@ -101,8 +101,12 @@ export function binaryCodePages(exampleIndex: number): [string, string] {
       <span>试试把目标改成 17。<br>找不到时会返回什么？</span>
       <button type="button" data-action="code" data-code="${exampleIndex}">运行本例</button>
     </div>`,
-    `<h2 class="bs-title">追踪星标 ${target}</h2>
+    `<h2 class="bs-title">变量追踪 · 星标 ${target}</h2>
     <div class="bsc-state" data-text-ignore="true" data-step="0" role="status" aria-atomic="true">${stateMarkup(0)}</div>
+    <div class="field-quiz" data-text-ignore hidden>
+      <div aria-live="polite">执行第 8 行后，j 会变成几？</div>
+      <div class="bs-actions">${[4,5,6].map(v=>`<button type="button" data-bsc="guess" data-value="${v}">${v}</button>`).join('')}</div>
+    </div>
     <div class="bs-actions bsc-actions" data-text-ignore="true">
       <button type="button" data-bsc="prev" disabled>上一步</button>
       <button type="button" data-bsc="next">单步</button>
@@ -118,6 +122,19 @@ export function handleBinaryCode(target: HTMLElement): boolean {
   const state = panel?.querySelector<HTMLElement>('.bsc-state')
   if (!button || !panel || !state) return false
   let index = Number(state.dataset.step)
+  const quiz=panel.querySelector<HTMLElement>('.field-quiz')!
+  const predicting=steps[index].line===7 && steps[index+1]?.line===8
+  if(button.dataset.bsc==='guess'){
+    if(!predicting)return true
+    if(Number(button.dataset.value)!==steps[index+1].j){
+      quiz.firstElementChild!.textContent='右端要越过中点。再算一次 m − 1。'
+      return true
+    }
+    index++
+  } else if(predicting && button.dataset.bsc==='next'){
+    quiz.firstElementChild!.textContent='先预测 j 的值，再执行第 8 行。'
+    return true
+  }
   switch (button.dataset.bsc) {
     case 'prev': index--; break
     case 'next': index++; break
@@ -129,6 +146,8 @@ export function handleBinaryCode(target: HTMLElement): boolean {
     }
   }
   if (!steps[index]) return true
+  quiz.hidden=steps[index].line!==7||steps[index+1]?.line!==8
+  if(!quiz.hidden)quiz.firstElementChild!.textContent='执行第 8 行后，j 会变成几？'
   state.dataset.step = String(index)
   state.innerHTML = stateMarkup(index)
   const scope = panel.closest('.book-host, .study-article')

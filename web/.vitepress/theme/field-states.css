@@ -1,0 +1,12 @@
+.dp-stairs{display:flex;width:100%;height:34cqh;align-items:end}
+.dp-stairs div{display:flex;flex-direction:column;align-items:center;justify-content:start;width:16.66%;background:var(--atlas-tint);border:1px solid var(--atlas-line);font:600 min(4cqw,3cqh)/1.28 var(--atlas-serif)}
+.dp-map,.dp-edit{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:min(80%,45cqh)}
+.dp-map b,.dp-edit>*{display:grid;place-content:center;background:var(--atlas-tint);border:1px solid var(--atlas-line);font:600 min(5cqw,4cqh) Georgia;min-height:11cqh}
+.dp-map small{font-size:.7em;opacity:.82}
+.dp-map .filled{background:#194575;color:white}
+.dp-edit{grid-template-columns:repeat(5,1fr);width:90%}
+.dp-edit>*{min-height:7.5cqh}
+.dp-edit b{background:none;border:none}
+.dp-map b.gold,.dp-edit .gold{background:#f7d68c}
+.repeatpack-right .branch-array span{width:20%}
+@media(prefers-reduced-motion:no-preference){.dp-map .filled,.dp-stairs .gold{animation:fs-settle .25s ease-out}}
