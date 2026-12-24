@@ -9,7 +9,7 @@ export const worlds = [
       '每扇门一开始都有 1/3 的机会。',
       '我一定会避开核心。猜错第一扇时，换门会怎样？',
       '换门恰好在初选错误时成功。拖动倍率到一万次，观察比例。',
-      '固定初选 1 号门，统计随机核心不在 1 号门的次数。',
+      '统计核心位置与初选门 first 不同的轮数。',
     ],
   },
   {
@@ -43,7 +43,7 @@ export const worlds = [
       '新发现的星球排到队尾。下一颗应从队首取出。',
       '先沿编号靠前的邻居深入，走到尽头再回退。',
       '每段航线的数字代表能耗。经过的星球少，耗能一定少吗？',
-      '从 A 出发，将未访问的邻居加入队列，记录通往 C 的路径。',
+      '从起点出发，优先扩展累计能耗最小的路线。',
       '确认飞行程序生成的航线，再启动引擎。',
     ],
   },
@@ -163,26 +163,45 @@ export function persist(i: number, state: RecordState) {
   saveStore('archive:v1:' + i, state)
 }
 export const starters = [
-  `import random
-random.seed(42)
-wins = 0
-for _ in range(10000):
-    core = random.randint(1, 3)
-    if core != 1:
-        wins += 1
-print(wins)`,
+  `def solve(cores, first):
+    # cores 是各轮核心所在的门，first 是初选门
+    return sum(door != first for door in cores)`,
   '',
-  `from collections import deque
-graph = {'A':'BD','B':'ACE','C':'BDE','D':'AC','E':'BC'}
-queue = deque(['A'])
-seen = {'A'}
-while queue:
-    path = queue.popleft()
-    if path[-1] == 'C':
-        print(path)
-        break
-    for planet in graph[path[-1]]:
-        if planet not in seen:
-            seen.add(planet)
-            queue.append(path + planet)`,
+  `from heapq import heappop, heappush
+
+def solve(edges, start, end):
+    # 双向航线，能耗非负。不可达时返回空字符串
+    graph = {}
+    for a, b, cost in edges:
+        graph.setdefault(a, []).append((b, cost))
+        graph.setdefault(b, []).append((a, cost))
+    queue = [(0, start, start)]
+    seen = set()
+    while queue:
+        energy, here, path = heappop(queue)
+        if here in seen:
+            continue
+        if here == end:
+            return path
+        seen.add(here)
+        for dest, cost in graph.get(here, []):
+            heappush(queue, (energy + cost, dest, path + dest))
+    return ""`,
 ]
+export function terminalCases(index:number){
+  if(index===0){
+    const cores=Array.from({length:10000},()=>1+Math.floor(Math.random()*3))
+    return [
+      {args:[[],1],expected:0},
+      {args:[[1,2,2,3],2],expected:2},
+      {args:[[3,2,1,2],3],expected:3},
+      {args:[cores,1],expected:cores.filter(x=>x!==1).length}
+    ]
+  }
+  return [
+    {args:[[], 'B','B'],expected:'B'},
+    {args:[[ ['B','C',1] ],'A','C'],expected:''},
+    {args:[[ ['A','B',8],['A','D',1],['B','D',2] ],'B','A'],expected:'BDA'},
+    {args:[links.map(([a,b,w])=>[labels[a],labels[b],w]),'A','C'],expected:'ABC'}
+  ]
+}

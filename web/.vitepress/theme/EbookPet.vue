@@ -5,6 +5,7 @@ import {petHost} from './pet-host';
 import {petAppearance,clampPet,nextIdle} from './space-model';
 import {readingMaterial,startFrame,offerQa} from './reading-context';
 import RobotRig from "./HandbookRobot.vue";
+import {forecasts,lastPrediction} from './forecast'
 import {bookChat} from './ebook-chat';
 import ReadingPlan from "./ReadingPlan.vue";
 import {activeCodeProvider,snapshotVersion} from "./code-context";
@@ -15,6 +16,19 @@ import type {SensorHandle} from './input-sensors';
 const props=defineProps<{sectionId:string;sectionTitle:string;suspended:boolean;bottomInset?:number;topInset?:number}>();
 const emit=defineEmits<{open:[value:boolean];dictating:[value:boolean];login:[]}>();
 const opened=ref(false),position=ref({x:0,y:0}),viewport=ref({w:1200,h:800}),ready=ref(false),busy=ref(false),draft=ref(''),error=ref(''),voiceStatus=ref(''),partial=ref(''),listening=ref(false),volume=ref(0),messages=ref<{role:'user'|'assistant';content:string;source?:string;codeVersion?:string;citation?:string;sectionName?:string}[]>([]),log=ref<HTMLElement>(),input=ref<HTMLTextAreaElement>(),pet=ref<HTMLButtonElement>();
+const localTask=computed(()=>forecasts.get(props.sectionId))
+const hintStep=ref(0),proactive=ref(true)
+const attempt=computed(()=>lastPrediction.value?.id===props.sectionId?lastPrediction.value:undefined)
+watch(()=>props.sectionId,()=>{hintStep.value=0})
+onMounted(async()=>{proactive.value=await getLearning('pet:questions',true).catch(()=>true)})
+function switchQuestions(){
+ proactive.value=!proactive.value
+ void putLearning('pet:questions',proactive.value).catch(()=>{error.value='本次偏好仅临时生效。'})
+}
+function predictionContext(){
+ const task=localTask.value,a=attempt.value
+ return task&&a?'\n本节预测题：'+task.question+' 我的预测：'+a.value+(a.passed?'（正确，请追问理由）':'（待改进，请先给思路，不直接给答案）'):''
+}
 const appearance=ref(petAppearance()),settingsOpen=ref(false),idleAction=ref(''),motionPaused=ref(false),reduced=ref(false);
 let appearanceDirty=false;
 let conversation:{key:string;id:string}|undefined
@@ -117,13 +131,13 @@ async function send(){if(busy.value||!draft.value.trim())return;error.value='';i
  const key=JSON.stringify([account()?.id,props.sectionId])
  const session_id=!material&&conversation?.key===key?conversation.id:undefined
  const source=reading?.text||pageExcerpt()
- const signature=JSON.stringify([key,session_id,text,source,reading?.version,material])
+ const signature=JSON.stringify([key,session_id,text,source,predictionContext(),reading?.version,material])
  const retry=lastTurn?.signature===signature
  const history=messages.value.slice(retry?-19:-18,retry?-1:undefined).map(m=>({role:m.role,content:m.content}))
  if(lastTurn?.signature!==signature){lastTurn={signature,id:crypto.randomUUID()};messages.value.push({role:'user',content:text});}request=new AbortController();busy.value=true;stageLabel.value='正在核对教材';await nextTick();log.value?.scrollTo({top:log.value.scrollHeight});
  try{const sourceUrl=location.pathname+(reading?.block_id?'#'+encodeURIComponent(reading.block_id)+'@0':location.hash);
- const sectionName=props.sectionTitle;const value=await bookChat({session_id,request_id:lastTurn!.id,message:`当前阅读《星轨编程》：${props.sectionTitle}（${props.sectionId}）。\n教材摘录：${source.slice(0,1100)}\n我的问题：${text}`,history,...(material?{code_context:material}:{}),...(reading?{reading_context:reading}:{})},request.signal,s=>{if(own===serial)stageLabel.value=s;});if(disposed||own!==serial)return;if(typeof value.reply!=='string'||!value.reply.trim())throw Error('服务端未返回有效答复，请重试');lastTurn=undefined;if(!material&&value.session_id)conversation={key,id:value.session_id};messages.value.push({role:'assistant',citation:source?sourceUrl:undefined,sectionName,codeVersion:material?.version,content:(reading?`[阅读选区 ${reading.version}]\n`+(value.reading_context_version!==reading.version?'后端未确认本次阅读材料，不能视为选区解答。\n':!value.reading_text_used?'尚未获得选区模型分析。\n':reading.image&&!value.reading_image_used?'模型未确认接收图片，此答复不能视为读图结果。\n':'已确认本次选区进入模型分析。\n'):'')+(material?`[代码快照 ${material.version}]\n`+(value.code_context_version!==material.version?'当前后端尚未确认完整代码上下文，此回复不能视为完整代码答疑。\n':!value.code_context_used?'未获得此代码快照的模型分析结果，本次答复仅为教学提示。\n':'已确认此快照进入模型分析。\n'):'')+value.reply,source:['llm','llm_reviewed','spark','xfyun_agent','llm_stream'].includes(value.source||'')?'在线模型回复':value.source==='rules'||value.source==='rag'?'服务端教学提示（非模型生成）':'服务端回复（来源未标注）'});answer.value=true;clearTimeout(answerTimer);answerTimer=setTimeout(()=>answer.value=false,5000);messages.value=messages.value.slice(-30);if(draft.value.trim()===text)draft.value='';await saveDraft();await nextTick();log.value?.scrollTo({top:log.value.scrollHeight});}
- catch(e){if(own===serial&&!disposed)error.value='消息未完成：'+(e instanceof Error?e.message:String(e))+'。输入已保留，可再次发送。';}finally{if(own===serial)busy.value=false;}}
+ const sectionName=props.sectionTitle;const value=await bookChat({session_id,request_id:lastTurn!.id,message:`当前阅读《星轨编程》：${props.sectionTitle}（${props.sectionId}）。\n教材摘录：${source.slice(0,1100)}${predictionContext()}\n我的问题：${text}`,history,...(material?{code_context:material}:{}),...(reading?{reading_context:reading}:{})},request.signal,s=>{if(own===serial)stageLabel.value=s;});if(disposed||own!==serial)return;if(typeof value.reply!=='string'||!value.reply.trim())throw Error('服务端未返回有效答复，请重试');lastTurn=undefined;if(!material&&value.session_id)conversation={key,id:value.session_id};messages.value.push({role:'assistant',citation:source?sourceUrl:undefined,sectionName,codeVersion:material?.version,content:(reading?`[阅读选区 ${reading.version}]\n`+(value.reading_context_version!==reading.version?'后端未确认本次阅读材料，不能视为选区解答。\n':!value.reading_text_used?'尚未获得选区模型分析。\n':reading.image&&!value.reading_image_used?'模型未确认接收图片，此答复不能视为读图结果。\n':'已确认本次选区进入模型分析。\n'):'')+(material?`[代码快照 ${material.version}]\n`+(value.code_context_version!==material.version?'当前后端尚未确认完整代码上下文，此回复不能视为完整代码答疑。\n':!value.code_context_used?'未获得此代码快照的模型分析结果，本次答复仅为教学提示。\n':'已确认此快照进入模型分析。\n'):'')+value.reply,source:['llm','llm_reviewed','spark','xfyun_agent','llm_stream'].includes(value.source||'')?'在线模型回复':value.source==='rules'||value.source==='rag'?'服务端教学提示（非模型生成）':'服务端回复（来源未标注）'});answer.value=true;clearTimeout(answerTimer);answerTimer=setTimeout(()=>answer.value=false,5000);messages.value=messages.value.slice(-30);if(draft.value.trim()===text)draft.value='';await saveDraft();await nextTick();log.value?.scrollTo({top:log.value.scrollHeight});}
+ catch(e){if(own===serial&&!disposed)error.value='消息未完成：'+(e instanceof Error?e.message:String(e))+'。输入已保留，可再次发送。';if(localTask.value)void nextTick(()=>log.value?.scrollTo({top:0}));}finally{if(own===serial)busy.value=false;}}
 function stopSpeech(){speechSeq++;speechAbort?.abort();speech?.stop();speech=undefined;listening.value=false;partial.value='';volume.value=0;emit('dictating',false);}
 async function dictate(){if(listening.value){stopSpeech();voiceStatus.value='语音输入已停止';return;}stopSpeech();error.value='';voiceStatus.value='加载本机中文模型…';listening.value=true;emit('dictating',true);const own=++speechSeq;speechAbort=new AbortController();const abort=speechAbort;lastResult=0;
  try{const {startVoice}=await import('./input-sensors');if(abort.signal.aborted)return;speech=await startVoice('',abort.signal,(text,final,id)=>{if(own!==speechSeq||abort.signal.aborted)return;const cleaned=text.replace(/\s+/g,'').trim();if(!final){partial.value=cleaned;return;}if(id<=lastResult)return;lastResult=id;partial.value='';if(cleaned)draft.value=(draft.value+(draft.value?'\n':'')+cleaned).slice(0,4000);},v=>volume.value=v,e=>{stopSpeech();voiceStatus.value='识别失败：'+String(e);});if(abort.signal.aborted){speech?.stop();return;}voiceStatus.value='正在听 · 说完后稍停，文字会填入输入框';}
@@ -157,7 +171,14 @@ defineExpose({open:summon});
  <div class="pet-bubble-heading"><div><strong>小艺 <small>PLEX 小E</small></strong><span>陪你读懂这一页</span></div><button aria-label="关闭聊天气泡" @click="close">×</button></div>
  <p class="pet-context">当前：{{sectionTitle}} <button v-if="!account()" @click="close();emit('login')">登录 PLEX</button></p>
  <button v-if="sectionId!=='library'" @click="frame">框框阅读</button><details v-if="readingMaterial" class="pet-code-preview"><summary>待发送阅读选区 · {{readingMaterial.version}}</summary><img v-if="readingMaterial.image" :src="readingMaterial.image" alt="选区预览" style="max-width:100%;max-height:160px"/><pre>{{readingMaterial.text}}</pre><pre>{{readingMaterial.latex}}</pre><button v-for="prompt in ['解释这里','讲解图示','推导公式','给个例子']" @click="draft=prompt">{{prompt}}</button><button @click="readingMaterial=null">移除选区</button></details><details v-if="contextPreview&&!readingMaterial" class="pet-code-preview"><summary>待发送：{{contextPreview.file}} · {{contextPreview.language}} · {{contextPreview.version}}</summary><p>{{contextPreview.source==='history'?'此为不可变的历史版本，与当前编辑区独立。':'发送时读取最新编辑内容；回复只对应发送时的快照。'}}</p><label><input type="checkbox" v-model="selectionOnly"/>仅发送选中片段</label><label><input type="checkbox" v-model="includeOutput"/>附带输出</label><label><input type="checkbox" v-model="includeErrors"/>附带错误</label><pre>{{selectionOnly?contextPreview.selection:contextPreview.code}}</pre><button @click="activeCodeProvider=null">移除代码上下文</button></details>
- <ReadingPlan :section="sectionId"/><div ref="log" class="pet-messages" role="log" aria-label="小艺对话记录" aria-live="polite"><p v-if="!messages.length" class="pet-welcome">有什么没想明白的，直接告诉我。也可以点麦克风，把问题说出来。</p><article v-for="(m,i) in messages" :key="i" :class="m.role"><small>{{m.role==='user'?'你':m.source}}</small><small v-if="m.codeVersion&&contextPreview&&m.codeVersion!==contextPreview.version">针对历史版本，当前编辑内容已变化。</small><p>{{m.content}}</p><a v-if="m.citation" :href="m.citation">本次教材出处 · {{m.sectionName}}</a><button v-if="m.role==='assistant'&&sectionId.startsWith('chapter_divide_and_conquer/')" @click="shareAnswer(m.content)">转为问答草稿（需确认发布）</button></article><p v-if="busy" role="status">{{stageLabel||'正在等待 PLEX 回复…'}}</p></div>
+ <ReadingPlan :section="sectionId"/><div ref="log" class="pet-messages" role="log" aria-label="小艺对话记录" aria-live="polite"><div v-if="localTask" class="pet-welcome">
+ <button :aria-pressed="proactive" @click="switchQuestions">主动提问 · {{proactive?'开':'关'}}</button>
+ <button @click="hintStep=(hintStep+1)%3">{{['给我提示','看推导','收起提示'][hintStep]}}</button>
+ <div v-if="proactive||hintStep||error"><small>本地伴学 · {{sectionTitle}}</small>
+ {{localTask.question}}<div v-if="attempt">你上次填了 {{attempt.value}}。{{attempt.passed?'能解释每一步吗？':'哪一步需要再检查？'}}</div>
+ <div v-if="hintStep||error">{{localTask.hint}}。</div>
+ <div v-if="hintStep===2">{{localTask.reason}}，答案为 {{localTask.answer}}。</div>
+ </div></div><p v-if="!messages.length&&!localTask" class="pet-welcome">有什么没想明白的，直接告诉我。也可以点麦克风，把问题说出来。</p><article v-for="(m,i) in messages" :key="i" :class="m.role"><small>{{m.role==='user'?'你':m.source}}</small><small v-if="m.codeVersion&&contextPreview&&m.codeVersion!==contextPreview.version">针对历史版本，当前编辑内容已变化。</small><p>{{m.content}}</p><a v-if="m.citation" :href="m.citation">本次教材出处 · {{m.sectionName}}</a><button v-if="m.role==='assistant'&&sectionId.startsWith('chapter_divide_and_conquer/')" @click="shareAnswer(m.content)">转为问答草稿（需确认发布）</button></article><p v-if="busy" role="status">{{stageLabel||'正在等待 PLEX 回复…'}}</p></div>
  <p v-if="error" class="pet-error" role="alert">{{error}}</p><div class="pet-compose"><label class="pet-label" for="pet-message">发消息给小艺</label><textarea id="pet-message" ref="input" v-model="draft" maxlength="4000" placeholder="输入问题，或点击语音输入…" @keydown.ctrl.enter.prevent="send" @keydown.meta.enter.prevent="send"/><p v-if="partial" class="pet-partial">识别中：{{partial}}</p><p v-if="voiceStatus" class="pet-voice-status" role="status">{{voiceStatus}}</p><meter v-if="listening" :value="volume" min="0" max="0.3" aria-label="语音输入音量"/><div class="pet-actions"><button :disabled="busy" @click="dictate">{{listening?'停止录音':'语音输入'}}</button><button v-if="busy" @click="cancel">停止等待</button><button :disabled="busy||!draft.trim()" @click="send">发送</button></div><small>Ctrl / ⌘ + Enter 发送 · 语音不会自动发送</small></div>
  </section></div></template>
 <style>

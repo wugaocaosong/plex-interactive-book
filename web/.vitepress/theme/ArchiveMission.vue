@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {sound} from './reader-sound'
 import { computed, ref, onBeforeUnmount } from 'vue'
 import {
   worlds,
@@ -40,6 +41,7 @@ function report(text: string) {
 function advance(text: string) {
   hint.value = false
   s.step++
+  sound(s.step===w.tasks.length?'badge':'verify')
   s.achieved = Math.max(s.achieved, s.step)
   report(text)
   emit('guide')
@@ -271,7 +273,7 @@ const prompts = [
 ]
 </script>
 <template>
-  <section class="ar-mission" :class="{ won: done }">
+  <section class="ar-mission" :data-world="i" :class="{ won: done }">
     <div class="ar-caption">
       <small>{{ w.title }}　{{ s.step }} / {{ w.tasks.length }}</small>
       <h2>{{ done ? '任务完成' : w.tasks[s.step] }}</h2>

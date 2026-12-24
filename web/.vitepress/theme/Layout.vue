@@ -2,6 +2,8 @@
 import {composeHandbook,handlePaperFold} from './handbook-layout';
 import {composeAtlas, setAtlasFolio, chainSection} from './atlas';
 import {handleAtlasChain} from './atlas-chain';
+import {soundOn,sound,toggleSound} from './reader-sound'
+import {predict} from './forecast'
 import {handleFieldLesson,withFieldLessons} from './field-lessons';
 import {handleBinarySpread, withBinarySpreads} from './binary-spreads';
 import {decorateArrayRoute, handleArraySpreads, withArraySpreads} from './array-spreads';
@@ -1751,6 +1753,7 @@ async function stepFigure(figure: HTMLElement, delta: number) {
     `${next + 1} / ${frames.length}`;
 }
 async function clickBook(event: MouseEvent) {
+  if(predict(event.target as HTMLElement))return
   if(clickDiagram(event.target as HTMLElement))return
   const hit=(event.target as HTMLElement).closest<HTMLElement>('[data-cargo],[data-chain-action],[data-action="paper-binary-next"],[data-field-key],[data-ai-action],[data-bs],[data-action="step-next"],[data-action="step-play"]')
   if(hit&&!/reset|original/.test(hit.dataset.fieldKey||hit.dataset.cargo||hit.dataset.chainAction||hit.dataset.aiAction||hit.dataset.bs||''))recordVisit(hit.closest<HTMLElement>('[data-field-page]')?.dataset.fieldPage||hit.closest<HTMLElement>('[data-section]')?.dataset.section||sectionId.value,true)
@@ -2102,6 +2105,7 @@ async function layout(place?: ReadingLocator) {
     disableFlipByClick: false,
   });
   flip.on("flip", (event) => {
+    if(own===serial&&!loading.value&&Number(event.data)!==pageIndex.value)sound('paper')
     pageIndex.value = Math.min(Number(event.data), leaves.value.length - 1);
     // The library dispatches "flip" before it resets the current animation.
     queueMicrotask(() => { if (own === serial) void finishFlip(); });
@@ -2854,6 +2858,7 @@ onBeforeUnmount(() => {
         <div v-if="menu === 'controls'" id="reader-control-slot"></div>
         <ProductLinks v-if="menu === 'products'" current="genius" style="padding:20px;overflow-y:auto" />
         <div v-if="menu === 'more'" class="more-tools">
+          <button @click="toggleSound" :aria-pressed="soundOn">交互音效 · {{soundOn?'开':'关'}}</button>
           <button @click="openMenu('settings')">阅读设置</button>
           <button @click="menu=null; learningJosephus=false; openPanel('learning')">立体实验室</button>
           <button @click="openMenu('bookmarks')">我的书签</button>

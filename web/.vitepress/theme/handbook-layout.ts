@@ -1,3 +1,4 @@
+import {addForecast} from './forecast'
 import type {BookSection} from './types'
 import {binaryFrames} from './concept-activities'
 import {bookEvent} from './book-activity'
@@ -108,6 +109,13 @@ export function composeHandbook(root:HTMLElement, page:BookSection, sections:Boo
   const h1 = body?.querySelector<HTMLElement>(':scope > h1')
   if (!h1 || h1.classList.contains('paper-title')) return
   h1.classList.add('paper-title')
+  const n=Number(page.group.match(/第\s*(\d+)\s*章/)?.[1])
+  if(page.id.endsWith('/index') && n>=0 && n<=16){
+    const tile=n===0?15:n-1
+    h1.classList.add('journal-opening')
+    h1.style.setProperty('--plate-x', (tile%4)*100/3+'%')
+    h1.style.setProperty('--plate-y', Math.floor(tile/4)*100/3+'%')
+  }
   h1.dataset.folio = page.group.replace(/\s+/g,' ').trim()
   const mission=body.querySelector(':scope > .adventure-route-card')
   if (page.id.endsWith('/index')) addChapterOpening(body,page,sections)
@@ -119,6 +127,7 @@ export function composeHandbook(root:HTMLElement, page:BookSection, sections:Boo
     if(page.id===binarySection && mission instanceof HTMLElement) mission.dataset.paperBreak='before'
   }
   const number=page.title.match(/^\s*(\d+(?:\.\d+)*)/)?.[1] || page.group.match(/第\s*(\d+)\s*章/)?.[1]
+  addForecast(h1,page.id)
   let i=0
   for (const figure of body.querySelectorAll<HTMLElement>(':scope > figure')) {
     const caption=figure.querySelector('figcaption')

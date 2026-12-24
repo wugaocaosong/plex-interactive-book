@@ -24,7 +24,11 @@ for(const viewport of [{width:390,height:844},{width:820,height:1180},{width:144
           const copies=leaves.flatMap(leaf=>[...leaf.children] as HTMLElement[]).filter(node=>node.dataset.block===id)
           if(!copies.length){missing.push(`${id}: missing`);continue}
           if(copies.some(copy=>copy.classList.contains('expanded-block')))continue
-          if(normalize(copies.map(copy=>copy.textContent).join(''))!==normalize(block.textContent))missing.push(`${id}: text differs`)
+          if(normalize(copies.map(copy=>{
+            const clone=copy.cloneNode(true) as HTMLElement
+            clone.querySelectorAll('[data-repeat-heading]').forEach(el=>el.remove())
+            return clone.textContent
+          }).join(''))!==normalize(block.textContent))missing.push(`${id}: text differs`)
         }
         return {leaves:leaves.length,missing,orphanHeadings:leaves.slice(0,-1).filter(leaf=>/^H[1-6]$/.test(leaf.lastElementChild?.tagName||'')).map(leaf=>leaf.lastElementChild?.textContent),overflow:leaves.filter(leaf=>leaf.scrollHeight>leaf.clientHeight+2||leaf.scrollWidth>leaf.clientWidth+2).map(leaf=>({height:leaf.clientHeight,scroll:leaf.scrollHeight,width:leaf.clientWidth,scrollWidth:leaf.scrollWidth,block:leaf.firstElementChild?.getAttribute('data-block')})),brokenImages:[...source.querySelectorAll('img')].filter(img=>!img.naturalWidth).map(img=>img.src),mathErrors:source.querySelectorAll('.katex-error').length}
       })

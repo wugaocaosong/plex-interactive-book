@@ -94,3 +94,85 @@
  .journey{padding:12px}.journey-hero{gap:10px;padding:10px}.journey dl{gap:6px}
  .journey-score{font-size:25px}.reader .journey h3{font-size:17px}
 }
+
+/* Keep the directory action inside the available leaf even on short displays. */
+.reader .leaf-content .contents-leaf {
+  box-sizing: border-box;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  justify-items: center;
+  padding-bottom: 4px;
+}
+.reader .leaf-content .contents-leaf img {
+  width: 100%;
+  height: 100%;
+  max-height: 320px;
+  min-height: 0;
+  object-fit: contain;
+}
+/* Fit editable areas to the sheet without reducing the reading font. */
+.reader .leaf-content .lab-editor .lab-editor-code{
+  height:clamp(108px,21dvh,240px);box-sizing:border-box;
+  background:#10273b;color:#e3f2fa;overflow:auto
+}
+.reader .leaf-content .lab-editor .lab-editor-out{height:64px;box-sizing:border-box;font-size:12px}
+.reader .leaf-content .lab-editor :is(.lab-editor-head,.lab-editor-bar){background:#e3f1f0}
+.reader .leaf-content .ch12-card{padding:8px 12px}
+.reader .leaf-content .ch12-card :is(p,h3,pre){margin-block:5px}
+.reader .leaf-content .ch12-card pre{max-height:9em;overflow:auto;white-space:pre-wrap}
+.reader .leaf-content details.success{border-left:3px solid #28877c;padding:6px 12px;background:color-mix(in srgb,#5cc4b3 9%,var(--paper))}
+.reader .leaf-content details.success :is(ol,li,p){margin-block:.3em}
+.reader .leaf-content [data-continued] :is(summary,h2)::after{content:' · 续';color:var(--atlas-blue)}
+.reader .leaf-content table[data-block] :is(th,td){overflow-wrap:anywhere}
+.reader .leaf-content[data-section="unit/lab/report"] details > pre {
+  max-height: 15em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.reader .leaf-content[data-section^="chapter_divide_and_conquer/"] .ch12-card[data-block] {
+  padding-block: 6px !important; margin-block: 4px !important;
+}
+.reader .leaf-content[data-section^="chapter_divide_and_conquer/"] .ch12-card[data-block] pre {
+  max-height: 6em; overflow: auto;
+}
+.reader .leaf-content[data-section$="/permutations_problem"] table[data-block] :is(td,th) {
+  padding: .27em .4em;
+}
+
+.reader .leaf-content h1.journal-opening{
+  position:relative;padding-inline-end:26%;min-height:2.65em;align-content:center
+}
+.reader .leaf-content h1.journal-opening::after{
+  content:"";display:block;position:absolute;right:0;top:50%;transform:translateY(-50%);
+  width:24%;max-width:3em;aspect-ratio:1;background:url(/brand/chapters.webp) var(--plate-x) var(--plate-y)/400% 400%;
+  mix-blend-mode:multiply;pointer-events:none
+}
+.reader .leaf-content .field-sheet,.reader .leaf-content .field-inline{
+ --signal-normal:#2458a1;--signal-pass:#217455;--signal-focus:#ffda79;--signal-change:#c36014;--signal-conflict:#a7353b;--signal-out:#727982
+}
+.reader .field-sheet .fs-diagram .out{color:var(--signal-out);opacity:.74}
+.reader .field-sheet .fs-diagram .selected{background-color:var(--signal-focus);color:#172c44}
+.reader .field-sheet .fs-diagram button:focus-visible{outline:2px solid var(--signal-normal);outline-offset:2px}
+
+.reader .leaf-content .forecast{break-inside:avoid;margin:.65em 0;padding:.65em .85em;border-block:1px solid var(--atlas-line);font:500 .94em/1.6 var(--atlas-serif);color:var(--atlas-ink);background:linear-gradient(105deg,#507bd411,transparent)}
+.forecast strong{color:var(--atlas-blue);letter-spacing:.12em}
+.forecast :is(input,button){font:inherit;color:inherit;border:1px solid var(--atlas-blue);background:transparent;border-radius:5px;padding:.12em .45em;margin:.35em 0;min-height:34px}
+.forecast button{cursor:pointer}.forecast button:first-of-type{background:#2458a1;color:white}
+.forecast input{width:4.5em}
+.forecast output{display:block;min-height:3.2em;font-size:.94em}
+.forecast[data-result=pass] output{color:#197052}
+.forecast[data-result=retry] output{color:#a43539}
+@media(prefers-reduced-motion:no-preference){.forecast[data-result] output{animation:forecast-in .22s ease-out}}
+@keyframes forecast-in{from{opacity:.3;transform:translateY(3px)}}
+
+.reader .journey .journey-advice{display:block;text-align:left;margin:0 0 14px;padding:.55em .8em;border-left:4px solid var(--punk-blue);background:#ffffff0d;font-weight:600}
+@media(max-width:560px){.journey dl{display:grid;grid-template-columns:1fr 1fr}}
+
+.reader.theme-dark .journal-opening::after{mix-blend-mode:normal!important;border-radius:50%}
+.reader.theme-dark .forecast[data-result=pass] output{color:#83e8bb}
+.reader.theme-dark .forecast[data-result=retry] output{color:#ffac93}
+.reader .field-sheet .fs-diagram :is(.changed,.swapped){outline:2px solid var(--signal-change)}
+.reader .field-sheet .fs-diagram :is(.conflict,.invalid){outline:2px solid var(--signal-conflict)}
+.reader .field-sheet .fs-diagram :is(.correct,.success){outline:2px solid var(--signal-pass)}
+
+.reader .leaf-content .forecast input{background:var(--atlas-paper);color:var(--atlas-ink);border-color:var(--atlas-line)}
+.reader .leaf-content .forecast button:first-of-type{color:white;background:#2458a1}

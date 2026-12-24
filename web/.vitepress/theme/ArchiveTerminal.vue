@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount } from 'vue'
-import { starters, cost, labels } from './archive'
+import { starters, terminalCases } from './archive'
 const props = defineProps<{ index: number; draft: string }>()
 const emit = defineEmits<{ save: [code: string]; pass: [value: string]; run: [] }>()
 const code = ref(props.draft || starters[props.index]),
@@ -14,8 +14,14 @@ function stop(reason = '') {
   busy.value = false
   status.value = reason
 }
+const previous=ref<string>()
+function example(){
+ if(previous.value===undefined){previous.value=code.value;code.value=starters[props.index]}
+ else {code.value=previous.value;previous.value=undefined}
+ status.value=''
+ emit('save',code.value)
+}
 function run() {
-  let output = ''
   busy.value = true
   emit('run')
   status.value = '正在加载本机 Python…'
@@ -28,24 +34,15 @@ function run() {
         clearTimeout(timer)
         timer = window.setTimeout(() => stop('运行超时，请检查循环。'), 10000)
         status.value = '运行中…'
-        active.postMessage({ type: 'run', runId: 1, code: code.value, path: 'archive.py' })
-      } else if (m.type === 'stdout' || m.type === 'stderr') output = (output + m.text + '\n').slice(-1600)
-      else if (m.type === 'error') stop(String(m.text).slice(-400))
-      else if (m.type === 'done') {
-        const result = output.trim().split('\n').at(-1) || ''
-        const route = [...result].map((c) => labels.indexOf(c))
-        const ok =
-          props.index === 0
-            ? /^\d+$/.test(result) && +result >= 6400 && +result <= 6900
-            : result.startsWith('A') && result.endsWith('C') && cost(route) === 4
-        stop(
-          ok
-            ? result
-            : output.slice(-180) +
-                (props.index === 0
-                  ? '最后一行请输出一万次换门成功次数，参考范围 6400–6900。'
-                  : '最后一行请输出从 A 到 C、能耗为 4 的连续星球字母。'),
-        )
+        active.postMessage({ type: 'check', tests:terminalCases(props.index), runId: 1, code: code.value, path: 'archive.py' })
+      } else if (m.type === 'error') stop(String(m.text).slice(-400))
+      else if (m.type === 'result') {
+        const rows=m.results
+        const bad=rows.findIndex((r:{passed:boolean})=>!r.passed)
+        const ok=rows.length===4&&bad===-1
+        const result=String(rows.at(-1)?.actual)
+        const r=rows[bad]
+        stop(ok?'4 / 4 通过':!r?'运行结果不完整':('用例 '+(bad+1)+' · '+(bad===3?'主任务':JSON.stringify(r.input))+' · '+(r.error||'预期 '+JSON.stringify(r.expected)+'，返回 '+JSON.stringify(r.actual))).slice(0,200))
         if (ok) emit('pass', result)
       }
     }
@@ -60,7 +57,8 @@ onBeforeUnmount(() => stop())
 <template>
   <section class="ar-terminal">
     <div>
-      Python　·　{{ index ? '输出最低能耗航线（连续字母）' : '输出一万次换门成功次数' }}
+      Python　·　{{ index ? 'solve 返回最低能耗路线（不可达返回空串）' : 'solve 返回换门成功次数' }}
+      <button v-if="!busy" @click="example">{{previous===undefined?'加载示例':'恢复草稿'}}</button>
       <button @click="stop('已停止')" v-if="busy">停止</button>
       <button v-else class="ar-go" @click="run">运行程序 ▶</button>
     </div>

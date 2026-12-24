@@ -65,6 +65,8 @@ function insertChainLesson(body: HTMLElement, title: HTMLElement) {
   // Allow the original text to follow the tip on a short viewport.
   tip.dataset.paperBreak = 'after'
   concept.after(plate, heading, task, makeAtlasChain(), tip, opening)
+  const forecast=body.querySelector(':scope > .forecast')
+  if(forecast)tip.after(forecast)
 }
 
 export function composeAtlas(root: HTMLElement, page: BookSection) {

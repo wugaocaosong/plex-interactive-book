@@ -1,3 +1,4 @@
+import { continueBlock } from './continue-block.ts'
 import { isTopicStart, readingGroup } from "./reading-groups.ts";
 import type { PaperKind } from "./paper/leaves";
 
@@ -243,6 +244,17 @@ export function paginate(
   );
   for (let index = 0; index < queue.length; index++) {
     const element = queue[index];
+    // KaTeX treats a comma-separated sequence as one unbreakable box.
+    // Keep each permutation intact and leave the original MathML untouched.
+    if (element.dataset.block === 'blk-95bcd5a1fa55e1a8') {
+      for (const base of element.querySelectorAll<HTMLElement>('td .katex-html > .base')) {
+        const breaks = base.querySelectorAll('.mclose + .mpunct + .mspace + .mopen');
+        if (!breaks.length) continue;
+        base.style.display = 'inline';
+        base.style.whiteSpace = 'normal';
+        for (const open of breaks) open.before(document.createElement('wbr'));
+      }
+    }
     if ((element.dataset.paperBreak === 'before' && !measure.firstElementChild?.matches('.atlas-plate')) ||
         (queue[index - 1]?.dataset.paperBreak === 'after' && measure.children.length > 1)) flush();
     if (element.dataset.spreadStart === "true") {
@@ -325,6 +337,20 @@ export function paginate(
       if (fitExample(element)) continue;
     }
     element.remove();
+    const parts=continueBlock(element,part=>{
+      measure.append(part)
+      const valid=fits()
+      part.remove()
+      return valid
+    })
+    if(parts){
+      for(const [position,part] of parts.entries()){
+        if(position)flush()
+        begin(part)
+        measure.append(part)
+      }
+      continue
+    }
     const text = element.textContent || "";
     if (
       /^(P|BLOCKQUOTE|UL|OL)$/.test(element.tagName) &&

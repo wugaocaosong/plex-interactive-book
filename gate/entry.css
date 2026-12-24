@@ -55,3 +55,32 @@
   .entry-register .primary {font-size:18px;min-height:36px;padding:4px}
   .entry-register .link {padding:2px}
 }
+.showcase .strip figure img {
+ display:block; width:84%;height:auto;max-height:72%;object-fit:contain;
+ justify-self:center;outline:3px solid var(--paper);box-shadow:8px 8px var(--ink);transform:rotate(-3deg);
+}
+.showcase .strip figure figcaption{display:block}
+@media(prefers-reduced-motion:no-preference){
+ .showcase .strip figure img{transition:transform .55s ease}
+ .showcase:hover .strip figure img{transform:rotate(-1deg) scale(1.035)}
+}
+@media(max-width:680px){
+ .showcase .strip figure img{width:56%;height:82%;max-height:none;object-fit:cover;justify-self:end;margin-right:6%;outline-width:2px}
+ .showcase .strip figure figcaption{max-width:37%;left:4%;bottom:46%;font-size:clamp(12px,3.5vw,16px)}
+}
+@media(max-width:680px) and (max-height:700px){
+ .entry{padding-block:6px 32px}
+ .entry .showcase{height:12dvh}
+ .entry .window form{gap:5px;padding-block:16px}
+ .entry .window h2{font-size:27px;margin-block:2px}
+}
+@media(min-width:681px) and (max-height:540px){
+ .entry:not(.entry-register){padding:6px 12px 26px}
+ .entry .showcase{min-height:0}
+ .entry .stage{position:absolute;inset:0}
+ .entry:not(.entry-register) .window form{padding-block:18px;gap:5px;margin-block:0}
+ .entry .window h2{font-size:26px;margin:0}
+ .entry .window label{font-size:14px;gap:2px}
+ .entry .window input,.entry .window .primary{padding:5px 10px;min-height:33px}
+ .entry .wordmark{font-size:19px}
+}
