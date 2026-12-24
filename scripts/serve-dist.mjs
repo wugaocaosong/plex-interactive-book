@@ -76,6 +76,14 @@ export function createStaticServer(
       }
       if(path === '/manage' && !['admin','teacher'].includes(session.user.role)) return response.writeHead(403).end('需要教师或管理员账号');
     }
+    if (path==='/__plex/demo-records') {
+      if(!gated || !session || session.user.username!=='GeniusPilot' || String(session.user.id)!==process.env.PLEX_DEMO_ID)
+        return response.writeHead(404).end()
+      try{
+        const data=await readFile(resolve(import.meta.dirname,'../output/GeniusPilot-backup.json'))
+        return response.writeHead(200,{'Content-Type':'application/json','Cache-Control':'private, no-store'}).end(data)
+      }catch{return response.writeHead(404).end()}
+    }
     if (gated && bootstrap) request.url='/gate/index.html';
     if (request.url === "/api" || request.url?.startsWith("/api/")) {
       const unavailable = () => {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BottleWorld from './BottleWorld.vue'
 import ExperimentArchive from './ExperimentArchive.vue'
 import {onMounted,ref,computed,defineAsyncComponent} from 'vue'
 import type {ExerciseDefinition} from './types'
@@ -13,6 +14,17 @@ const props=defineProps<{sectionId:string;initialJosephus?:boolean}>()
 const emit=defineEmits<{monty:[];paper:[id:string];experiment:[id:string,kind:string,key:string]}>()
 const JosephusScene=defineAsyncComponent(()=>import('./JosephusScene.vue'))
 const josephusOpen=ref(!!props.initialJosephus)
+const track=ref<HTMLElement>()
+function slide(direction:number){
+ const el=track.value
+ if(el)el.scrollBy({left:direction*el.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+}
+function wheel(e:WheelEvent){
+ const el=track.value
+ if(!el||Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.ctrlKey)return
+ e.preventDefault()
+ el.scrollLeft+=e.deltaY
+}
 const main=Object.entries(expeditions)
 const bottles={doors:'01',ring:'02',dispatch:'03',merge:'04'}
 const classics=Object.entries(chapters).map(([id,k])=>({id,title:names[k],number:bottles[k]})).sort((a,b)=>a.number.localeCompare(b.number))
@@ -73,13 +85,13 @@ onMounted(async()=>{
 </script>
 <template>
   <div class="learning-hub">
-    <section class="learning-experiments" aria-label="星际实验档案馆">
+    <section class="learning-experiments" aria-label="实验舱">
       <ExperimentArchive v-if="branch===undefined" :classics="classics" :catalog="catalog" @related="related" @paper="emit('paper',$event)">
-          <nav class="tree-classic" aria-label="经典实验"><button @click="emit('monty')">三门故事</button><button @click="josephusOpen=true">约瑟夫环演示</button></nav>
-          <nav class="lab-canopy" aria-label="章节实验">
-            <strong>章节实验</strong>
+          <nav class="mission-links" aria-label="正文大实验"><button v-for="c in classics" :key="c.id" @click="emit('paper',c.id)">{{c.title}}</button></nav>
+          <div class="orbit-navigation"><button aria-label="向前浏览章节" @click="slide(-1)">←</button><strong>章节实验</strong><button aria-label="向后浏览章节" @click="slide(1)">→</button></div>
+          <nav ref="track" class="lab-canopy" aria-label="章节实验" @wheel="wheel">
             <button v-for="(n,i) in nodes" :key="n.name" :class="{here:i===current}" :aria-current="i===current?'location':undefined" @click="select(i)" :aria-label="'第'+i+'章 · '+n.name">
-              <b>{{String(i).padStart(2,'0')}}</b>{{n.name}}</button>
+              <b>CH　{{String(i).padStart(2,'0')}}</b><span :class="['ar-flask','f'+i%4]" :style="{'--phase':-(i*.52)+'s'}"><BottleWorld :index="i"/></span>{{n.name}}</button>
           </nav>
       </ExperimentArchive>
       <section v-else class="lab-shelf" :class="{working:exercise||algorithm}">

@@ -408,3 +408,24 @@ export function download(
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export async function restorePilot(){
+ const res=await fetch('/__plex/demo-records',{cache:'no-store'})
+ if(!res.ok||!learningScope)throw Error('请重新登录汇报账号')
+ const seed=validateBackup(await res.json())
+ const old=await exportBackup()
+ const cache=Object.keys(localStorage).filter(k=>k.startsWith(localLearningKey('')))
+ download('GeniusPilot-'+Date.now()+'.json',JSON.stringify({...old,records:old.records.filter(r=>r.id!=='pilot-recovery'),local:Object.fromEntries(cache.map(k=>[k,localStorage.getItem(k)]))}))
+ // Keep an independent recovery copy if a browser blocks the download.
+ const database=await db()
+ await new Promise<void>((ok,fail)=>{
+  const tx=database.transaction('records','readwrite'),s=tx.objectStore('records')
+  tx.oncomplete=()=>ok();tx.onabort=()=>fail(tx.error)
+  s.delete(IDBKeyRange.bound(learningScope,learningScope+'\uffff'))
+  s.put({id:learningKey('pilot-recovery'),updatedAt:new Date().toISOString(),value:{...old,records:old.records.filter(r=>r.id!=='pilot-recovery'),local:Object.fromEntries(cache.map(k=>[k,localStorage.getItem(k)]))}})
+  for(const row of seed.records)s.put({...row,id:learningKey(row.id)})
+  s.put({id:learningKey('pilot-sample'),value:true,updatedAt:new Date().toISOString()})
+ })
+ for(const key of cache)localStorage.removeItem(key)
+ for(const row of seed.records)if(row.id.startsWith('archive:'))localStorage.setItem(localLearningKey(row.id),JSON.stringify(row.value))
+}

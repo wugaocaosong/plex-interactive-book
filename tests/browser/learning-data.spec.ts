@@ -224,17 +224,19 @@ for (const width of [390, 820, 1440])
       page.locator(".book-host .annotation-search:visible").first(),
     ).toBeVisible();
     await page.locator('.bottom-navigation [aria-label="设置"]').click();
-    await page.getByRole("button", { name: "阅读模式" }).click();
+    await page.locator('.more-tools').getByText('阅读设置').click();await page.locator('.settings-mode-col button[aria-pressed=false]').first().click();await page.locator('.navigation-dialog .dialog-close').click();
     await expect(page.getByLabel("连续正文")).toBeVisible();
     await page.screenshot({
       path: `output/playwright/v02-study-${width}.png`,
       fullPage: true,
     });
     await page.locator('.bottom-navigation [aria-label="设置"]').click();
-    await page.getByRole("button", { name: "立体实验室" }).click();
+    await page.locator(".more-tools").getByText("实验舱").click();
     await expect(page.locator('.ar-bottle:enabled')).toHaveCount(4);
     await page.locator('.learning-tree-close').click();
     await page.locator('.bottom-progress').click();
+    await expect(page.locator('.journey')).toBeVisible();
+    await page.locator('.journey footer button').click();
     await expect(page.locator('.floating-tool-window')).toHaveAttribute('role','dialog');
     await expect(page.getByRole("separator")).toHaveCount(0);
     await page.getByRole('button',{name:'放大窗口'}).click();

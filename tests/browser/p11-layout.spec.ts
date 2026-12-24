@@ -24,7 +24,7 @@ for (const [width,height] of [[1280,720],[390,844]]) {
   })
 }
 
-test('real input, mentor feedback, sound preference and progress',async({page})=>{
+test('real input, mentor feedback, settings cleanup and progress',async({page})=>{
  await page.goto('/read/chapter_heap/top_k#forecast-chapter_heap-top_k@0')
  const box=page.locator('.book-host .book-leaf[aria-hidden=false] .forecast')
  await box.locator('input').fill('4')
@@ -40,10 +40,8 @@ test('real input, mentor feedback, sound preference and progress',async({page})=
  await page.locator('.journey-advice').click()
  await expect(box).toBeVisible()
  await page.locator('.bottom-navigation [aria-label="设置"]').click()
- await page.getByText('交互音效 · 关',{exact:true}).click()
- await page.reload()
- await page.locator('.bottom-navigation [aria-label="设置"]').click()
- await expect(page.getByText('交互音效 · 开',{exact:true})).toBeVisible()
- await page.locator('.more-tools').getByText('学习进度').click()
+ await expect(page.locator('.more-tools button')).toHaveText(['阅读设置','翻页设置','实验舱','谱联产品'])
+ await page.locator('.dialog-close').click()
+ await page.locator('.bottom-progress').click()
  await expect(page.locator('.journey dl')).toContainText('1 节')
 })

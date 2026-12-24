@@ -4,8 +4,9 @@ import {algorithms} from '../../web/.vitepress/theme/algorithm-labs'
 const url='/read/chapter_tree/binary_tree_traversal#orbit-right@0'
 async function rail(p:Page,label:string){
   if(p.viewportSize()!.width<600){
+    if(label!=='实验舱'){await p.locator('.bottom-navigation [aria-label="打开目录"]').click();await p.locator('.pocket-tools').getByText(label).click();return}
     await p.locator('.bottom-navigation [aria-label="设置"]').click()
-    await p.locator('.more-tools').getByText(label==='实验室'?'立体实验室':label,{exact:true}).click()
+    await p.locator('.more-tools').getByText(label,{exact:true}).click()
   }else await p.locator('.reader-rail-right button,.reader-rail-left button').filter({hasText:label}).click()
 }
 for(const width of [390,1280])test('tools fit and chapter paths '+width,async({page:p})=>{
@@ -20,7 +21,7 @@ for(const width of [390,1280])test('tools fit and chapter paths '+width,async({p
     expect((await dialog.boundingBox())!.width).toBeLessThanOrEqual(Math.min(width,590))
     await dialog.locator('.dialog-close').click()
   }
-  await rail(p,'实验室')
+  await rail(p,'实验舱')
   await p.getByRole('button',{name:'全部实验',exact:true}).click()
   await expect(p.locator('.lab-canopy button')).toHaveCount(17)
   await p.locator('.lab-canopy button').nth(7).click()
@@ -45,7 +46,7 @@ for(const width of [390,1280])test('tools fit and chapter paths '+width,async({p
 })
 test('every chapter has a main experiment and its entire catalog',async({page:p})=>{
   await p.goto(url)
-  await rail(p,'实验室')
+  await rail(p,'实验舱')
   await p.getByRole('button',{name:'全部实验',exact:true}).click()
   let count=0
   for(let i=0;i<17;i++){

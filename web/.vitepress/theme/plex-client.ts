@@ -163,7 +163,7 @@ export async function login(username: string, password: string) {
 export async function logout() {
   await flushLearning();
   if ((window as Window & {__PLEX_BOOK_SESSION__?:boolean}).__PLEX_BOOK_SESSION__) {
-    const response=await fetch("/__plex/logout",{method:"POST"});if(!response.ok)throw Error("退出失败，请重试");sessionStorage.removeItem(accountKey);sessionStorage.removeItem(tokenKey);location.assign("/sign-in");return;
+    const response=await fetch("/__plex/logout",{method:"POST"});if(!response.ok)throw Error("退出失败，请重试");sessionStorage.removeItem("plex-chat-tab-"+account()?.id);sessionStorage.removeItem(accountKey);sessionStorage.removeItem(tokenKey);location.assign("/sign-in");return;
   }
   let notice = "";
   try {
@@ -172,7 +172,7 @@ export async function logout() {
     notice = "本机已退出；服务不可用，服务端会话撤销未确认。";
   }
   sessionStorage.removeItem(tokenKey);
-  sessionStorage.removeItem(accountKey);
+  sessionStorage.removeItem("plex-chat-tab-"+account()?.id);sessionStorage.removeItem(accountKey);
   if (notice) sessionStorage.setItem("plex-auth-notice", notice);
   location.reload();
 }

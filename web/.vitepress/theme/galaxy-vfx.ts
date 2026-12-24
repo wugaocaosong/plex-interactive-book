@@ -41,9 +41,9 @@ export class GalaxyEffects {
 export function makeStellarSystem(color:string,radius:number,id:string,surfaces:SpaceSurfaces,variant=0,specs:StellarOrbit[]=stellarOrbits){
   const group=new T.Group(),orbits=new T.Group(),satellites:T.Mesh[]=[];
   // Distinct silhouettes: ocean, rings, crystal, binary, dunes, ice giant, debris.
-  const skins=['earth_daymap','saturn','neptune','sun','mars','neptune','moon'] as const;
+  const skins=['earth_daymap','saturn','neptune','sun','neptune','mars','moon'] as const;
   const sun:T.Mesh=variant===2
-    ?new T.Mesh(new T.IcosahedronGeometry(radius*.72,0),new T.MeshStandardMaterial({color:'#a8e9ed',metalness:.25,roughness:.15,flatShading:true,emissive:'#164851',emissiveIntensity:.6}))
+    ?new T.Mesh(new T.IcosahedronGeometry(radius*.72,0),new T.MeshStandardMaterial({color:'#ca93ff',metalness:.25,roughness:.15,flatShading:true,emissive:'#164851',emissiveIntensity:.6}))
     :variant===3?new T.Mesh(new T.SphereGeometry(radius*.48,32,24),surfaces.starMaterial('#f7bd79'))
     :surfaces.planet(radius*(variant===0?.72:.65),skins[variant] as typeof planetSkins[number],id);
   sun.name=id;group.add(sun,orbits);

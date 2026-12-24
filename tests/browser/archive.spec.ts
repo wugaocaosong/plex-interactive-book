@@ -3,8 +3,9 @@ const url = '/read/chapter_tree/binary_tree_traversal#orbit-right@0'
 async function lab(p: Page) {
   if (p.url().endsWith(url)) await p.reload()
   else await p.goto(url)
-  await p.locator('.reader-rail-right button').filter({ hasText: '实验室' }).click()
+  await p.locator('.reader-rail-right button').filter({ hasText: '实验舱' }).click()
   await expect(p.locator('.ar-bottle')).toHaveCount(4)
+  await p.getByRole('button',{name:'拓展挑战',exact:true}).click()
 }
 test('four bottle worlds, real Python, saved progress and rewards', async ({ page: p }) => {
   p.setDefaultTimeout(7000)

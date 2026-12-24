@@ -41,23 +41,54 @@ let serial=0, timer=0, goodbye=0
 function dismiss(){
   clearTimeout(timer);clearTimeout(goodbye);nudge.value=undefined
 }
-function offer(entry:Entry){
+const intervention=ref('')
+const misses=new Map<string,number>()
+let dwell=0
+function arm(){
+ clearTimeout(dwell)
+ const section=props.section
+ if(!section)return
+ dwell=window.setTimeout(()=>{
+ if(!document.hidden&&!props.blocked&&!active.value&&!petHost.open&&!document.querySelector('textarea:focus,input:focus'))offer({section,at:Date.now(),action:'retry',text:'停留提示'},'要不要用一个小例子走一遍？'+guideFor(section)[1])
+ },90000)
+}
+function offer(entry:Entry,reason=''){
   dismiss()
-  if(active.value||muted.value||props.blocked||seen.has(entry.section))return
+  if(active.value||muted.value||props.blocked||seen.has(entry.section)&&!reason)return
   if(!['observe','retry','solve'].includes(entry.action))return
   timer=window.setTimeout(()=>{
-    if(active.value||props.blocked||muted.value||document.hidden||!petHost.visible||petHost.open||document.querySelector('dialog:modal'))return
+    if(active.value||props.blocked||muted.value||document.hidden||!petHost.visible||petHost.open||document.querySelector('dialog:modal,.lab-journal,.pilot section'))return
     if(paperFor(entry.section)){
       const bounds=document.querySelector('.paper-'+paperFor(entry.section)+'.paper-ready')?.getBoundingClientRect()
       if(!bounds||bounds.bottom<80||bounds.top>innerHeight-80)return
     }
     if(!paperFor(entry.section)&&entry.section!==props.section)return
     seen.add(entry.section)
+    intervention.value=reason
     nudge.value=entry
     goodbye=window.setTimeout(dismiss,14000)
   },entry.action==='retry'?480:1700)
 }
-function step(e:Event){offer((e as CustomEvent<Entry>).detail)}
+function step(e:Event){
+ const entry=(e as CustomEvent<Entry>).detail
+ arm()
+ const count=entry.action==='retry'?(misses.get(entry.section)||0)+1:0
+ misses.set(entry.section,count)
+ const guide=guideFor(entry.section,entry)
+ if(count===3)offer(entry,'连续三次未命中。'+guide[2])
+ else if(entry.action==='solve'&&!seen.has(entry.section+'-solved')){
+ seen.add(entry.section+'-solved');offer(entry,'验证通过。'+guide[3])
+ }else if(entry.text.includes('保留')&&!seen.has('switch-trial')){
+ seen.add('switch-trial');offer(entry,'一轮不能判断胜率。打开「报告」模拟 1000 轮，比较换门和保留。')
+ }else if(entry.action==='retry'&&paperFor(entry.section)==='ring'&&count===1)offer(entry,entry.text+'。退回上一步，从空位后的队员重新报 1。')
+ else offer(entry)
+}
+async function resumeTip(){
+ const id=props.section
+ if(!id)return
+ const last=(await historyFor(id)).filter(x=>x.section===id&&x.action!=='hint').at(-1)
+ if(last&&id===props.section&&last.action==='retry'&&new Date(last.at).toDateString()!==new Date().toDateString())offer(last,'上次停在这里：'+last.text+'。'+guideFor(id,last)[1])
+}
 function manual(e:Event){
   const d=(e as CustomEvent).detail
   if(props.sections.some(p=>p.id===d.section))void open(d.section,d.review)
@@ -149,17 +180,17 @@ function jump(id:string){
   if(kind)emit('go',{sectionId:id,blockId:'paper-'+kind,offset:0})
 }
 function setting(e:Event){muted.value=!!(e as CustomEvent).detail;if(muted.value)dismiss()}
-watch(()=>props.section,()=>{dismiss();close()})
+watch(()=>props.section,()=>{dismiss();close();arm();void resumeTip()})
 watch(()=>props.blocked,v=>{if(v)dismiss()})
 watch(()=>petHost.open,v=>{if(v)dismiss()})
 onMounted(()=>{
   window.addEventListener(manualEvent,manual)
   window.addEventListener('plex-coach-step',step)
   window.addEventListener('plex-prompt-setting',setting)
-  void getLearning('prompt:disabled',false).then(value=>{muted.value=value})
+  void getLearning('prompt:disabled',false).then(value=>{muted.value=value;arm();void resumeTip()})
 })
 onBeforeUnmount(()=>{
-  dismiss();close()
+  clearTimeout(dwell);dismiss();close()
   window.removeEventListener(manualEvent,manual)
   window.removeEventListener('plex-coach-step',step)
   window.removeEventListener('plex-prompt-setting',setting)
@@ -169,7 +200,7 @@ onBeforeUnmount(()=>{
   <Teleport to="body">
     <aside v-if="nudge" class="e-slip" aria-live="polite" @keydown.esc.stop="dismiss">
       <b>✦　小 E · {{nudge.action==='retry'?'想一想':'再想一步'}}</b>
-      <div>{{guideFor(nudge.section,nudge)[nudge.action==='retry'?0:3]}}</div>
+      <div>{{intervention||guideFor(nudge.section,nudge)[nudge.action==='retry'?0:3]}}</div>
       <button @click="open(nudge.section,nudge.action!=='retry')">{{nudge.action==='retry'?'给我提示':'写下想法'}}</button>
       <button @click="dismiss">稍后</button>
     </aside>

@@ -18,7 +18,7 @@ async function showBook(){clearTimeout(timer);phase.value='book';await nextTick(
 watch(phase,value=>{petHost.bottomInset=value==='book'?160:0;});
 onBeforeUnmount(()=>{petHost.bottomInset=0;});
 function hover(id:string){scene.value?.hover(id);}
-function choose(id='plex-programming'){if(phase.value!=='galaxy')return;if(id!=='plex-programming'){scene.value?.pulse(id);notice.value='这颗星球的书籍尚未上架。';return;}notice.value='';if(reduced.value||fallback.value){void showBook();return;}phase.value='approaching';timer=setTimeout(()=>void showBook(),1500);}
+function choose(id='plex-programming'){if(phase.value!=='galaxy')return;if(id!=='plex-programming'){scene.value?.pulse(id);notice.value=(library.books.find(b=>b.id===id)?.title||'') + ' · 暂未开放';return;}notice.value='';if(reduced.value||fallback.value){void showBook();return;}phase.value='approaching';timer=setTimeout(()=>void showBook(),1500);}
 function enter(){if(phase.value!=='book'||(!fallback.value&&!sceneReady.value))return;phase.value='opening';timer=setTimeout(()=>void revealReader(()=>router.go(`${book.entry!}?view=3d`),reduced.value),reduced.value?0:700);}
 function skip(){clearTimeout(timer);if(phase.value==='opening')void revealReader(()=>router.go(`${book.entry!}?view=3d`),true);else void showBook();}
 function back(){clearTimeout(timer);phase.value='galaxy';notice.value='';nextTick(()=>document.querySelector<HTMLButtonElement>('.planet-0')?.focus({preventScroll:true}));}
@@ -36,9 +36,9 @@ onBeforeUnmount(()=>{disposed=true;clearTimeout(timer);query?.removeEventListene
  <Scene v-if="!initializing&&!fallback" ref="scene" :phase="phase" :active="active" :reduced="reduced" @failed="onFail" @ready="sceneReady=true" @select="choose" @open="enter" @labels="labels=$event"/>
  <div v-else class="galaxy-static" aria-hidden="true"><div class="static-arm"/><div v-if="phase==='galaxy'" class="static-worlds"><i v-for="(entry,i) in library.books" :key="entry.id" :style="{...labelStyle(entry.id,i),'--world':entry.color,'--surface':`url(/space/surfaces/2k_${['earth_daymap','saturn','neptune','sun','mars','neptune','moon'][i]}.jpg)`}" :class="{'static-main':i===0}"/></div></div>
  <div class="galaxy-vignette" aria-hidden="true"/>
- <header class="galaxy-header"><div class="galaxy-brand"><span class="plex-sticker">PLEX</span><h1 aria-label="星轨书库"><span v-for="letter in '星轨书库'" :key="letter" aria-hidden="true">{{letter}}</span></h1></div></header>
+ <header class="galaxy-header"><div class="galaxy-brand"><span class="plex-sticker">PLEX Genius</span><h1 aria-label="星轨书库"><span v-for="letter in '星轨书库'" :key="letter" aria-hidden="true">{{letter}}</span></h1></div></header>
  <template v-if="phase==='galaxy'||phase==='approaching'">
-  <nav class="planet-labels" aria-label="书籍星域"><template v-for="(entry,i) in library.books" :key="entry.id"><button v-if="i===0" class="planet-0 planet-title" @pointerenter="hover(entry.id)" @pointerleave="hover('')" @focus="hover(entry.id)" @blur="hover('')" :style="labelStyle(entry.id,i)" :disabled="initializing||phase==='approaching'" @click="choose(entry.id)"><strong>{{entry.title}}</strong><small>{{entry.subtitle}}</small><span class="planet-pointer" aria-hidden="true"/></button><button v-else class="distant-label" :style="labelStyle(entry.id,i)" :aria-label="`${entry.subtitle}，待上架书籍 ${i}`" @click="choose(entry.id)">{{entry.subtitle}}<small>待上架</small></button></template></nav>
+  <nav class="planet-labels" aria-label="书籍星域"><template v-for="(entry,i) in library.books" :key="entry.id"><button v-if="i===0" class="planet-0 planet-title" @pointerenter="hover(entry.id)" @pointerleave="hover('')" @focus="hover(entry.id)" @blur="hover('')" :style="labelStyle(entry.id,i)" :disabled="initializing||phase==='approaching'" @click="choose(entry.id)"><strong>{{entry.title}}</strong><small>{{entry.subtitle}}</small><span class="planet-pointer" aria-hidden="true"/></button><button v-else class="distant-label" @pointerenter="hover(entry.id)" @pointerleave="hover('')" :style="labelStyle(entry.id,i)" :aria-label="`${entry.title} · ${entry.subtitle}，未开放`" @click="choose(entry.id)"><i :style="{'--ink-star':entry.color}">✦</i>{{entry.title}}<small>{{entry.subtitle}}</small></button></template></nav>
   <div v-if="phase==='approaching'" class="approach-flare" aria-hidden="true"/>
  </template>
  <template v-else>
@@ -54,7 +54,7 @@ onBeforeUnmount(()=>{disposed=true;clearTimeout(timer);query?.removeEventListene
    <button class="panel-target library-action" :aria-pressed="petHost.visible" :disabled="!petHost.ready" @click="togglePet()"><span class="action-text">{{petHost.visible?'隐藏小E':'显示小E'}}</span></button>
    <a v-if="resume" class="panel-target library-action" :href="book.entry+'?view=3d'"><span class="action-text">继续探索 →</span></a>
    <button v-else class="panel-target library-action" @click="choose()"><span class="action-text">继续探索 →</span></button>
-   <details class="library-index panel-index"><summary class="panel-target library-action"><span class="action-text">书籍导航 ＋</span></summary><ul><li v-for="entry in library.books" :key="entry.id"><button :disabled="entry.status==='coming'" @click="choose(entry.id)">{{entry.title}}<small>{{entry.status==='available'?'可阅读':'待上架 · 尚无教材'}}</small></button></li></ul></details>
+   <details class="library-index panel-index"><summary class="panel-target library-action"><span class="action-text">书籍导航 ＋</span></summary><ul><li v-for="(entry,i) in library.books" :key="entry.id"><button :disabled="entry.status==='coming'" @click="choose(entry.id)"><b :style="{color:entry.color}">0{{i+1}}</b><span>{{entry.title}}<small>{{entry.subtitle}}</small></span><span>{{i?'未开放':'进入 ↗'}}</span></button></li></ul></details>
   </div>
  </section>
  <footer class="galaxy-footer"><div v-if="phase!=='galaxy'" class="footer-actions"><button v-if="phase==='approaching'||phase==='opening'" class="comic-button library-action utility" @click="skip">跳过动画</button></div></footer>

@@ -7,7 +7,7 @@ const surface=ref<HTMLCanvasElement>(),ready=ref(false);let renderer:WebGLRender
 const clips=new Map<string,AnimationAction>(),clock=new Clock(),scene=new Scene(),camera=new OrthographicCamera(-1.04,1.04,1.25,-1.25,.01,20);
 let disposed=false,frame=0,visible=true,observer:IntersectionObserver|undefined,query:MediaQueryList;
 function choose(){if(!mixer)return;const state=props.state;
- const name=props.listening?'Listen':state==='thinking'?'Think':state==='answer'?'Point':state==='error'?'Dismiss':state==='grabbed'?'Encourage':props.idle==='peek'?'Listen':'Idle';
+ const name=props.listening?'Listen':state==='thinking'?'Think':state==='encourage'?'Encourage':state==='answer'?'Point':state==='error'?'Dismiss':state==='grabbed'?'Encourage':props.idle==='peek'?'Listen':'Idle';
  const expression=props.listening?'Curious':state==='thinking'?'Focus':state==='error'?'Puzzled':state==='answer'?'Happy':state==='grabbed'?'Surprised':name==='Encourage'?'Encourage':name==='Listen'?'Curious':'';
  const next=clips.get(name);if(next && next!==action){action?.fadeOut(.18);next.reset().fadeIn(.18).play();action=next;}
  model?.traverse(o=>{const mesh=o as Mesh;if(o.name.startsWith('Expression'))o.visible=!!expression;if(!mesh.morphTargetInfluences||!mesh.morphTargetDictionary)return;for(const [key,i] of Object.entries(mesh.morphTargetDictionary))mesh.morphTargetInfluences[i]=Number(key===expression);});

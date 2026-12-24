@@ -2,7 +2,8 @@
 import {composeHandbook,handlePaperFold} from './handbook-layout';
 import {composeAtlas, setAtlasFolio, chainSection} from './atlas';
 import {handleAtlasChain} from './atlas-chain';
-import {soundOn,sound,toggleSound} from './reader-sound'
+import StarDust from './StarDust.vue'
+import {sound} from './reader-sound'
 import {predict} from './forecast'
 import {handleFieldLesson,withFieldLessons} from './field-lessons';
 import {handleBinarySpread, withBinarySpreads} from './binary-spreads';
@@ -701,14 +702,9 @@ async function updatePreferences() {
   await nextTick();
   if (!cover.value) await layout(place);
 }
-async function toggleMode() {
-  const place = locator();
-  preferences.value.mode = preferences.value.mode === "flip" ? "study" : "flip";
-  studyPlace.value = place;
-  await updatePreferences();
-}
 async function setMode(mode: ReaderPreferences["mode"]) {
   if (preferences.value.mode === mode) return;
+  studyPlace.value = locator();
   preferences.value.mode = mode;
   await updatePreferences();
 }
@@ -830,7 +826,7 @@ const panelLabel = computed(
       activity: "星轨试炼",
       image: "查看图解",
       expanded: "展开阅读",
-      learning: "学习实验室",
+      learning: "实验舱",
       teaching: "算法教学演示",
       "graph-experiment": "星航配送实验舱 · 建图",
       term: "术语解释",
@@ -1553,7 +1549,7 @@ function removeBookmark(mark: SavedBookmark) {
   flash("已删除书签");
 }
 async function openMenu(type: typeof menu.value) {
-  if (type === "contents") {
+  if (type === "contents" && !window.matchMedia("(max-width:1119px),(max-height:711px)").matches) {
     try {
       await flushLearning();
     } catch (e) {
@@ -2289,7 +2285,7 @@ watch(sectionId, () => {
     currentLoadTask = loadCurrent();
   }
 });
-watch([sectionId,()=>current.value?.title,menu],()=>{petHost.sectionId=sectionId.value;petHost.sectionTitle=current.value?.title||'星轨编程';petHost.suspended=!!menu.value;},{immediate:true});
+watch([sectionId,()=>current.value?.title,menu,panel,boardOpen],()=>{petHost.sectionId=sectionId.value;petHost.sectionTitle=current.value?.title||'星轨编程';petHost.suspended=!!menu.value||panel.value==='learning'||boardOpen.value;},{immediate:true});
 onMounted(async () => {
   window.addEventListener('plex-pet-login',petLogin);
   mounted = true;
@@ -2407,6 +2403,7 @@ onBeforeUnmount(() => {
         (preferences.customWidth?.study ?? { narrow: 680, standard: 840, wide: 980 }[preferences.width]) + 'px',
     }"
   >
+    <StarDust :paused="overlayOpen || preferences.immersion" />
     <button v-if="preferences.immersion && !overlayOpen" class="immersion-exit" @click="preferences.immersion=false;updatePreferences()">退出沉浸阅读</button>
     <a class="skip-link" href="#reading-content">跳到正文</a>
     <header class="reader-toolbar" :inert="overlayOpen && !montySceneReady && !montyCodeReady" @click.capture="leaveMontyStageForNavigation">
@@ -2438,7 +2435,7 @@ onBeforeUnmount(() => {
         ><button @click="navigate('cover')">返回封面</button>
       </div>
       <div v-else-if="cover" class="cover-scene">
-        <div class="cover-introduction"><span class="cover-series">PLEX / 星轨编程</span><h1>把好奇心<br /><span>写成代码。</span></h1><p>翻开一页，拆解一个问题。<br />和小E一起，把想法变成看得见的答案。</p><button class="cover-directory" @click="openMenu('contents')">探索全书 <ArrowRight :size="20" /></button></div>
+        <div class="cover-introduction"><span class="cover-series">PLEX / 星轨编程</span><h1 class="orbit-title" aria-label="把好奇心写成代码"><span v-for="(line,i) in ['把好奇心','写成代码']" :key="line" aria-hidden="true"><i v-for="(char,j) in line" :key="j" :style="{'--delay':(i*4+j)*80+'ms'}">{{char}}</i></span></h1><button class="cover-directory" @click="openMenu('contents')">探索全书 <ArrowRight :size="20" /></button></div>
         <button
           ref="coverElement"
           class="cover-book"
@@ -2718,7 +2715,7 @@ onBeforeUnmount(() => {
       <div class="rail-heading" aria-hidden="true"><Orbit :size="30"/><small>CREATE</small></div>
       <button @click="fullscreen"><Expand :size="21"/><span>全屏体验</span></button>
       <button @click="openBoard()"><BookOpen :size="21"/><span>随手黑板</span></button>
-      <button @click="learningJosephus = false; openPanel('learning')"><FlaskConical :size="21"/><span>实验室</span></button>
+      <button @click="learningJosephus = false; openPanel('learning')"><FlaskConical :size="21"/><span>实验舱</span></button>
       <button @click="openPet()"><MessageCircle :size="21"/><span>呼唤小E</span></button><i class="rail-status" aria-hidden="true"/>
     </nav>
     <nav class="bottom-navigation" aria-label="阅读主导航" :inert="(overlayOpen && !montySceneReady && !montyCodeReady) || loading" @click.capture="leaveMontyStageForNavigation">
@@ -2839,7 +2836,7 @@ onBeforeUnmount(() => {
     <div v-if="menu" class="overlay" :data-window="menu" @click.self="closeOverlay">
       <section
         :class="{ 'qa-dialog': menu === 'qa' }"
-        class="navigation-dialog"
+        class="navigation-dialog" :data-menu="menu"
         :style="menu === 'products' ? {width:'min(560px, calc(100vw - 32px))'} : undefined"
         role="dialog"
         aria-modal="true"
@@ -2858,17 +2855,13 @@ onBeforeUnmount(() => {
         <div v-if="menu === 'controls'" id="reader-control-slot"></div>
         <ProductLinks v-if="menu === 'products'" current="genius" style="padding:20px;overflow-y:auto" />
         <div v-if="menu === 'more'" class="more-tools">
-          <button @click="toggleSound" :aria-pressed="soundOn">交互音效 · {{soundOn?'开':'关'}}</button>
           <button @click="openMenu('settings')">阅读设置</button>
-          <button @click="menu=null; learningJosephus=false; openPanel('learning')">立体实验室</button>
-          <button @click="openMenu('bookmarks')">我的书签</button>
-          <button @click="openMenu('notes')">我的笔记</button>
-          <button @click="openMenu('journey')">学习进度</button>
           <button @click="openMenu('controls')">翻页设置</button>
-          <button @click="toggleMode(); closeOverlay()">阅读模式</button>
+          <button @click="menu=null; learningJosephus=false; openPanel('learning')">实验舱</button>
           <button @click="openMenu('products')">谱联产品</button>
         </div>
         <template v-if="menu === 'contents'">
+          <div class="pocket-tools"><button @click="router.go('/library/plex-programming/contents')">星轨目录</button><button @click="openMenu('bookmarks')">我的书签</button><button @click="openMenu('notes')">我的笔记</button><button @click="openMenu('journey')">学习进度</button></div>
           <div class="view-tabs">
             <button :class="{ active: mapView }" @click="mapView = true">
               <Compass :size="16" />星域导航</button
@@ -2901,9 +2894,9 @@ onBeforeUnmount(() => {
         </template>
         <div v-if="menu === 'settings'" class="settings-sheet">
           <div class="settings-group settings-preview-group">
-            <span class="settings-preview-label">预览 · 下面的调整实时变化</span>
-            <p class="settings-preview">
-              星轨上的一次遍历，从起点出发，把每条边都走一遍——这就是图的意义。遍历不是路过，是记住每一站。
+            <span class="settings-preview-label">预览</span>
+            <p class="settings-preview" :style="{fontSize:preferences.fontSize+'px',lineHeight:String(preferences.lineHeight),fontFamily:readerFontFamily,width:({narrow:'70%',standard:'86%',wide:'100%'})[preferences.width],background:dark?'#101c30':'#faf5ea',color:dark?'#ebf3ff':'#232d41',padding:'10px 16px',margin:'0 auto',borderRadius:'10px',boxSizing:'border-box'}">
+              沿着星轨，从起点出发。广度优先搜索会先访问邻近的星球，再探索更远的一层。
             </p>
           </div>
           <div class="settings-grid">
@@ -2915,7 +2908,7 @@ onBeforeUnmount(() => {
                   :aria-pressed="preferences.mode === 'flip'"
                   @click="setMode('flip')"
                 >
-                  <span>📖 翻书模式</span>
+                  <span>翻书模式</span>
                   <small>像看书一样，左右翻页</small>
                 </button>
                 <button
@@ -2923,7 +2916,7 @@ onBeforeUnmount(() => {
                   :aria-pressed="preferences.mode === 'study'"
                   @click="setMode('study')"
                 >
-                  <span>📝 学习模式</span>
+                  <span>学习模式</span>
                   <small>长页连续滚动，适合做笔记</small>
                 </button>
               </div>
@@ -3074,10 +3067,10 @@ onBeforeUnmount(() => {
               </div>
               <div class="settings-foot">
                 <button class="settings-plain" @click="fullscreen">
-                  ⛶ 全屏
+                  全屏
                 </button>
                 <button class="settings-plain" @click="resetPreferences">
-                  ↺ 恢复默认
+                  恢复默认
                 </button>
               </div>
             </div>
@@ -3125,7 +3118,7 @@ onBeforeUnmount(() => {
               <div class="bookmark-main">
                 <strong class="bookmark-title">{{ mark.title }}</strong>
                 <p class="bookmark-excerpt" v-if="mark.excerpt">{{ mark.excerpt }}</p>
-                <p class="bookmark-note" v-if="mark.note">📝 {{ mark.note }}</p>
+                <p class="bookmark-note" v-if="mark.note">{{ mark.note }}</p>
                 <small class="bookmark-meta">{{ relativeTime(mark.createdAt) }}</small>
                 <div class="bookmark-detail" v-if="bookmarkOpenId === bookmarkKey(mark)">
                   <div v-if="sectionNotes(mark.sectionId).length" class="bookmark-snippets">

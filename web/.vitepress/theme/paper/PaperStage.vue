@@ -6,6 +6,9 @@ import {openCoach,sectionFor} from './coach'
 import { audible, setSound, sound } from './sound'
 const props=defineProps<{kind:PaperKind; turn?:number; moving?:boolean; paused?:boolean; study?:boolean}>()
 const emit=defineEmits<{ read:[]; zoom:[active:boolean] }>()
+const LabReport=defineAsyncComponent(()=>import('./LabReport.vue'))
+const journal=ref(false)
+watch(()=>props.kind,()=>journal.value=false)
 const scenes = {
   ring:defineAsyncComponent(()=>import('./Ring.vue')),
   doors:defineAsyncComponent(()=>import('./Doors.vue')),
@@ -85,9 +88,11 @@ onBeforeUnmount(()=>{
       @cancel.prevent="zoom(false)" @pointerdown="expanded && $event.stopPropagation()">
       <div class="paper-live" :inert="moving || paused && !expanded">
         <div v-if="!ready" class="paper-wait" role="status">正在展开{{names[kind]}}…</div>
-        <component v-if="visible || expanded" :is="scene" :key="kind" v-bind="scene===field?{kind}:{}" :unfold="unfold" :paused="paused" @sound="sound" @vue:mounted="enter"/>
+        <component v-if="visible || expanded" :is="scene" :key="kind" v-bind="scene===field?{kind}:{}" :unfold="unfold" :paused="paused||journal" @sound="sound" @vue:mounted="enter"/>
+        <LabReport v-if="journal" :kind="kind" @close="journal=false"/>
         <div class="paper-bar">
           <span class="paper-logo"><i aria-hidden="true">✧</i> PLEX</span>
+          <button v-if="kind in scenes" type="button" class="paper-report" @click="journal=!journal">报告</button>
           <button type="button" class="paper-review" aria-label="章节复盘" @click="review">复盘</button>
           <button type="button" class="paper-volume" :aria-label="audible?'关闭书页音效':'开启书页音效'" :title="audible?'关闭书页音效':'开启书页音效'" :aria-pressed="audible" @click="setSound(!audible)">
             <Volume2 v-if="audible" :size="17"/><VolumeX v-else :size="17"/>

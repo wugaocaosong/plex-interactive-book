@@ -56,7 +56,7 @@ for(const width of [1440,390]){
 test('chapter index and transfer tasks',async({page})=>{
   test.setTimeout(240000)
   await page.goto(route('dock'))
-  await page.locator('.reader-rail-right button').filter({hasText:'实验室'}).click()
+  await page.locator('.reader-rail-right button').filter({hasText:'实验舱'}).click()
   await page.locator('.field-switch button').click()
   const index=page.locator('.field-index button')
   await expect(index).toHaveCount(17)

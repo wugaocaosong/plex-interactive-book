@@ -26,3 +26,4 @@ playwright-report/
 output/
 
 web/public/input-models/
+web/public/ocr/

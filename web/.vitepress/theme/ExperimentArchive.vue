@@ -6,6 +6,7 @@ import ArchiveMission from './ArchiveMission.vue'
 import ArchiveGlass from './ArchiveGlass.vue'
 import HandbookRobot from './HandbookRobot.vue'
 import './archive.css'
+const training=ref(false)
 const props = defineProps<{ catalog: boolean; classics: { id: string; title: string; number: string }[] }>()
 defineEmits<{ paper: [id: string]; related: [index: number, step: number] }>()
 const data = reactive(loadArchive())
@@ -85,10 +86,10 @@ onBeforeUnmount(() => {
 <template>
   <div class="ar-root" ref="root" :style="{ '--accent': worlds[selected]?.color || '#73ffec' }">
     <header class="ar-head">
-      <strong v-if="view === 'home'"><em>✧</em> PLEX　星际实验档案馆</strong>
+      <strong v-if="view === 'home'"><em>✧</em> PLEX　实验舱</strong>
       <button v-else @click="home">‹　档案馆</button>
       <nav v-if="view !== 'world'">
-        <button @click="view = 'log'">实验日志</button><button @click="view = 'catalog'">全部实验</button>
+        <button v-if="view==='home'" @click="training=!training">{{training?'正文大实验':'拓展挑战'}}</button><button @click="view = 'log'">实验日志</button><button @click="view = 'catalog'">全部实验</button>
       </nav>
       <span v-else>PLEX　/　0{{ selected + 1 }}</span>
     </header>
@@ -97,16 +98,16 @@ onBeforeUnmount(() => {
         v-for="(w, n) in worlds"
         :key="w.title"
         class="ar-bottle"
-        :aria-label="'立体实验 · ' + w.title"
-        @click="enter(n)"
+        :aria-label="'立体实验 · ' + (training?w.title:classics[n].title)"
+        @click="training?enter(n):$emit('paper',classics[n].id)"
         :style="{ '--accent': w.color, '--delay': -n + 's', '--tilt': [-4, 3.7, 5, -4][n] + 'deg' }"
       >
         <span :class="['ar-flask', 'f' + n]"
-          ><i class="ar-medal" v-if="data[n].achieved === w.tasks.length">✦</i><u></u
+          ><i class="ar-medal" v-if="training && data[n].achieved === w.tasks.length">✦</i><u></u
           ><i v-if="n === 2" class="ar-fly"></i><i v-if="n === 1" class="ar-wave"></i
         ></span>
-        <b>0{{ n + 1 }}　{{ w.title }}</b>
-        <small>{{
+        <b>0{{ n + 1 }}　{{ training?w.title:classics[n].title }}</b>
+        <small v-if="!training">进入正文大实验 ↗</small><small v-else>{{
           data[n].achieved === w.tasks.length
             ? '✦ 已收录'
             : data[n].step
