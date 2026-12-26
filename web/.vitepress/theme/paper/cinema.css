@@ -1,0 +1,71 @@
+#plex-cinema:empty{display:none!important}
+#plex-cinema:not(:empty){display:grid!important;grid-template:100% / 100%!important;padding:0!important;position:fixed!important;inset:0!important;z-index:21000!important;width:100vw;height:100dvh;place-items:center;overflow:hidden;background:linear-gradient(#06132966,#06132999),url(./midnight.webp) center/cover no-repeat #071930!important;perspective:2100px;isolation:isolate;pointer-events:auto}
+#plex-cinema .paper-spread{--film-size:min(calc(100vw - 42px),calc((100dvh - 88px) * 1.74));position:relative;inset:auto;align-self:center;width:var(--film-size);height:calc(var(--film-size) / 1.74);max-height:calc(100dvh - 78px);margin:0 0 45px;display:block;outline:1px solid #dcb576;box-shadow:0 2px 0 #8e693e,0 4px 0 #ead3a5,0 6px 0 #a7875e,0 7px 0 #f8e7c1,0 12px 0 #122441,0 13px 0 #bd914d,0 25px 35px #010712ee;overflow:hidden;isolation:isolate;pointer-events:auto;transition:transform .45s cubic-bezier(.2,.65,.2,1)}
+#plex-cinema .paper-spread[data-lens=above]{transform:translateY(-1%) rotateX(18deg) scale(.923)}
+#plex-cinema .paper-spread[data-lens=detail]:not(:has(.vx-panel,.chronograph,.lab-journal,.vx-map)) :is(.dc-orbit,.w-instrument,.cq-stage,.ring-model){scale:1.12;transform-origin:62% 48%;z-index:2}
+#plex-cinema .paper-spread :is(.dc-orbit,.w-instrument,.cq-stage,.ring-model){transition:scale .45s ease}
+#plex-cinema .paper-spread[data-lens=detail] :is(.dc-label,.w-copy,.cq-copy,.ring-copy){opacity:.56}
+#plex-cinema .paper-spread[data-lens=detail] :is(.dc-label,.w-copy,.cq-copy,.ring-copy):is(:hover,:focus-within){opacity:1}
+#plex-cinema .paper-spread[data-lens=detail] :is(.dc-actions,.cq-actions,.ring-footer,.w-actions){z-index:4}
+#plex-cinema .paper-spread:has(.vx-panel,.chronograph,.lab-journal,.vx-map){transform:none}
+#plex-cinema .paper-spread .paper-bar button:is(.paper-zoom,.paper-advanced,.paper-read,.paper-map-open){display:none}
+#plex-cinema .paper-spread .paper-bar,#plex-cinema .vx-line,#plex-cinema .vx-foot{transition:opacity .32s}
+#plex-cinema .film-quiet :is(.paper-bar,.vx-line,.vx-foot):not(:focus-within):not(:hover){opacity:0}
+#plex-cinema:has(.film-quiet),#plex-cinema .film-quiet *{cursor:none!important}
+#plex-cinema .paper-live>.voyage:before{background-size:100% 100%}
+#plex-cinema .paper-spread .paper-logo{color:#143461}
+.pilot .film-desk{display:flex;align-items:center;justify-content:center;gap:4px;position:fixed;left:50%;bottom:6px;translate:-50% 0;width:max-content;max-width:98vw;padding:2px 8px;background:linear-gradient(180deg,#142f4cfa,#091b32fa);border:1px solid #cca46d82;box-shadow:0 5px 25px #0006,inset 0 0 0 3px #091c33;border-radius:40px;color:#f6dfaf;z-index:22002;transition:opacity .4s,transform .4s}
+.pilot .film-desk button{background:none;padding:7px 10px;gap:5px;line-height:1.3;white-space:nowrap;border:0;font-size:13px;border-radius:30px;min-height:33px;color:#f6ebcf}
+.pilot .film-desk button svg{width:17px;height:17px}
+.pilot .film-desk button:is(:hover,[aria-pressed=true]){background:#fae3b7;color:#0b2645}
+.pilot .film-desk .film-station{font-family:var(--serif);font-size:14px;font-weight:600;padding-inline:8px;color:#ffd690}
+.pilot .film-station small{font:italic 16px Georgia}
+.pilot .film-desk.expired:not(:hover):not(:focus-within){opacity:0;transform:translateY(12px)}
+.pilot .film-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pilot .film-tools button{color:#f5dba7;border-color:#c49a6266;padding:7px 10px;font-size:13px}
+.pilot .film-tools svg{width:16px;height:16px}
+.pilot .pilot-controls{flex-wrap:wrap}
+.pilot .pilot-shade{z-index:24001}.pilot .pilot-room{z-index:24002}
+body:has(.ar-museum) :is(.pad-fab,.quickpad,.ebook-pet),body.in-projection :is(.pad-fab,.quickpad),.in-projection .pilot-tab,body:has(.ar-museum) .pilot .pilot-tab,.in-projection .ebook-pet,.in-projection .e-slip,body:has(.meridian) .ebook-pet{visibility:hidden}
+.in-projection #app>.reader-boot{display:none}
+#plex-cinema .paper-spread:not(.film-fold){animation:project-page .61s both}
+#plex-cinema .paper-spread.film-fold{pointer-events:none;animation:project-fold .32s both}
+#plex-cinema .film-fold :is(.dc-orbit,.cq-stage,.w-instrument,.ring-model){transform-origin:50% 90%;animation:mechanism-stow .29s ease-in both!important}
+#plex-cinema .film-rerise:not(.film-fold) :is(.dc-orbit,.cq-stage,.w-instrument,.ring-model){transform-origin:50% 90%;animation:mechanism-stow .7s cubic-bezier(.64,0,.89,.38) reverse!important}
+#plex-cinema .paper-live:before{content:'';position:absolute;z-index:55;pointer-events:none;top:0;bottom:0;left:50%;width:2px;background:#ffdc94;box-shadow:0 0 24px 5px #ffbe58;animation:fold-light .9s both}
+@keyframes fold-light{0%{opacity:0;scale:1 0}34%{opacity:1;scale:1 1}100%{opacity:0}}
+@keyframes project-fold{to{opacity:.1;transform:rotateX(31deg) scale(.83)}}
+@keyframes project-page{from{opacity:.2;translate:0 6%;scale:.9}}
+@keyframes mechanism-stow{to{rotate:x 81deg;scale:.87;opacity:.25}}
+@media (max-width:940px){.pilot .film-desk button span{display:none}.pilot .film-desk button{padding-inline:7px}.pilot .film-desk .film-station{font-size:12px}.pilot .pilot-controls{gap:4px}.pilot .film-tools button{padding:6px}}
+@media(max-aspect-ratio:1/1){
+ #plex-cinema .paper-spread{width:97vw;height:min(154vw,calc(100dvh - 95px));min-height:min(475px,calc(100dvh - 98px))}
+ #plex-cinema .paper-spread[data-lens=detail]:not(:has(.vx-panel,.chronograph,.lab-journal,.vx-map)) :is(.dc-orbit,.w-instrument,.cq-stage,.ring-model){scale:1.055}
+}
+@media(max-width:680px){
+ .pilot .film-tools{flex-basis:100%}
+ .pilot .film-tools button{flex:1}
+ .pilot .film-desk{gap:0;padding:3px}
+ .pilot .film-desk button{padding:6px}
+ .pilot .film-desk .film-station{font-size:0;padding-inline:4px}
+ .pilot .film-desk .film-station small{font-size:13px}
+ .pilot .film-desk [aria-label="重放展开"]{display:none}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #plex-cinema .paper-spread{width:min(96vw,183dvh);height:calc(100dvh - 60px);max-height:none;margin-bottom:42px}
+ .pilot .film-desk{bottom:0;scale:.9}
+}
+@media(prefers-reduced-motion:reduce){
+ #plex-cinema .paper-spread,#plex-cinema .paper-live:before,#plex-cinema .film-fold *,.pilot .film-desk{transition:none!important;animation:none!important}
+ #plex-cinema .paper-live:before{display:none}
+}
+
+/* Hold the actual mechanical parts while the chapter cue covers the reader. */
+.paper-live.curtain-hold :is(.dc-orbit,.w-instrument,.cq-stage,.ring-model),
+.paper-live.curtain-hold :is(.dc-orbit,.w-instrument,.cq-stage,.ring-model) *,
+.paper-live.curtain-hold .dc-berth:before,
+.paper-live.curtain-hold .dc-berth:after{animation-play-state:paused!important}
+#plex-cinema .paper-spread:has(.chronograph) .paper-bar{opacity:1}
+#plex-cinema .paper-spread[data-lens=detail] .w-copy .w-record{opacity:1}
+#plex-cinema .paper-spread .paper-live{overflow:clip}
+@media(max-height:520px){#plex-cinema .paper-spread .paper-live{overflow-y:auto}}

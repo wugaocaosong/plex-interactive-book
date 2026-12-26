@@ -1,0 +1,110 @@
+/* The brass rail replaces just the inactive footer, never the experiment itself. */
+.reader .chronograph {
+ --face:#11294c; --metal:#d5a657; --hand:clamp(28px,3.3cqw,40px);
+ position:absolute;z-index:40;inset:auto 0 0;
+ display:grid;align-content:center;min-height:var(--vx-base,14.5%);
+ font:500 clamp(12px,1.27cqw,16px)/1.38 'Noto Sans SC',sans-serif;
+ color:var(--face);border-top:1px solid #ac875c70;
+ background:linear-gradient(90deg,#fff5df,#faecd6 48%,#e8d6bd 50%,#fff3e0 52%,#fbefd8);
+}
+.reader .chronograph *{box-sizing:border-box}
+.reader .chronograph .chrono-rail{
+ display:flex;align-items:center;gap:clamp(4px,.75cqw,12px);margin:3px 3%;
+}
+.reader .chronograph button{
+ display:inline-flex;align-items:center;justify-content:center;flex:none;
+ background:linear-gradient(#315684,#0a244b 64%,#17375c) padding-box,
+ linear-gradient(#ad6c20,#ffeb9c,#af6922) border-box;
+ border:2px solid transparent;color:#ffdf98;cursor:pointer;border-radius:100%;
+ height:var(--hand);width:var(--hand);padding:0;font:inherit;margin:0;
+ box-shadow:0 2px 2px #4a271d4a,inset 0 0 0 1px #613011bb;
+}
+.reader .chronograph button:disabled{opacity:.45;cursor:default}
+.reader .chronograph button:is(:hover,[aria-pressed=true]):enabled{
+ background:linear-gradient(#fff2c8,#efb456);color:var(--face);border-color:#b67e34
+}
+.reader .chronograph svg{width:55%;height:55%}
+.reader .chronograph .chrono-speed{font:700 13px/1 Georgia;width:calc(1.4 * var(--hand));border-radius:18px}
+.reader .chrono-rail output{font:700 clamp(12px,1.5cqw,18px) Georgia;white-space:nowrap}
+.reader .chrono-rail input{
+ flex:1;min-width:36px;appearance:none;background:transparent;margin:0 .45em;padding:0;
+ height:28px;cursor:ew-resize;touch-action:none;border:0;box-shadow:none;
+}
+.reader .chrono-rail input:focus-visible{outline:2px solid #c48b38;outline-offset:1px;border-radius:5px}
+.reader .chrono-rail input::-webkit-slider-runnable-track{
+ height:7px;border-radius:9px;border:1px solid #94601f;
+ background:linear-gradient(90deg,#e3ab48 var(--progress),#664224 var(--progress));
+ box-shadow:0 1px 0 #fff8cf,0 2px 2px #73431b80,inset 0 1px 1px #37240bba
+}
+.reader .chrono-rail input::-webkit-slider-thumb{
+ appearance:none;height:19px;width:19px;margin-top:-7px;border-radius:50%;
+ background:radial-gradient(circle at 32% 23%,#fffad0,#df9b34 38%,#844710 69%,#c68e3b);
+ border:2px solid #ffd887;box-shadow:0 0 0 1px #88531a,0 2px 3px #29180f8c
+}
+.reader .chrono-rail input::-moz-range-track{height:6px;background:#89541b;border-radius:9px}
+.reader .chrono-rail input::-moz-range-thumb{background:#df9b34;border:2px solid #ac7229}
+.reader .chrono-caption{display:none}
+.reader .ring-paper .chrono-caption{display:flex;align-items:center;gap:12px;margin:3px 3%}
+.reader .chrono-caption b{white-space:nowrap;color:#784419}
+.reader .chronograph .chrono-glass{
+ position:absolute;bottom:calc(100% + 7px);left:1.4%;width:min(34%,390px);
+ max-height:calc(100cqh - 148px);overscroll-behavior:contain;overflow:auto;
+ scrollbar-width:thin;line-height:1.45;padding:10px 12px;
+ background:linear-gradient(150deg,#fff9ebf7,#faeed7fc);border:1px solid #ab7b3e;
+ border-radius:7px;box-shadow:0 5px 14px #121c383b;--hand:28px
+}
+.reader .chrono-glass header{display:flex;align-items:center;gap:5px;margin-bottom:8px}
+.reader .chrono-glass header b{margin-right:auto;font:700 1.12em var(--paper-serif)}
+.reader .chrono-glass header button:first-of-type:not(:last-child){
+ width:max-content;padding:0 8px;border-radius:18px;font-size:12px
+}
+.reader .chrono-source{padding:5px 0;background:var(--face);overflow:auto;scrollbar-width:thin;border-radius:4px}
+.reader .chrono-source code{
+ display:block;margin:0;color:#f6eddc;background:none;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;font:500 .91em/1.5 Consolas,monospace;
+ width:100%;box-sizing:border-box;padding:0 5px
+}
+.reader .chrono-source .executed{color:#192f50;background:#ffd993}
+.reader .chrono-table{display:grid;grid-template-columns:1fr 1.7fr;gap:0 6px;font:500 .95em/1.43 Consolas,monospace;margin:7px 0}
+.reader .chrono-table.paired{grid-template-columns:1fr 1fr 1fr}
+.reader .chrono-table>*{min-width:0;overflow-wrap:anywhere;padding:3px 0;border-bottom:1px solid #9d71263d}
+.reader .chrono-table .changed{color:#914205;font-weight:700}
+.reader .chrono-label{margin-top:8px;color:#783b09}
+.reader .chrono-start,.reader .chrono-glass small{font:inherit}
+.reader .paper-live:has(.chronograph) .vx-line{opacity:.4}
+.reader .paper-live:has(.chronograph) .clock-open{background:#19365f;color:#ffe4a5}
+@container paper (max-width:880px){
+ .reader .chronograph .chrono-glass{width:min(325px,72%);padding:8px}
+ .reader .paper-live:has(.clock-open) .paper-bar{left:2%;right:2%;gap:2px}
+ .reader .paper-live:has(.clock-open) .paper-bar button{padding-inline:3px;min-width:29px}
+}
+@container paper (max-width:620px){
+ .reader .chronograph{--hand:29px}
+ .reader .chronograph .chrono-rail{
+   display:grid;grid-template-columns:repeat(4,1fr) 1.35fr repeat(3,1fr);
+   justify-items:center;margin:3px 2%;gap:2px
+ }
+ .reader .chrono-rail input{grid-row:1;grid-column:1/7;width:93%}
+ .reader .chrono-rail output{grid-row:1;grid-column:7/9}
+ .reader .paper-bar:has(.clock-open) .paper-logo{visibility:hidden;font-size:0;gap:0}
+ .reader .paper-bar:has(.clock-open) .paper-logo i{display:none}
+ .reader .paper-live .paper-bar:has(.clock-open) button{min-width:26px;padding-inline:2px}
+}
+@container paper (max-width:830px) and (min-height:449px){
+ .reader .chronograph .chrono-glass{max-height:calc(100cqh - 182px)}
+}
+@container paper (max-height:448px){
+ .reader .paper-live > .ring-paper:has(.chronograph){min-height:0}
+ .reader .ring-paper .chrono-caption{display:none}
+ .reader .chronograph{--hand:26px}
+}
+@container paper (max-height:448px) and (max-width:830px){
+ .reader .paper-live .voyage:has(.chronograph){--vx-base:66px}
+ .paper-live .voyage:has(.chronograph) .vx-line{display:none}
+}
+@container paper (max-height:448px) and (max-width:830px) and (min-width:621px){
+ .reader .paper-live .voyage:has(.chronograph){--vx-base:36px}
+}
+@container paper (max-width:360px){
+ .reader .paper-live .paper-bar:has(.clock-open) button{min-width:25px;padding:1px;font-size:11px}
+ .reader .chronograph .chrono-rail{gap:1px;margin:2px 1%}
+}

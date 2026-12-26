@@ -48,6 +48,7 @@ function assembly(){
 
 function astronaut(){
   const {add,sphere,box,cylinder,finish}=assembly()
+  const sleeve=assembly()
   // Folded foot support, life pack, printed seams and layered visor.
   box(.88,.062,.87,cream,0,.035,-.06)
   box(.75,.89,.055,cream,0,.42,-.28,0,0,.33)
@@ -64,10 +65,11 @@ function astronaut(){
     sphere(.194,.163,.258,navy,x,.224,.054)
     box(.38,.056,.472,deep,x,.131,.057)
     add(new T.CylinderGeometry(.17,.173,.05,16),cobalt,x,.434,0)
-    sphere(.155,.345,.169,white,.44*s,1.02,.027,.21*s)
-    sphere(.148,.176,.144,cream,.5*s,.758,.06)
-    sphere(.15,.075,.157,cobalt,.495*s,.818,.044)
-    sphere(.13,.162,.153,white,.5*s,.69,.09)
+    const arm=s>0?sleeve.sphere:sphere
+    arm(.155,.345,.169,white,.44*s,1.02,.027,.21*s)
+    arm(.148,.176,.144,cream,.5*s,.758,.06)
+    arm(.15,.075,.157,cobalt,.495*s,.818,.044)
+    arm(.13,.162,.153,white,.5*s,.69,.09)
     sphere(.123,.191,.142,navy,.477*s,1.736,0)
     sphere(.089,.152,.133,cream,.535*s,1.736,0)
     sphere(.059,.09,.08,cobalt,.575*s,1.736,0)
@@ -81,7 +83,12 @@ function astronaut(){
   sphere(.126,.045,.021,0xa4c2ea,-.14,2.041,.531,.35)
   sphere(.042,.038,.023,white,-.269,1.951,.526)
   sphere(.053,.019,.022,0x7f9ed2,.262,1.716,.528,.34)
-  return finish()
+  const body=finish(),arm=sleeve.finish()
+  // Hinge the right sleeve at the shoulder, retaining the rest pose of the original miniature.
+  arm.geometry.translate(-.406,-1.203,-.03)
+  arm.position.set(.406,1.203,.03)
+  body.add(arm)
+  return body
 }
 
 function paperDial(){
@@ -155,7 +162,7 @@ function shuttle(){
   add(new T.ConeGeometry(.19,.83,12),0xffb837,0,-.97,0,Math.PI)
   return finish()
 }
-export type DialState = {step:number;fold:number;alive:number[];focus:number;pick:number;exit:number;progress:number;angle:number;tilt:number}
+export type DialState = {step:number;fold:number;alive:number[];focus:number;pick:number;exit:number;progress:number;angle:number;tilt:number;wave?:number}
 export function buildRing(canvas:HTMLCanvasElement,context:WebGL2RenderingContext){
   const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
   const scene=new T.Scene(), rig=new T.Group()
@@ -219,8 +226,13 @@ export function buildRing(canvas:HTMLCanvasElement,context:WebGL2RenderingContex
       if(!person.visible)continue
       person.position.set(x+.58*t,.279+t*.99,z-.56*t)
       person.rotation.y=-x*.065
-      person.rotation.x=(-1+fold)*1.36
+      // Adjacent paper tabs catch one after the other as the wheel rises.
+      const opened=T.MathUtils.clamp((fold-.041*(id-1))/.754,0,1)
+      person.rotation.x=(-1+opened)*1.36
       person.rotation.z=departing?-t*.54:0
+      const tWave=state.wave??0
+      person.children[0].rotation.z=raised&&alive.length===1
+        ? Math.sin(Math.min(1,tWave*4,(1-tWave)*4)*Math.PI/2)*(1.79+.31*Math.sin(6*Math.PI*tWave)) : 0
       person.scale.setScalar((1-t*.98)*(focus===id ? .91 : .814))
     }
     renderer.render(scene,camera)

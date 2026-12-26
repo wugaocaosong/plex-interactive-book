@@ -11,7 +11,7 @@ import type {
 import { decorateAnnotations } from "./annotations";
 import { retainMathText, textSegments } from "./text-coordinates";
 import PaperStage from './paper/PaperStage.vue'
-import {paperFor} from './paper/leaves'
+import {paperKindsFor} from './paper/leaves'
 const props = defineProps<{
   page: BookPage;
   paused?: boolean;
@@ -271,7 +271,7 @@ defineExpose({ go, root, position, turnScreen });
       :data-section="item.id"
     >
       <header class="study-running-head"><b>✧ PLEX</b> 星际科考手册 <span>{{ item.group }}</span></header>
-      <PaperStage v-if="paperFor(item.id)" :kind="paperFor(item.id)!" study :paused="paused"
+      <PaperStage v-for="leaf in paperKindsFor(item.id)" :key="leaf" :kind="leaf" study :paused="paused"
         @zoom="emit('zoom',$event)" @read="readAfterPaper(item.id)" />
       <div v-html="item.html" />
     </article>

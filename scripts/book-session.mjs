@@ -55,8 +55,18 @@ export async function sessionAction(request,response,target,path,session) {
     if(!request.headers['content-type']?.startsWith('application/json')) return send(415,{message:'需要 JSON 表单'});
     let data='';for await(const chunk of request){data+=chunk;if(Buffer.byteLength(data)>8192)return send(413,{message:'表单过长'});}
     let form;try{form=JSON.parse(data);}catch{return send(400,{message:'表单格式错误'});}
+    // The local presentation uses a short login while the original identity owns the notes and reports.
+    const demoAlias = process.env.PLEX_DEMO_ID && target?.hostname === '127.0.0.1'
+      && request.socket.remoteAddress === '127.0.0.1'
+      && typeof form?.username === 'string' && form.username.trim().toLowerCase() === 'plex';
+    if (demoAlias) {
+      if (path !== '/__plex/login') return send(409,{message:'此名称已用于本机演示，请换一个用户名'});
+      form.username='GeniusPilot';
+    }
     const value=await upstream(target,path.endsWith('register')?'/auth/register':'/auth/login',{body:form});
     const user={id:value.id,username:value.username,real_name:value.real_name,role:value.role?.name||value.role};
+    if (demoAlias && (String(user.id)!==process.env.PLEX_DEMO_ID || user.username!=='GeniusPilot' || user.role!=='student'))
+      return send(403,{message:'本机演示账号配置不匹配'});
     if(!value.access_token||!value.refresh_token||!user.id)throw Error('账号服务未返回有效会话');
     for(const [id,entry] of sessions) if(entry.until<=Date.now())sessions.delete(id);
     if(session)sessions.delete(session.id);

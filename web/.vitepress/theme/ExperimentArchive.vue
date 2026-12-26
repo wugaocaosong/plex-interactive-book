@@ -1,166 +1,137 @@
 <script setup lang="ts">
-import { ref, reactive, nextTick, onBeforeUnmount } from 'vue'
-import { gsap } from 'gsap'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import {historyFor,type Entry} from './paper/coach'
+import {missionKind} from './paper/leaves'
 import { worlds, loadArchive } from './archive'
-import ArchiveMission from './ArchiveMission.vue'
 import ArchiveGlass from './ArchiveGlass.vue'
 import HandbookRobot from './HandbookRobot.vue'
 import './archive.css'
+import { missions, classics as mainIds } from './voyage/catalog'
+import MuseumVial from './MuseumVial.vue'
+import {getLearning} from './learning-store'
+import type {Result} from './voyage/timeline'
+import './observatory.css'
+import { account } from './plex-client'
+import { localLearningKey } from './learning-scope'
+const pins=ref([...mainIds])
+function readPins(){
+ if(typeof window==='undefined'||account()?.username!=='GeniusPilot')return
+ try{
+ const list=JSON.parse(localStorage.getItem(localLearningKey('voyage-pins'))||'null')
+ if(Array.isArray(list)&&list.length===4&&new Set(list).size===4&&list.every(i=>Number.isInteger(i)&&missions[i]))pins.value=list
+ }catch{}
+}
+readPins()
+if(typeof window!=='undefined')window.addEventListener('plex-voyage-pins',readPins)
 const training=ref(false)
-const props = defineProps<{ catalog: boolean; classics: { id: string; title: string; number: string }[] }>()
-defineEmits<{ paper: [id: string]; related: [index: number, step: number] }>()
-const data = reactive(loadArchive())
-const selected = ref(-1),
-  view = ref<'home' | 'log' | 'catalog' | 'world'>(props.catalog ? 'catalog' : 'home'),
-  opening = ref(false),
-  returning = ref(false)
-const root = ref<HTMLElement>(),
-  pose = ref('idle')
-let timeline: gsap.core.Timeline | undefined, timeout: number
-function guide() {
-  clearTimeout(timeout)
-  pose.value = 'answer'
-  timeout = window.setTimeout(() => (pose.value = 'idle'), 2500)
-}
-function finish() {
-  timeline?.progress(1, true).kill()
-  opening.value = false
-  returning.value = false
-  guide()
-}
-function home() {
-  timeline?.kill()
-  view.value = 'home'
-  selected.value = -1
-  returning.value = false
-  opening.value = false
-}
-function close() {
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) {
-    home()
-    return
+const props=defineProps<{ current:number; last?:number; catalog:boolean }>()
+const emit=defineEmits<{voyage:[id:number];extended:[id:number]}>()
+const data=loadArchive()
+const view=ref<'home'|'log'|'catalog'>(props.catalog?'catalog':'home')
+const records=ref<{id:number; events:Entry[]}[]>([])
+const exhibits=computed(()=>training.value?mainIds:pins.value)
+const completed=ref<number[]>([])
+const entering=ref<number>()
+const room=ref<HTMLDivElement>()
+let zoom:Animation|undefined
+async function enter(index:number,event:MouseEvent){
+  if(entering.value!==undefined)return
+  const id=exhibits.value[index],extended=training.value
+  const target=(event.currentTarget as HTMLElement).querySelector('.museum-vial')
+  if(target && room.value && !matchMedia('(prefers-reduced-motion: reduce)').matches && room.value.animate){
+    entering.value=index
+    const rect=target.getBoundingClientRect(),bounds=room.value.getBoundingClientRect()
+    const x=bounds.left+bounds.width/2-rect.left-rect.width/2
+    const y=bounds.top+bounds.height/2-rect.top-rect.height*.56
+    zoom=room.value.animate([
+      {transform:'scale(1)'},
+      {transform:'scale(1.7) translate('+x*.55+'px,'+y*.55+'px)',offset:.65},
+      {transform:'scale(3.6) translate('+x+'px,'+y+'px)',opacity:.13},
+    ],{duration:490,easing:'cubic-bezier(.54,.05,.58,.98)',fill:'forwards'})
+    try{await zoom.finished}catch{return}
+    zoom.cancel()
+    entering.value=undefined
   }
-  returning.value = true
-  timeline = gsap
-    .timeline({ onComplete: home })
-    .to(root.value!.querySelector('.ar-mission'), {
-      scale: 0.08,
-      opacity: 0,
-      rotation: -9,
-      duration: 0.6,
-      ease: 'power2.in',
-    })
+  if(extended)emit('extended',id)
+  else emit('voyage',id)
 }
-async function enter(n: number) {
-  selected.value = n
-  view.value = 'world'
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) {
-    guide()
-    return
-  }
-  opening.value = true
-  await nextTick()
-  if (!root.value || !opening.value) return
-  const query = gsap.utils.selector(root.value)
-  timeline = gsap
-    .timeline({ onComplete: finish, defaults: { ease: 'power2.out' } })
-    .from(query('.ar-vial'), { x: (n - 1.5) * innerWidth * 0.22, scale: 0.65, rotation: -12, duration: 0.42 })
-    .to(query('.ar-lid'), { y: '-80%', x: '36%', rotation: 42, opacity: 0, duration: 0.58 }, 0.38)
-    .from(query('.ar-sparks i'), { scale: 0, x: 0, y: 0, opacity: 0, stagger: 0.009, duration: 0.65 }, 0.44)
-    .to(query('.ar-vial'), { x: '-65vw', rotation: -40, opacity: 0, duration: 0.75 }, 0.79)
-    .from(
-      query('.ar-book article'),
-      { rotationY: (j: number) => (j ? 86 : -86), opacity: 0, duration: 0.8 },
-      0.8,
-    )
-    .from(query('.ar-ridge'), { rotationX: 88, scaleY: 0.05, opacity: 0, duration: 0.6 }, 1.18)
-    .from(query('.ar-stage'), { scale: 0.06, y: '54%', opacity: 0, rotationX: 58, duration: 0.95 }, 1)
-    .from(query('.ar-caption,.ar-mission footer'), { opacity: 0, y: 14, duration: 0.45 }, 1.85)
-    .to(query('.ar-intro'), { opacity: 0, duration: 0.46 }, 1.98)
+async function readRecords(){
+  const rows=await Promise.all(missions.map(async m=>{
+    const events=(await historyFor(m.section)).filter(e=>e.section===m.section&&(!e.kind||e.kind===missionKind(m.id)))
+    return {id:m.id,events:events.reverse()}
+  }))
+  records.value=rows.sort((a,b)=>(b.events[0]?.at||0)-(a.events[0]?.at||0))
+  const results=await getLearning<Result[]>('voyage-results',[])
+  completed.value=results.filter(result=>result.done).map(result=>result.chapter)
 }
-onBeforeUnmount(() => {
-  timeline?.kill()
-  clearTimeout(timeout)
-})
+onMounted(readRecords)
+function medal(id:number){
+  if(!missions[id].classic && completed.value.includes(id))return '已完成'
+  const steps=records.value.find(row=>row.id===id)?.events
+  if(steps?.some(e=>e.action==='solve'))return '已解题'
+  if(steps?.some(e=>e.action==='observe'))return '已观察'
+  return steps?.length?'已探索':''
+}
+function showLog(){view.value='log';void readRecords()}
+function home(){view.value='home';training.value=false}
+onBeforeUnmount(()=>{zoom?.cancel();window.removeEventListener('plex-voyage-pins',readPins)})
 </script>
 <template>
-  <div class="ar-root" ref="root" :style="{ '--accent': worlds[selected]?.color || '#73ffec' }">
+  <div ref="room" class="ar-root ar-museum" :class="{'ar-gallery':view==='home','ar-entering':entering!==undefined}" style="--accent:#eed397">
     <header class="ar-head">
       <strong v-if="view === 'home'"><em>✧</em> PLEX　实验舱</strong>
-      <button v-else @click="home">‹　档案馆</button>
-      <nav v-if="view !== 'world'">
-        <button v-if="view==='home'" @click="training=!training">{{training?'正文大实验':'拓展挑战'}}</button><button @click="view = 'log'">实验日志</button><button @click="view = 'catalog'">全部实验</button>
+      <button v-else @click="home">‹　收藏馆</button>
+      <nav>
+        <button v-if="view==='home'" @click="training=!training">{{training?'正文大实验':'拓展挑战'}}</button><button @click="showLog()">实验日志</button><button @click="view = 'catalog'">全部实验</button>
       </nav>
-      <span v-else>PLEX　/　0{{ selected + 1 }}</span>
     </header>
-    <nav v-if="view === 'home'" class="ar-display" aria-label="立体实验">
+    <section v-if="view==='home'" class="ar-inscription">
+      <h2>{{training?'远征挑战':'天文收藏馆'}}</h2>
+      <span>✦</span>
+    </section>
+    <nav v-if="view === 'home'" class="ar-display museum-line" aria-label="立体实验">
       <button
-        v-for="(w, n) in worlds"
-        :key="w.title"
+        v-for="(id, n) in exhibits"
+        :key="id"
         class="ar-bottle"
-        :aria-label="'立体实验 · ' + (training?w.title:classics[n].title)"
-        @click="training?enter(n):$emit('paper',classics[n].id)"
-        :style="{ '--accent': w.color, '--delay': -n + 's', '--tilt': [-4, 3.7, 5, -4][n] + 'deg' }"
+        :class="{approaching:entering===n}"
+        :aria-label="'立体实验 · ' + (training?missions[id].title:missions[id].label)"
+        :aria-describedby="'exhibit-'+id"
+        @click="enter(n,$event)"
       >
-        <span :class="['ar-flask', 'f' + n]"
-          ><i class="ar-medal" v-if="training && data[n].achieved === w.tasks.length">✦</i><u></u
-          ><i v-if="n === 2" class="ar-fly"></i><i v-if="n === 1" class="ar-wave"></i
-        ></span>
-        <b>0{{ n + 1 }}　{{ training?w.title:classics[n].title }}</b>
-        <small v-if="!training">进入正文大实验 ↗</small><small v-else>{{
-          data[n].achieved === w.tasks.length
-            ? '✦ 已收录'
-            : data[n].step
-              ? '继续探索 · ' + data[n].step + ' / ' + w.tasks.length
-              : ''
-        }}</small>
+        <MuseumVial :index="id"/>
+        <span class="museum-plate" :class="{earned:!training&&medal(id)}">
+          <strong>{{ (training?missions[id].title:missions[id].label).split(' · ')[0] }}</strong>
+          <span :id="'exhibit-'+id">{{ training?'进阶练习':medal(id)?'✦ '+medal(id):missions[id].folio }}　{{training?'挑战':'翻到正文'}} ↗</span>
+        </span>
       </button>
       <ArchiveGlass />
     </nav>
     <div v-else-if="view === 'catalog'" class="ar-catalog"><slot /></div>
     <section v-else-if="view === 'log'" class="ar-log">
       <h2>实验日志</h2>
-      <div v-for="(r, j) in data" :key="j">
-        <button @click="enter(j)">
-          {{ r.achieved === worlds[j].tasks.length ? '✦' : '◇' }} {{ worlds[j].title }}　{{ r.achieved }} /
-          {{ worlds[j].tasks.length }} ↗
-        </button>
-        <span
-          >{{ r.updates ? new Date(r.updates).toLocaleString() : '尚未探索' }}
-          {{ r.runs ? ' · Python 运行 ' + r.runs + ' 次' : '' }}</span
-        >
-        <details v-if="r.entries.length">
-          <summary>{{ r.entries[0] }}</summary>
-          <div v-for="(e, k) in r.entries.slice(1)" :key="k">{{ e }}</div>
+      <div v-for="row in records" :key="row.id">
+        <button @click="$emit('voyage',row.id)">{{missions[row.id].folio}}　{{missions[row.id].label}} ↗</button>
+        <span v-if="!row.events.length">尚无本章实验记录</span>
+        <details v-else><summary>{{new Date(row.events[0].at).toLocaleString()}}　{{row.events[0].text}}</summary>
+         <p v-for="(e,k) in row.events.slice(1)" :key="k">{{new Date(e.at).toLocaleString()}}　{{e.text}}</p>
         </details>
       </div>
+      <details v-if="data.some(r=>r.entries.length)" class="ar-legacy">
+        <summary>查看旧版实验记录</summary>
+        <template v-for="(r,j) in data" :key="j">
+         <details v-if="r.entries.length"><summary>{{worlds[j].title}}</summary>
+           <p v-for="(e,k) in r.entries" :key="k">{{e}}</p>
+         </details>
+        </template>
+      </details>
     </section>
-    <template v-else>
-      <ArchiveMission
-        :inert="opening || returning"
-        :index="selected"
-        :record="data[selected]"
-        @paper="$emit('paper', classics[selected].id)"
-        @related="$emit('related', selected, data[selected].step)"
-        @home="close"
-        @guide="guide"
-      />
-      <div v-if="opening || returning" class="ar-intro">
-        <div class="ar-vial">
-          <i :class="['ar-flask', 'f' + selected]"></i><i :class="['ar-lid', 'ar-flask', 'f' + selected]"></i>
-        </div>
-        <div class="ar-sparks">
-          <i
-            v-for="n in 46"
-            :key="n"
-            :style="{ transform: 'translate(' + Math.sin(n) * 30 + 'vw,' + Math.cos(n * 4) * 30 + 'vh)' }"
-          ></i>
-        </div>
-        <strong>{{ worlds[selected].title }}</strong>
-        <span>{{ returning ? '星章已点亮' : worlds[selected].story }}</span>
-        <button @click="returning ? home() : finish()">跳过</button>
-      </div>
-    </template>
-    <div v-if="view === 'home' || view === 'world'" class="ar-guide"><HandbookRobot :state="pose" /></div>
+    <nav v-if="view==='home'&&!training" class="vx-rail" aria-label="远征快捷入口">
+      <button @click="$emit('voyage',current)">✧　{{missions[current].folio}} · {{missions[current].label}}</button>
+      <button @click="view='catalog'">全书星图　{{missions.length}} 个实验</button>
+      <button v-if="last!=null&&missions[last]" @click="$emit('voyage',last)">继续 · {{missions[last].label}}</button>
+      <button @click="$emit('voyage',16)">最后的远征　↗</button>
+    </nav>
+    <div v-if="view === 'home'" class="ar-guide"><HandbookRobot state="idle" /></div>
   </div>
 </template>

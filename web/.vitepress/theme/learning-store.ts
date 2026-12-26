@@ -1,3 +1,4 @@
+import {validRecord} from './voyage/timeline'
 import {upgradeProgress} from './lesson-state';
 import {upgradeBoard,validBoardDocument} from './blackboard-model';
 import type { ReaderPreferences } from "./types";
@@ -249,6 +250,7 @@ export function validateBackup(value: unknown): Backup {
     )
       throw Error("备份记录格式错误");
     const value = record.value as Record<string, unknown> | null;
+    if(!validRecord(record.id,record.value))throw Error('实验记录格式错误');
     if(record.id.startsWith('code-history:')){
       const rows=record.value as any;const states=['running','done','error','stopped','timeout'];
       if(!Array.isArray(rows)||rows.length>50||new Set(rows.map((r:any)=>r?.id)).size!==rows.length||rows.some((r:any)=>!r||typeof r.id!=='string'||typeof r.reference!=='string'||typeof r.file!=='string'||typeof r.language!=='string'||typeof r.version!=='string'||typeof r.code!=='string'||r.code.length>200000||typeof r.stdin!=='string'||typeof r.output!=='string'||r.output.length>200000||!states.includes(r.state)||!['run','test'].includes(r.kind)||!Number.isFinite(Date.parse(r.at))||!Array.isArray(r.diagnostics)||!Array.isArray(r.results)))throw Error('代码历史格式错误');

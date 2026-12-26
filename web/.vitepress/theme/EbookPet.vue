@@ -2,6 +2,7 @@
 import {ref,computed,onMounted,onBeforeUnmount,nextTick,watch} from 'vue';
 import {Settings2,Maximize2,EyeOff,RotateCcw} from 'lucide-vue-next';
 import ChatOptions from './ChatOptions.vue'
+import {setLabProfile} from './voyage/profile'
 import {personalChat,loadPicture,type Profile} from './personal-chat'
 import {usePetMotion} from './pet-motion'
 import {petHost} from './pet-host';
@@ -134,6 +135,7 @@ watch(messages,v=>{
 const preferenceKey=()=> 'plex-voice-'+account()?.id
 onMounted(()=>{try{const v=JSON.parse(localStorage.getItem(preferenceKey())||'null');if(v&&['Yaoyao','Kangkang','silent'].includes(v.voice)&&v.speed>=.85&&v.speed<=1.25){profile.value.voice=v.voice;profile.value.speed=v.speed;profile.value.read=!!v.read}}catch{}})
 function applyProfile(p:Profile){
+ setLabProfile(p)
  const old=profile.value
  if(old.custom!==p.custom||old.url!==p.url||old.model!==p.model||old.key!==p.key){
   cancel();conversation=undefined;lastTurn=undefined;messages.value=[];readingMaterial.value=null;error.value=''

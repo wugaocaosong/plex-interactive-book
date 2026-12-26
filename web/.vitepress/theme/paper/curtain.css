@@ -1,0 +1,56 @@
+.meridian{position:fixed;inset:0;display:grid;place-items:center;z-index:29120;overflow:hidden;perspective:1600px;background:#061838 url('./midnight.webp') center/cover no-repeat;color:#fff0c8;isolation:isolate;outline:none;font-family:var(--serif);animation:night-in .19s both}
+.meridian .meridian-skip{position:absolute;right:3%;bottom:4%;display:flex;padding:9px 15px;background:#051834bc;border-color:#e7ca8b8a;color:#fff1d4;font-size:14px;z-index:5}
+.star-breath{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 47%,#25538c55,transparent 63%);z-index:-1}
+.astrolabe{position:absolute;width:min(78vmin,740px);aspect-ratio:1;filter:drop-shadow(0 15px 17px #0008);animation:astrolabe-in .98s both}
+.astrolabe svg{width:100%;overflow:visible}
+.dial-wheel{animation:wheel-steer 1.15s cubic-bezier(.16,.72,.28,1) both}
+.dial-orbit{filter:drop-shadow(0 0 5px #ffb94d);animation:orbit-through 1.16s ease-out both}
+.transit{position:relative;display:grid;justify-items:center;font-size:clamp(24px,5.5vmin,72px);animation:transit-plate .95s both}
+.transit small{position:absolute;top:calc(100% + 1em);font-weight:600;font-size:.38em;letter-spacing:.4em;margin-left:.4em}
+.transit strong{display:block;background:linear-gradient(#fff8dd,#f4dca8);color:#0b2544;border:4px double #95571e;outline:2px solid #fbd490;box-shadow:0 7px 0 #774315,0 11px 20px #0009;line-height:1.45;letter-spacing:.055em;padding:.03em .68em .14em;border-radius:15% / 50%}
+.orbits{position:absolute;width:min(96vw,98vh);aspect-ratio:1;border:1px solid #f6d39165;border-radius:100%;outline:1px solid #f7cd794f;outline-offset:8px;animation:orbit-through 7s both}
+.orbits i{position:absolute;inset:12%;border:1px solid #ffda8996;border-radius:50%;transform:rotate(35deg) scaleY(.44)}
+.orbits i+ i{transform:rotate(-35deg) scaleY(.44)}
+.codex-object{z-index:2;width:min(37vw,41vh);aspect-ratio:7/10;transform-style:preserve-3d;position:relative;animation:open-codex 2.8s both;filter:none}
+.codex-back,.codex-lid,.codex-leaf{position:absolute;inset:0;border-radius:2px 8px 8px 2px;transform-origin:0 50%;background:#f6e3be;box-shadow:1px 1px 1px #8a6947,0 2px 3px #120d0b42;overflow:hidden}
+.codex-back{box-shadow:4px 6px #ceb080,7px 11px #f4d494,9px 13px #1c3051,14px 28px 39px #0008}
+.codex-lid{animation:turn-cover .92s 1.2s cubic-bezier(.6,.04,.23,.97) forwards;transform:translateZ(8px);background:#102949}
+.codex-lid:after{content:'';position:absolute;inset:0;background:linear-gradient(95deg,#0005,transparent 7%,#ffebae20 42%,transparent 59%);border:1px solid #ffdba44d}
+.codex-leaf,.codex-lid{overflow:visible;transform-style:preserve-3d}
+.codex-lid img,.codex-lid:after,.codex-leaf>div{backface-visibility:hidden;border-radius:inherit}
+.codex-leaf>div{position:absolute;inset:0;overflow:hidden}
+.codex-leaf .verso,.codex-lid .verso{position:absolute;inset:0;backface-visibility:hidden;transform:rotateY(180deg);border-radius:inherit;overflow:hidden;background:#f8e8cd}
+.codex-leaf .verso img{transform:none}
+.codex-lid .verso{background:radial-gradient(ellipse at 45% 40%,#153e66,#071830);box-shadow:inset 0 0 0 4px #a67540,inset 0 0 0 12px #0c2443,inset 0 0 0 13px #ebce84;display:grid;place-items:center;color:#e4c485;font:normal 10vmin Georgia}
+.codex-lid img,.codex-leaf img{width:100%;height:100%;object-fit:cover;display:block}
+.codex-leaf{--z:calc(1px + var(--i)*1.3px);transform:translateZ(var(--z));animation:turn-leaf .68s calc(1.64s + (4 - var(--i))*.13s) ease-in-out forwards}
+.codex-leaf img{width:200%;max-width:none;object-fit:fill;object-position:left;transform:translateX(-50%)}
+.overture-text{position:absolute;bottom:9%;font-size:clamp(19px,3vmin,42px);text-shadow:0 4px 16px #061836,0 0 10px #000;font-weight:700;letter-spacing:.42em;animation:prologue 2s both}
+.cue-closing .codex-object{animation:close-codex 3.9s both}
+.cue-closing .codex-lid{animation:turn-cover .92s 1.8s reverse both}
+.cue-closing .codex-leaf{animation:turn-leaf .8s calc(.19s + var(--i)*.29s) reverse both}
+.constellation{position:relative;display:grid;justify-items:center;translate:0 -9%;font-size:min(15.5vw,22dvh);line-height:1.05}
+.constellation svg{width:100%;height:auto;overflow:visible}
+.constellation polyline{stroke-dasharray:1;animation:skyline 1.48s ease-in-out both;filter:drop-shadow(0 0 5px #ffd88f)}
+.constellation path{transform-origin:center;transform-box:fill-box;animation:star-kiss .7s calc(.28s * var(--i)) both;filter:drop-shadow(0 0 8px #ffd277) drop-shadow(0 0 16px #ffbd55)}
+.end-type{font:italic 700 1em/1.08 Georgia,'Times New Roman',serif;letter-spacing:-.035em;background:linear-gradient(#fff4ce 24%,#f4d290 69%,#b47c39 93%);color:transparent;background-clip:text;filter:drop-shadow(0 4px 0 #754119) drop-shadow(0 12px 20px #020919);animation:title-in 1.42s .64s both}
+.end-type b{font:normal .77em Georgia;vertical-align:.08em;margin-right:.08em}
+.constellation p{font-size:clamp(17px,.19em,52px);font-weight:600;letter-spacing:.32em;margin:.45em 0 0 .32em;animation:title-in 1.22s 1.3s both}
+.constellation .finale-e{position:absolute;width:23%;height:48%;left:100%;top:34%;animation:arrival .96s 1.68s both;filter:drop-shadow(0 5px 10px #0005)}
+@media(max-aspect-ratio:1/1){.constellation .finale-e{left:39%;top:116%;height:56%}.meridian{background-size:auto 100%}.overture-text{bottom:23%}}
+@keyframes night-in{from{opacity:0}}
+@keyframes orbit-through{from{transform:rotate(-148deg)}to{transform:rotate(-21deg)}}
+@keyframes wheel-steer{from{transform:rotate(110deg)}}
+
+@keyframes astrolabe-in{0%{scale:.62;opacity:0}28%,78%{scale:1;opacity:1}100%{scale:1.075;opacity:1}}
+@keyframes transit-plate{0%,10%{opacity:0;translate:0 20px}32%,80%{opacity:1;translate:0 0}100%{opacity:1;scale:1.05}}
+@keyframes open-codex{0%{transform:translateY(37%) rotateX(58deg) rotateZ(-21deg) scale(.68)}35%{opacity:1;transform:rotateX(12deg) rotateZ(-9deg)}74%{opacity:1;transform:translateX(50%) rotateX(20deg)}100%{transform:translateX(50%) rotateX(5deg) scale(2.4);opacity:.15}}
+@keyframes close-codex{0%{transform:translateX(50%) rotateX(18deg) scale(1.52)}45%{transform:translateX(50%) rotateX(10deg)}72%,89%{opacity:1;transform:rotateX(17deg) rotateZ(-9deg)}100%{transform:rotateX(17deg) rotateZ(-9deg) scale(.69);opacity:0}}
+@keyframes turn-cover{from{transform:translateZ(8px)}to{transform:translateZ(8px) rotateY(-178deg)}}
+@keyframes turn-leaf{from{transform:translateZ(var(--z))}to{transform:translateZ(calc(8px - var(--z))) rotateY(-172deg)}}
+@keyframes prologue{0%,100%{opacity:0}30%,67%{opacity:1}}
+@keyframes skyline{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes star-kiss{0%{scale:0}60%{scale:1.65}}
+@keyframes title-in{from{opacity:0;translate:0 18%;filter:blur(8px)}}
+@keyframes arrival{0%{opacity:0;translate:55% 30%;rotate:18deg}60%{rotate:-8deg}}
+@media(prefers-reduced-motion:reduce){.meridian,.meridian *{animation:none!important}}

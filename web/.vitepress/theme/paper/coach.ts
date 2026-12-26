@@ -1,25 +1,26 @@
+import {routes} from '../voyage/routes'
 import {getLearning, updateLearning} from '../learning-store'
 import {chapters,expeditions,names,type PaperKind,paperFor} from './leaves'
 import {lessons} from './lessons'
 import {questions} from './questions'
 
 export type Action='try'|'retry'|'solve'|'observe'|'hint'
-export interface Entry {action:Action; text:string; at:number; section:string; cue?:string}
-export const sectionFor=(kind:PaperKind)=>Object.entries({...chapters,...expeditions}).find(([,k])=>k===kind)![0]
+export interface Entry {kind?:PaperKind; action:Action; text:string; at:number; section:string; cue?:string}
+export const sectionFor=(kind:PaperKind)=>kind.startsWith('voyage-')?routes[Number(kind.slice(7))][0]:Object.entries({...chapters,...expeditions}).find(([,k])=>k===kind)![0]
 export const chapterOf=(id:string)=>id.startsWith('unit/')?id.split('/').slice(0,2).join('/'):id.split('/')[0]
 export const titleFor=(id:string)=>names[paperFor(id)!]
 const key=(id:string)=>'coach:v1:'+chapterOf(id)
 const clean=(list:Entry[])=>Array.isArray(list)?list.filter(r=>r&&typeof r.section==='string'&&typeof r.text==='string'&&typeof r.at==='number'&&['try','retry','solve','observe','hint'].includes(r.action)).slice(-60):[]
 let writes=Promise.resolve()
-export function track(section:string,action:Action,text:string,cue?:string){
-  const entry:Entry={section,action,text,at:Date.now(),cue}
+export function track(section:string,action:Action,text:string,cue?:string,kind?:PaperKind){
+  const entry:Entry={section,kind,action,text,at:Date.now(),cue}
   writes=writes.then(async()=>{
     await updateLearning<Entry[]>(key(section),[],old=>[...clean(old).slice(-59),entry])
   }).catch(()=>{ /* learning-store reports failed writes to the reader */ })
   window.dispatchEvent(new CustomEvent('plex-coach-step',{detail:entry}))
 }
 export function logStep(kind:PaperKind,action:Action,text:string,cue?:string){
-  track(sectionFor(kind),action,text,cue)
+  track(sectionFor(kind),action,text,cue,kind)
 }
 export async function historyFor(section:string){
   await writes

@@ -5,10 +5,34 @@ import { ChevronLeft, RotateCcw, Play, Pause } from 'lucide-vue-next'
 import { crew, ringAt, restoreRing, total } from './ring-state'
 import { buildRing, position } from './ring-model'
 import { localLearningKey } from '../learning-scope'
+import Chronograph from '../voyage/Chronograph.vue'
+import {ringFrames, type ReplayTrack} from '../voyage/chronicle'
 const props=defineProps<{unfold:number;paused:boolean}>()
 const emit=defineEmits<{sound:[kind:'tick'|'move'|'success']}>()
 const key=localLearningKey('paper:ring:v1')
 const step=ref(0),pick=ref(0),playing=ref(false),message=ref('')
+const reel=ref<ReplayTrack>(), previous=ref<ReplayTrack>()
+let checkpoint:{step:number;pick:number;message:string}|undefined
+function scrub(n:number){
+  step.value=n;pick.value=0;message.value='';exit=0
+  targetAngle=fromAngle=angle=(active.value.focus-1)*radians
+  draw()
+}
+function closeClock(){
+  if(!checkpoint)return
+  const c=checkpoint;checkpoint=undefined;reel.value=undefined
+  scrub(c.step);pick.value=c.pick;message.value=c.message;draw()
+}
+function toggleClock(){
+  if(checkpoint){closeClock();return}
+  if(props.paused)return
+  stop()
+  if(!step.value&&!previous.value){message.value='先报一次数，再打开时间机器。';return}
+  checkpoint={step:step.value,pick:pick.value,message:message.value}
+  reel.value=step.value?ringFrames(step.value):previous.value
+  scrub(reel.value!.cursor)
+}
+defineExpose({toggleClock})
 const canvas=ref<HTMLCanvasElement>()
 const active=computed(()=>ringAt(step.value))
 const three=ref(false), tilt=ref(0)
@@ -34,6 +58,7 @@ const hint=computed(()=>{
   return '第 '+current+' 轮　·　还剩 '+active.value.alive.length+' 人'
 })
 function save(){
+  if(checkpoint)return
   try{localStorage.setItem(key,JSON.stringify({step:step.value,pick:pick.value}))}catch{/* optional */}
 }
 function stop(){playing.value=false;window.clearTimeout(timer)}
@@ -42,18 +67,27 @@ function schedule(){
   if(playing.value && !props.paused)timer=window.setTimeout(()=>advance(true),step.value%3===0?1210:755)
 }
 function predict(id:number){
-  if(active.value.finished)return
+  if(checkpoint||active.value.finished)return
   stop();pick.value=pick.value===id?0:id
   message.value='';emit('sound','tick');save();draw()
 }
 function change(n:number){
+  if(checkpoint)return
   const prev=step.value
+  if(n===0&&prev)previous.value=ringFrames(prev)
   const old=active.value
   step.value=n
   const after=active.value
   exit=n>prev && n%3===0?after.last:0
   message.value=''
   if(exit)logStep('ring',pick.value?(pick.value===exit?'solve':'retry'):'observe',(pick.value?'预测 '+pick.value+' 号，':'')+'第 '+n/3+' 轮 '+exit+' 号登艇')
+  if(exit)window.dispatchEvent(new CustomEvent('plex-live-step',{detail:{
+    id:4,challenge:false,proactive:true,step:{
+      state:{...after,count:n},
+      outcome:after.finished||pick.value===exit?'success':pick.value?'mistake':'progress',
+      text:(pick.value?'预测 '+pick.value+' 号，':'')+'第 '+n/3+' 轮 '+exit+' 号登艇'
+    }
+  }}))
   if(exit && pick.value){
     message.value=(pick.value===exit?'猜对了，':'这轮是 ')+exit+' 号登艇。'
     pick.value=0
@@ -89,16 +123,17 @@ function draw(){
   const q=motion?Math.min(1,elapsed/390):1
   angle=fromAngle+(targetAngle-fromAngle)*(1-(1-q)**3)
   const s=active.value
+  const wave=motion&&s.finished&&exit?Math.max(0,Math.min(1,(elapsed-510)/1500)):1
   model.render({step:step.value,fold:props.unfold,alive:s.alive,focus:s.focus,pick:pick.value,
-    exit,progress:p,angle,tilt:tilt.value})
-  if(q<1 || (exit&&p<1))frame=requestAnimationFrame(draw)
+    exit,progress:p,angle,tilt:tilt.value,wave})
+  if(q<1 || (exit&&p<1)||wave<1)frame=requestAnimationFrame(draw)
 }
 function track(e:PointerEvent){
   if(!model||props.paused||reduced()||e.pointerType!=='mouse')return
   const r=(e.currentTarget as HTMLElement).getBoundingClientRect()
   tilt.value=(e.clientX-r.left)*2/r.width-1
 }
-watch(()=>props.paused,paused=>{if(paused)stop()})
+watch(()=>props.paused,paused=>{if(paused){stop();closeClock()}})
 watch(()=>props.unfold,()=>{if(model) draw()})
 watch(tilt,()=>{if(model){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}})
 function fallback(){
@@ -136,12 +171,22 @@ onBeforeUnmount(()=>{stop();fallback()})
         </svg><span>{{active.finished?'✦':step%3 || (step?3:'')}}</span>
       </div>
     </div>
-    <div class="ring-model" :class="{flat:!three}">
+    <div class="ring-model" :inert="!!reel" :class="{flat:!three,'ring-last':active.finished}">
       <div class="ring-shadow"></div>
       <canvas ref="canvas" @webglcontextlost="fallback" aria-hidden="true"/>
       <div v-if="!three" class="ring-print" aria-hidden="true">
         <div class="ring-compass"><i :style="{transform:'rotate('+((active.focus-1)*360/7)+'deg)'}"></i></div>
       </div>
+      <template v-if="active.finished">
+        <svg class="ring-voyage" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"
+          :style="{'--winner-x':position(active.next).left,'--winner-y':position(active.next).top}">
+          <polyline :points="active.gone.concat(active.next).map(id=>[parseFloat(position(id).left),parseFloat(position(id).top)].join(',')).join(' ')" pathLength="1" fill="none" stroke="#ffde88" stroke-width=".34"/>
+          <g v-for="(id,i) in active.gone" :key="id" :transform="'translate('+parseFloat(position(id).left)+' '+parseFloat(position(id).top)+')'">
+            <path d="M-2 0L-.42 -.58L0 -3L.42 -.58L2 0L.42 .58L0 3L-.42 .58Z" fill="#ffe9a9" stroke="#ac6416" stroke-width=".14" :style="{'--star':(470+i*132)+'ms'}"/>
+          </g>
+        </svg>
+        <div class="ring-light" :style="position(active.next)" aria-hidden="true"></div>
+      </template>
       <button v-for="id of active.alive" :key="id" type="button" :data-astronaut="id"
         class="ring-person" :class="{current:active.focus===id}" :style="position(id)" :aria-pressed="pick===id"
         :disabled="active.finished" :aria-label="active.finished?'留下的 '+id+' 号':'预测 '+id+' 号登艇'" @click="predict(id)">
@@ -156,7 +201,8 @@ onBeforeUnmount(()=>{stop();fallback()})
         <span>{{id}}</span>
       </button>
     </div>
-    <footer class="ring-footer">
+    <Chronograph v-if="reel" :track="reel" :previous="previous!==reel?previous:undefined" @seek="scrub($event.state.count)" @close="closeClock"/>
+    <footer v-else class="ring-footer">
       <div class="ring-outcome" role="status"><strong>{{question}}</strong><small>{{hint}}</small></div>
       <div class="ring-buttons">
         <button type="button" data-ring="back" :disabled="!step" aria-label="上一步" title="上一步" @click="stop();change(step-1)"><ChevronLeft :size="18"/></button>

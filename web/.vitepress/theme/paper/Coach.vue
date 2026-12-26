@@ -2,6 +2,7 @@
 import './coach.css'
 import {computed,ref,watch,nextTick,onMounted,onBeforeUnmount} from 'vue'
 import {getLearning,putLearning} from '../learning-store'
+import {exitProjection,projection} from './projection'
 import {petHost} from '../pet-host'
 import {localLearningKey} from '../learning-scope'
 import type {AnnotationRecord,BookSection,ReadingLocator} from '../types'
@@ -72,6 +73,7 @@ function offer(entry:Entry,reason=''){
 function step(e:Event){
  const entry=(e as CustomEvent<Entry>).detail
  arm()
+ if(entry.kind && ['voyage-6','voyage-7','voyage-13','voyage-14','ring'].includes(entry.kind)){dismiss();return}
  const count=entry.action==='retry'?(misses.get(entry.section)||0)+1:0
  misses.set(entry.section,count)
  const guide=guideFor(entry.section,entry)
@@ -150,6 +152,7 @@ async function toggle(){
   catch{status.value='设置未能保存，请重试。'}
 }
 function discuss(){
+  if(projection.chapter>=0)exitProjection()
   const context='我正在学习《'+label.value+'》。'+(current.value?'刚刚的操作是「'+current.value.text+'」。':'')
   const request=context+question.value+' 请结合我的操作，先提示我下一步该怎样想。'
   close()

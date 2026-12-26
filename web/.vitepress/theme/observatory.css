@@ -1,0 +1,110 @@
+.reader .ar-root.ar-museum{
+ min-height:0;background:#04142b url(./observatory.webp) center/100% 100% no-repeat;
+ color:#fff3d7;text-shadow:0 2px 5px #110500;--museum-w:min(86vw,161dvh)
+}
+.reader .ar-museum:not(.ar-gallery):before{
+ content:"";position:absolute;inset:0;background:#001327ae;backdrop-filter:blur(5px)
+}
+.reader .ar-museum .ar-head{
+ font-size:clamp(14px,1.1vw,20px);font-family:var(--atlas-serif,serif);font-weight:600;
+ top:0;left:0;right:0;padding:0 68px 0 3vw;height:clamp(58px,9vh,87px);
+ background:linear-gradient(#031021fa 10%,#031021bf 55%,transparent);text-shadow:0 1px 3px #031021
+}
+.reader .ar-museum .ar-head strong{font:italic bold clamp(16px,1.55vw,27px)/1 var(--atlas-serif,serif)}
+.reader .ar-museum .ar-head button{color:#ffefce;text-shadow:0 0 4px #000,0 0 8px #000}
+.reader .ar-museum .ar-head button:hover{color:#ffcb70}
+.reader .ar-inscription{position:absolute;top:12%;left:50%;transform:translateX(-50%);text-align:center}
+.reader .ar-inscription h2{margin:0;color:#ffe7b1;font:700 clamp(28px,min(3.4vw,5.7vh),70px)/1.25 var(--atlas-serif,serif);letter-spacing:.16em;text-indent:.16em}
+.ar-inscription span{display:flex;align-items:center;justify-content:center;gap:.5em;color:#ffc772;font-size:min(2.5vh,23px)}
+.ar-inscription span:before,.ar-inscription span:after{content:"";height:1px;width:44%;background:linear-gradient(to right,transparent,#edc179)}
+.ar-inscription span:after{rotate:180deg}
+.reader .ar-root.ar-gallery .museum-line.ar-display{
+ width:var(--museum-w);height:calc(var(--museum-w) / 3);aspect-ratio:auto;max-height:none;
+ top:auto;bottom:24.4%;transform:translateX(-50%);grid-template-rows:100%;grid-template-columns:repeat(4,25%);gap:0
+}
+.reader .ar-museum .ar-bottle{
+ display:block;min-width:0;height:100%;width:100%;position:relative;
+ transition:opacity .3s,transform .35s;perspective:980px
+}
+.reader .ar-museum .ar-bottle:before{content:none}
+.reader .ar-museum .ar-bottle:is(:hover,:focus-visible){outline-color:#ffe5a8}
+.reader .ar-museum .ar-bottle .museum-vial{transition:transform .44s cubic-bezier(.2,.7,.3,1),filter .4s;transform-origin:50% 88%}
+.reader .ar-museum .ar-bottle:is(:hover,:focus-visible,.approaching) .museum-vial{transform:scale(1.06) translateY(-1.8%)}
+.reader .ar-museum .ar-bottle .museum-plate{
+ position:absolute;left:5%;width:90%;top:calc(100% + 2.4dvh);height:12dvh;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ font:600 clamp(12px,min(1.6vw,3dvh),32px)/1.5 var(--atlas-serif,serif);
+ color:#351d0f;text-shadow:0 1px #ffeabd80;
+ background:linear-gradient(106deg,#a86a33,#f9d593 22%,#dab075 52%,#fce4ac 72%,#b77d48);
+ border:2px solid #46230d;border-radius:6px;
+ box-shadow:0 0 0 1px #e6b574,0 5px 8px #180805a6,inset 0 0 0 1px #ffefb8,inset 0 0 0 4px #825427;
+ transition:filter .3s
+}
+.museum-plate strong{font-weight:800}
+.museum-plate span{font-size:clamp(12px,.71em,19px);display:block}
+.museum-plate:before,.museum-plate:after{
+ content:"";position:absolute;left:4%;top:45%;width:clamp(4px,.5vw,9px);aspect-ratio:1;
+ border-radius:50%;background:radial-gradient(circle at 40% 30%,#fff8db,#b18342 44%,#391507 75%);box-shadow:0 1px 2px #460d04
+}
+.museum-plate:after{left:auto;right:4%}
+.reader .ar-museum .ar-bottle .museum-plate.earned{
+ color:#fff1c7;text-shadow:0 2px #080709;background:linear-gradient(105deg,#14264b,#25497c 54%,#12244c)
+}
+.ar-museum .ar-bottle:is(:hover,:focus-visible) .museum-plate{filter:brightness(1.17)}
+.reader .ar-museum .vx-rail{bottom:.8dvh;left:3%;right:3%;gap:1.5vw}
+.reader .ar-root.ar-museum .vx-rail button{
+ color:#ffe4b4;background:#22140890;border:1px solid #cc97557d;border-radius:4px;
+ font:600 clamp(12px,1.06vw,20px)/1.4 var(--atlas-serif,serif);padding:.27em .75em
+}
+.reader .ar-root.ar-museum .vx-rail button:hover{background:#f4cc88;color:#2d170b}
+.reader .ar-root.ar-museum .ar-guide{width:min(8%,12vh);right:1%;bottom:2%}
+.ar-museum.ar-entering{pointer-events:none}
+.ar-museum.ar-entering .ar-bottle:not(.approaching){opacity:.19}
+.ar-museum.ar-entering :is(.ar-head,.museum-plate,.ar-guide,.vx-rail,.ar-inscription,.ar-glass){visibility:hidden}
+.ar-gallery .ar-glass{z-index:1}
+@media(min-aspect-ratio:21/10){
+ .reader .ar-museum .ar-head{font-size:14px}
+ .reader .ar-root.ar-museum .vx-rail button{font-size:12px;padding:.2em .55em}
+}
+@media(max-width:740px),(max-aspect-ratio:11/10){
+ .reader .ar-museum .ar-head{height:50px;font-size:13px;left:0;right:0;padding:0 55px 0 12px}
+ .reader .ar-museum .ar-head nav{position:static;gap:12px}
+ .reader .ar-museum .ar-head strong{font-size:13px}
+ .reader .ar-museum .ar-head button{padding:0;font-size:12px;white-space:nowrap}
+ .reader .ar-root.ar-museum .ar-guide,.reader .ar-museum .ar-glass{display:none}
+}
+@media(max-aspect-ratio:11/10){
+ .reader .ar-root.ar-museum{--museum-w:min(91vw,44dvh);background-size:auto 100%}
+ .reader .ar-inscription{top:7%}
+ .reader .ar-inscription h2{font-size:clamp(20px,3.25vh,38px)}
+ .ar-inscription span{display:none}
+ .reader .ar-root.ar-gallery .museum-line.ar-display{
+   top:13%;width:var(--museum-w);height:73%;grid-template-columns:repeat(2,50%);grid-template-rows:40% 40%;row-gap:10%;
+   bottom:auto;max-height:none
+ }
+ .reader .ar-museum .ar-bottle .museum-plate{top:99%;height:23%;font-size:clamp(12px,min(4vw,2.3vh),21px);line-height:1.3}
+ .reader .ar-museum .ar-bottle .museum-plate span{font-size:clamp(10px,min(3vw,1.68vh),15px)}
+ .reader .ar-museum .ar-bottle .museum-vial{height:auto;width:min(100%,21.8dvh);position:absolute;bottom:0;left:50%;translate:-50%}
+ .reader .ar-root.ar-museum .vx-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;bottom:1%;background:none;left:2%;right:2%;padding:0}
+ .reader .ar-root.ar-museum .vx-rail button{font-size:clamp(11px,min(3vw,2vh),16px);min-height:4.6vh;padding:3px;max-width:none;background:#190d07bb;white-space:normal;text-wrap:balance}
+ .reader .ar-root.ar-museum .vx-rail button:last-child:nth-child(odd){grid-column:1/-1}
+ .reader .ar-museum .museum-line:before,.reader .ar-museum .museum-line:after{
+   pointer-events:none;content:"";position:absolute;left:50%;translate:-50%;width:100vw;height:14%;
+   background:url(./observatory.webp) center bottom/100% 320%;top:36%;z-index:-1
+ }
+ .reader .ar-museum .museum-line:after{top:86%}
+}
+@media(max-height:540px){
+ .ar-inscription,.reader .ar-museum .ar-head strong{display:none}
+ .reader .ar-museum .ar-head nav{gap:15px}
+ .reader .ar-museum .ar-head button{font-size:12px}
+ .reader .ar-root.ar-museum .vx-rail{bottom:.5%;background:none;gap:4px;padding:0}
+ .reader .ar-root.ar-museum .vx-rail button{font-size:10px;padding:1px 4px}
+ .reader .ar-museum .ar-bottle .museum-plate{font-size:12px;height:13dvh;top:102%;line-height:1.22}
+ .reader .ar-museum .ar-bottle .museum-plate span{font-size:10px}
+ .reader .ar-museum .ar-catalog,.reader .ar-museum .ar-log{top:54px}
+}
+@media(max-width:385px){.reader .ar-museum .ar-head strong{display:none}}
+@media(prefers-reduced-motion:reduce){
+ .reader .ar-museum .ar-bottle:is(:hover,:focus-visible,.approaching) .museum-vial{transform:none}
+}

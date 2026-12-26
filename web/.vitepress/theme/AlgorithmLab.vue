@@ -252,7 +252,7 @@ onBeforeUnmount(() => {
               refY="3"
               orient="auto"
             >
-              <path d="M0,0 L0,6 L7,3 z" fill="#91baaa" />
+              <path d="M0,0 L0,6 L7,3 z" fill="#93632b" />
             </marker>
           </defs>
           <line
@@ -262,7 +262,7 @@ onBeforeUnmount(() => {
             :y1="point(edge[0]).y"
             :x2="point(edge[1]).x"
             :y2="point(edge[1]).y"
-            stroke="#759b8d"
+            stroke="#1b3b6b"
             stroke-width="2"
             :marker-end="algorithm === 'linked' ? 'url(#lab-arrow)' : undefined"
           />
@@ -271,13 +271,13 @@ onBeforeUnmount(() => {
               :cx="point(node.id).x"
               :cy="point(node.id).y"
               r="21"
-              :fill="state.active.includes(node.id) ? '#d9b873' : '#345f55'"
+              :fill="state.active.includes(node.id) ? '#d9b873' : '#142f5e'"
             />
             <text
               :x="point(node.id).x"
               :y="point(node.id).y + 5"
               text-anchor="middle"
-              :fill="state.active.includes(node.id) ? '#1a251f' : '#f7eedb'"
+              :fill="state.active.includes(node.id) ? '#0e2851' : '#f7eedb'"
             >
               {{ node.label }}
             </text>

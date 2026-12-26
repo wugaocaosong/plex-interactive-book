@@ -22,7 +22,7 @@ export function disposeSound(){
   if (context) void context.close().catch(()=>{})
   context=undefined
 }
-export function sound(kind:'page'|'tick'|'success'|'move'){
+export function sound(kind:'page'|'tick'|'success'|'move'|'orbit'|'lift'|'fold'){
   if(!audible.value || document.hidden) return
   unlockSound()
   const ctx=context
@@ -36,7 +36,19 @@ export function sound(kind:'page'|'tick'|'success'|'move'){
     g.connect(ctx.destination)
     return g
   }
-  if(kind==='page'){
+  if(kind==='lift'||kind==='fold'||kind==='orbit'){
+    // Brass ratchet with an accelerating release on opening and a low latch on folding.
+    const back=kind==='fold', transit=kind==='orbit'
+    for(let i=0;i<(transit?7:4);i++){
+      const at=t+(transit?.048:.053)*i,osc=ctx.createOscillator()
+      osc.type='triangle'
+      osc.frequency.setValueAtTime((back?860-130*i:380+128*i),at)
+      osc.frequency.exponentialRampToValueAtTime(105,at+.047)
+      osc.connect(envelope(at,.056,.038));osc.start(at);osc.stop(at+.057)
+    }
+    if(!transit)return
+  }
+  if(kind==='page'||kind==='orbit'){
     const n=Math.ceil(ctx.sampleRate*.36), b=ctx.createBuffer(1,n,ctx.sampleRate)
     const data=b.getChannelData(0)
     for(let i=0;i<n;i++) data[i]=(Math.random()*2-1)*(.55+.15*Math.sin(i*.003))

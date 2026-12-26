@@ -95,7 +95,7 @@ function verify(){
 </script>
 <template>
   <div class="field" :class="'field-'+k" :data-field="k" @keydown.stop>
-    <div class="field-folio">{{String(number).padStart(2,'0')}}　{{names[k]}}</div>
+    <div class="field-folio">{{String(number).padStart(2,'0')}}　{{lesson?'准备练习':names[k]}}</div>
     <div v-if="code" class="field-code">
       <div class="f-title">{{names[k]}}</div>
       <div>{{snippet[0]}}</div>

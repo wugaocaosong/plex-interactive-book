@@ -4,6 +4,33 @@ import {createServer} from 'node:http';
 import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {createStaticServer} from '../scripts/serve-dist.mjs';
+test('local demo shorthand preserves password verification, identity and normal logins', async t=>{
+ const old=process.env.PLEX_DEMO_ID;
+ t.after(()=>{if(old===undefined)delete process.env.PLEX_DEMO_ID;else process.env.PLEX_DEMO_ID=old});
+ const api=createServer(async(req,res)=>{
+   let body='';for await(const chunk of req)body+=chunk;
+   const {username,password}=JSON.parse(body);
+   if(password!=='fixture')return res.writeHead(401).end(JSON.stringify({code:40101}));
+   res.end(JSON.stringify({code:0,data:{username,id:7,role:'student',access_token:'fixture',refresh_token:'fixture'}}));
+ });
+ await new Promise(done=>api.listen(0,'127.0.0.1',done));
+ const server=createStaticServer(tmpdir(),'http://127.0.0.1:'+api.address().port);
+ await new Promise(done=>server.listen(0,'127.0.0.1',done));
+ t.after(()=>Promise.all([api,server].map(s=>new Promise(done=>s.close(done)))));
+ const post=(username,password='fixture',action='login')=>fetch('http://127.0.0.1:'+server.address().port+'/__plex/'+action,{
+   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+ delete process.env.PLEX_DEMO_ID;
+ assert.equal((await (await post('plex')).json()).user.username,'plex');
+ process.env.PLEX_DEMO_ID='7';
+ assert.equal((await (await post(' PLEX ')).json()).user.username,'GeniusPilot');
+ assert.equal((await (await post('reader')).json()).user.username,'reader');
+ assert.equal((await post('plex','wrong')).status,401);
+ assert.equal((await post('plex','fixture','register')).status,409);
+ process.env.PLEX_DEMO_ID='8';
+ const refused=await post('plex');
+ assert.equal(refused.status,403);
+ assert.equal(refused.headers.get('set-cookie'),null);
+});
 test('book gateway protects chapter files, isolates sessions and revokes logout', async()=>{
  const root=await mkdtemp(join(tmpdir(),'plex-session-'));await mkdir(join(root,'book'));await mkdir(join(root,'gate'));await writeFile(join(root,'book','page.json'),'{"book":1}');await writeFile(join(root,'gate','index.html'),'<head></head>login');
  const api=createServer((req,res)=>{res.setHeader('Content-Type','application/json');const user={id:7,role:'student',username:'reader'};if(req.url.endsWith('login'))res.end(JSON.stringify({code:0,data:{...user,access_token:'fixture',refresh_token:'refresh'}}));else res.end(JSON.stringify({code:0,data:user}));});
