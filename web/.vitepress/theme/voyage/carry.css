@@ -1,0 +1,10 @@
+[data-workbench] [data-carry]:not(:disabled){touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+[data-workbench] .voyage-lifted{opacity:.68;cursor:grabbing!important}
+[data-workbench] .voyage-receiving{filter:drop-shadow(0 0 4px #fff7c8) drop-shadow(0 0 7px #ffb31d)!important}
+.voyage-carried{
+ position:fixed;left:0;top:0;z-index:2147483600;pointer-events:none;
+ padding:.46em .85em;border-radius:8px;white-space:nowrap;
+ background:linear-gradient(#274672,#0e244b);color:#fff6d7;
+ font:600 clamp(16px,1.9vw,26px)/1.2 var(--paper-serif,serif);
+ border:2px solid #f4d094;box-shadow:0 5px 16px #0818335e,inset 0 0 0 2px #132445
+}

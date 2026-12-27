@@ -6,6 +6,7 @@ import {getLearning} from '../learning-store'
 import {petHost} from '../pet-host'
 import {readScene,type LiveStep,type Cue} from './live-cues'
 import {reducedMotion} from './projection'
+import {nudge} from '../fieldbook/tutoring'
 const props=defineProps<{id:number;paused:boolean}>()
 const emit=defineEmits<{guide:[]}>()
 const layer=ref<HTMLElement>(),cue=shallowRef<Cue>()
@@ -46,6 +47,7 @@ function listen(e:Event){
     timer=window.setTimeout(dismiss,7600)
   },d.id===4?460:320)
 }
+function demo(){dismiss();window.dispatchEvent(new CustomEvent('plex-tutor',{detail:props.id}))}
 function more(){dismiss();emit('guide')}
 function hush(){quiet.value=true;dismiss()}
 function intercept(e:Event){
@@ -81,8 +83,9 @@ onBeforeUnmount(()=>{
     <Robot :state="cue.mood" :paused="mutedMotion"/>
     <aside @pointerdown.stop @keydown.stop>
      <button class="guide-close" aria-label="收起小 E 提示" @click="dismiss"><X :size="14"/></button>
-     <p>{{cue.text}}</p>
+     <p>{{nudge(id)||cue.text}}</p>
      <button @click="more">{{id===4?'一起复盘':'继续问小 E'}} ↗</button>
+     <button @click="demo">看演示</button>
      <button @click="hush">本页不再提示</button>
     </aside>
    </div>

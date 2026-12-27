@@ -4,7 +4,10 @@ import {missions,preloadStages,classics as defaults,voyageURL} from './voyage/ca
 import {localLearningKey} from './learning-scope'
 import {restorePilot,download,getLearning} from './learning-store'
 import {flushLearning} from './learning-flush'
-import {bookChat} from './ebook-chat'
+import {useTour,stops} from './paper/tour'
+import ShowcaseOpening from './paper/ShowcaseOpening.vue'
+import {preflight,type Check as DeviceCheck} from './paper/preflight'
+import {classroomPaused} from './classroom/state'
 import {account} from './plex-client'
 const slots=ref([...defaults])
 const selected=ref(6)
@@ -29,6 +32,7 @@ import queenPreview from './voyage/previews/show-13.jpg'
 import cargoPreview from './voyage/previews/show-14.jpg'
 import ringPreview from './voyage/previews/show-4.jpg'
 const props=defineProps<{present:(id:number,url:string)=>Promise<void>}>()
+const emit=defineEmits<{room:[visible:boolean];tour:[active:boolean]}>()
 const route=useRoute()
 const showcase=[
  {id:6,name:'消失的十一号',subject:'哈希表',image:hashPreview,tip:'先清空 6 号找 11，再留下删除标记，比较探测器在哪里停下。'},
@@ -50,7 +54,12 @@ const scenes=[
  ['小 E 答疑',binary,'7'],['学习档案',binary,'8']
 ]
 const open=ref(false),active=ref(sessionStorage.getItem('plex-stage')==='yes'),valid=ref(true),busy=ref(false)
-const note=ref(''),checks=ref<string[]>([]),backup=ref(false)
+const note=ref(''),checks=ref<DeviceCheck[]>([]),backup=ref(false)
+const {stage,onTour,anchor,idle:tourIdle,elapsed,intro,start,skip,to,stop,secondary,reveal,full}=useTour({
+ authorize:run,present:props.present,room:v=>emit('room',v),active:v=>emit('tour',v),
+ prepare:()=>{leave();open.value=false;if(!active.value)toggle()}
+})
+const sequence=ref(false)
 const tips=showcase.map(x=>x.name+' · '+x.tip)
 watch(open,show=>{
  if(show){
@@ -67,8 +76,10 @@ function close(){
  else tab.value?.focus({preventScroll:true})
 }
 async function authorized(){
- const ok=account()?.username==='GeniusPilot'&&(await fetch('/__plex/demo-records',{cache:'no-store'})).ok
- if(!ok){leave();valid.value=false;open.value=false;active.value=false;sessionStorage.removeItem('plex-stage')}
+ const user=account()
+ const res=user?.username==='GeniusPilot'&&user?.role==='student'?await fetch('/__plex/demo-records',{cache:'no-store',redirect:'error'}):undefined
+ const ok=res?.ok&&res.headers.get('Content-Type')?.includes('application/json')
+ if(!ok){stop();leave();valid.value=false;open.value=false;active.value=false;sessionStorage.removeItem('plex-stage')}
  return ok
 }
 async function windowClear(){window.dispatchEvent(new Event('plex-reset-dialogue'));note.value='本次聊天已清空'}
@@ -101,6 +112,19 @@ function step(delta:number){
 }
 function key(e:KeyboardEvent){
  if(!valid.value||e.defaultPrevented||e.repeat||e.isComposing)return
+ if(onTour.value){
+   if(intro.value&&['Escape','Space','Enter'].includes(e.code)){
+     e.preventDefault();e.stopImmediatePropagation();skip();return
+   }
+   if(intro.value||classroomPaused.value||!e.altKey||!e.shiftKey||e.ctrlKey||e.metaKey)return
+   const pos=/^(Digit|Numpad)[1-8]$/.test(e.code)?Number(e.code.slice(-1))-1:-1
+   if(pos===-1&&!['ArrowRight','ArrowLeft','KeyP','KeyF'].includes(e.code))return
+   e.preventDefault();e.stopImmediatePropagation()
+   if(e.code==='KeyP'){stop();open.value=true;sequence.value=true}
+   else if(e.code==='KeyF')void to(stops.length)
+   else void to(pos>=0?pos:stage.value+(e.code==='ArrowRight'?1:-1))
+   return
+ }
  if(film.value){
    if(['Escape','Space','Enter'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();interrupt()}
    return
@@ -137,25 +161,25 @@ async function run(fn:()=>Promise<void>){
  busy.value=true
  try{if(await authorized())await fn()}
  catch(e){
+  stop()
   open.value=true
   await nextTick()
   note.value=e instanceof Error?e.message:'连接失败，请检查本机服务。'
  }finally{busy.value=false}
 }
 async function check(){
- checks.value=[];note.value='正在检查设备并用一道二分查找问题测试模型…'
- const gl=document.createElement('canvas').getContext('webgl2')
- checks.value.push(gl?'WebGL 2 可用':'请使用简化目录');gl?.getExtension('WEBGL_lose_context')?.loseContext()
- const mic=await navigator.mediaDevices?.enumerateDevices().catch(()=>[])
- checks.value.push(mic?.some(d=>d.kind==='audioinput')?'检测到麦克风':'未检测到麦克风')
- const reply=await bookChat({request_id:crypto.randomUUID(),message:'请用一句话说出二分查找的前提。'},AbortSignal.timeout(30000),()=>{})
- checks.value.push(reply.source?.startsWith('llm')?'模型已响应':'服务已响应 · '+reply.source);note.value=reply.reply.slice(0,110)
+ checks.value=[];note.value='正在准备演示…'
+ const warnings=await preflight(()=>warm(true),rows=>checks.value=rows)
+ note.value=warnings?warnings+' 项需要确认':'设备与资源已就绪'
 }
-async function warm(){
- note.value='正在准备五个实验的书页和插图…'
+async function warm(quiet=false){
+ if(!quiet)note.value='正在准备书页和插图…'
  warmed.value=false
  await Promise.all([
   ...[library.books[0].cover!,new URL('./paper/midnight.webp',import.meta.url).href].map(src=>{const img=new Image();img.src=src;return img.decode()}),
+  import('./world/OrbitWorld.vue'),import('./world/RescueTable.vue'),import('./fieldbook/Station.vue'),
+  import('./fieldbook/Tutor.vue'),import('./fieldbook/Ledger.vue'),import('./studio/PythonStudio.vue'),
+  import('./classroom/StudentRoom.vue'),import('./HandbookRobot.vue'),
   preloadStages(),import('./voyage/Voyage.vue'),import('./paper/Ring.vue'),import('./paper/ring-model'),
   ...showcase.map(async x=>{
    const preview=new Image();preview.src=x.image
@@ -169,7 +193,7 @@ async function warm(){
   })
  ])
  warmed.value=true
- note.value='五个实验的书页和插图已就绪'
+ if(!quiet)note.value='书页和实验已就绪'
 }
 async function recover(){
  const copy=await getLearning('pilot-recovery',null)
@@ -199,6 +223,18 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',key,true))
 <template>
  <Teleport to="body">
   <div v-if="valid" class="pilot">
+   <ShowcaseOpening v-if="intro" :closing="intro==='end'" @finish="skip"/>
+   <Teleport v-if="anchor&&onTour&&!intro&&!classroomPaused" :to="anchor">
+    <nav class="sp-controls" aria-label="演示路线" :class="{quiet:tourIdle}" @pointerenter="reveal" @focusin="reveal" @keydown.stop @click.stop @pointerdown.stop>
+     <button aria-label="上一站" :disabled="busy||stage===0" @click="to(stage-1)"><ChevronLeft/></button>
+     <button aria-label="演示目录" @click="stop();open=true;sequence=true" :disabled="busy">
+       <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#7c8ca1"/><circle cx="15" cy="15" r="13" fill="none" stroke="#f4c56f" stroke-width="2" pathLength="1" :stroke-dasharray="Math.min(1,elapsed/stops[stage][1])+' 1'" transform="rotate(-90 15 15)"/><text x="15" y="20" fill="#fdebc3" text-anchor="middle" font-size="14">{{stage+1}}</text></svg>{{stops[stage][0]}}
+     </button>
+     <button v-if="stops[stage][2]" :disabled="busy" @click="secondary">{{stops[stage][2]}}</button>
+     <button :aria-label="stage===7?'播放片尾':'下一站'" :disabled="busy" @click="to(stage+1)"><Flag v-if="stage===7"/><ChevronRight v-else/></button>
+     <button aria-label="退出演示" :disabled="busy" @click="stop"><X/></button>
+    </nav>
+   </Teleport>
    <FilmCurtain v-if="film" :phase="film" :scene="projected" :from="previous" :labs="showcase" @skip="interrupt"/>
    <nav v-if="cinema&&!film&&!open" class="film-desk" aria-label="放映控制" :class="{expired:idle}" @keydown.stop @pointerenter="interact">
     <button aria-label="上一站" :disabled="busy" @click="step(-1)"><ChevronLeft/></button>
@@ -212,7 +248,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',key,true))
     <button aria-label="播放片尾" title="播放片尾" @click="finish"><Flag/><span>片尾</span></button>
     <button aria-label="退出影院" title="退出影院 · Esc" @click="leave"><Minimize/><span>退出</span></button>
    </nav>
-   <button ref="tab" class="pilot-tab" :aria-expanded="open" aria-controls="pilot-room" title="打开汇报台 · Alt + Shift + P" @click="open=!open">
+   <button v-if="!onTour" ref="tab" class="pilot-tab" :aria-expanded="open" aria-controls="pilot-room" title="打开汇报台 · Alt + Shift + P" @click="open=!open">
     <Orbit :size="15"/>{{active?'汇报中':'汇报台'}}<span v-if="active&&current>=0">{{current+1}}/5</span>
    </button>
    <template v-if="open">
@@ -220,9 +256,25 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',key,true))
     <section id="pilot-room" class="pilot-room" aria-label="汇报控制台" @keydown.stop :aria-busy="busy">
      <header>
       <div><strong>PLEX</strong><span>汇报台</span></div>
-      <button class="pilot-toggle" :aria-pressed="active" @click="toggle" :disabled="busy">{{active?'退出':'开启'}}演示模式</button>
+      <button class="sp-switch" :disabled="busy" @click="sequence=!sequence">{{sequence?'精选实验':'八站演示'}}</button>
+      <button v-if="!sequence" class="pilot-toggle" :aria-pressed="active" @click="toggle" :disabled="busy">{{active?'退出':'开启'}}演示模式</button>
       <button class="pilot-x" @click="close" aria-label="关闭汇报台"><X :size="18"/></button>
      </header>
+     <section v-if="sequence" class="sp-preview">
+      <div class="sp-actions">
+       <button @click="start" data-tour-start :disabled="busy||classroomPaused"><Play :size="17" fill="currentColor"/>开始演示</button>
+       <button @click="full();start()" :disabled="busy||classroomPaused"><Maximize :size="17"/>全屏演示</button>
+       <button @click="run(check)" data-tour-check :disabled="busy">演示前检查</button>
+      </div>
+      <nav aria-label="选择节点">
+       <button v-for="([name,seconds],i) in stops" :key="name" :data-tour-stop="i" @click="to(i)" :disabled="busy||classroomPaused">
+        <span>0{{i+1}}</span>{{name}}<time>{{seconds}} 秒</time>
+       </button>
+      </nav>
+      <p v-if="classroomPaused">课堂暂停中</p>
+      <p v-else>按 Alt + Shift 和数字键 1–8 直达各站</p>
+     </section>
+     <template v-else>
      <div class="pilot-deck">
       <div class="pilot-visual">
        <button class="pilot-print" :data-scene="focusItem.id" :aria-label="'演示'+focusItem.name" @click="showLab(focusItem.id)" :disabled="busy">
@@ -235,7 +287,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',key,true))
        </div>
       </div>
       <div class="pilot-lineup">
-       <div class="pilot-label"><span>精选实验</span><span>点击直达正文</span></div>
+       <div class="pilot-label"><span>精选实验</span></div>
        <nav aria-label="精选实验">
         <button v-for="(lab,i) in showcase" :key="lab.id" :data-pilot-lab="lab.id" :class="{preview:i===preview}" :aria-current="i===current?'location':undefined" :disabled="busy"
           @pointerenter="preview=i" @focus="preview=i" @click="showLab(lab.id)">
@@ -247,7 +299,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',key,true))
       </div>
      </div>
      <div class="pilot-controls">
-      <button class="pilot-primary" :disabled="busy" @click="showLab(showcase[0].id,'opening')"><Play :size="14" fill="currentColor"/>从头演示</button>
+      <button class="pilot-primary" :disabled="busy" @click="showLab(showcase[0].id,'opening')"><Play :size="14" fill="currentColor"/>实验连播</button>
       <button @click="step(-1)" :disabled="busy" aria-label="上一站"><ChevronLeft :size="16"/>上一站</button>
       <button @click="step(1)" :disabled="busy" aria-label="下一站">下一站<ChevronRight :size="16"/></button>
       <div class="film-tools">
@@ -260,8 +312,10 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',key,true))
      <div class="pilot-help"><span>演示中按 <kbd>Alt</kbd> + <kbd>Shift</kbd> 再按 <kbd>1–5</kbd> 直达，<kbd>←</kbd> <kbd>→</kbd> 切换</span>
       <button :aria-expanded="tools" @click="tools=!tools">{{tools?'收起':'更多'}}{{tools?' −':' ＋'}}</button>
      </div>
+     </template>
      <p role="status" v-if="note">{{note}}</p>
-     <div class="pilot-tools" v-if="tools">
+     <ul v-if="checks.length" class="sp-status"><li v-for="r in checks" :key="r.title" :class="{warn:r.ok===false}">{{r.title}}<b>{{r.status}}</b></li></ul>
+     <div class="pilot-tools" v-if="!sequence&&tools">
       <nav aria-label="其他场景"><button v-for="([title],i) in scenes" :key="title" @click="launch(i)">{{title}}</button></nav>
       <details class="pilot-voyage"><summary>远征实验 · 选展与跳转</summary>
        <select v-model="selected" aria-label="选择远征任务"><option v-for="m in missions" :value="m.id" :key="m.id">{{m.folio}} · {{m.label}}</option></select>
@@ -273,7 +327,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',key,true))
        <button @click="run(check)">设备与模型实测</button><button @click="backup=!backup">备用讲解</button>
        <button @click="run(windowClear)">清空临时聊天</button><button @click="run(reset)">备份并恢复初始记录</button><button @click="run(recover)">导出上一次备份</button>
       </footer>
-      <p v-if="checks.length">{{checks.join('　·　')}}</p>
+
       <div v-if="backup"><p v-for="t in tips" :key="t">{{t}}</p></div>
      </div>
     </section>
@@ -282,4 +336,5 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',key,true))
  </Teleport>
 </template>
 <style src="./pilot.css"></style>
+<style src="./paper/showcase.css"></style>
 <style src="./paper/cinema.css"></style>

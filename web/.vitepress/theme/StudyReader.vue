@@ -154,7 +154,7 @@ function scroll() {
 }
 function readAfterPaper(id:string) {
   const article=[...(root.value?.querySelectorAll<HTMLElement>(".study-article") || [])].find(a=>a.dataset.section===id)
-  const first=article?.lastElementChild?.querySelector<HTMLElement>('[data-block]')
+  const first=article?.querySelector(':scope > .study-body')?.querySelector<HTMLElement>('[data-block]')
   if(first?.dataset.block)void go({sectionId:id, blockId:first.dataset.block,offset:0})
 }
 async function go(place: ReadingLocator) {
@@ -214,8 +214,8 @@ watch(
       ".study-article",
     ) || []) {
       const page = items.value.find((p) => p.id === article.dataset.section);
-      if (page && article.lastElementChild)
-        article.lastElementChild.innerHTML = page.html;
+      const body=article.querySelector(':scope > .study-body');
+      if(page&&body)body.innerHTML=page.html;
       delete article.dataset.decorated;
     }
     await render();
@@ -224,7 +224,8 @@ watch(
 watch(() => props.revision, async () => {
   for(const article of root.value?.querySelectorAll<HTMLElement>(".study-article")||[]) {
     const page=items.value.find(p=>p.id===article.dataset.section);
-    if(page&&article.lastElementChild) article.lastElementChild.innerHTML=page.html;
+    const body=article.querySelector(':scope > .study-body');
+      if(page&&body)body.innerHTML=page.html;
     delete article.dataset.decorated;
   }
   await render();
@@ -273,7 +274,7 @@ defineExpose({ go, root, position, turnScreen });
       <header class="study-running-head"><b>✧ PLEX</b> 星际科考手册 <span>{{ item.group }}</span></header>
       <PaperStage v-for="leaf in paperKindsFor(item.id)" :key="leaf" :kind="leaf" study :paused="paused"
         @zoom="emit('zoom',$event)" @read="readAfterPaper(item.id)" />
-      <div v-html="item.html" />
+      <div class="study-body" v-html="item.html" />
     </article>
     <p v-if="error" role="alert">
       {{ error

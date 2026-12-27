@@ -73,6 +73,19 @@ export function insert(root:Node|undefined,key:number):Node {
   const side:Branch=key<root.key?'left':'right'
   return key===root.key?root:{...root,[side]:insert(root[side],key)}
 }
+// Relink children without losing the in-order successor's right subtree.
+export function removeNode(root:Node|undefined,key:number):Node|undefined{
+  if(!root)return root
+  if(root.key!==key){
+    const side=key<root.key?'left':'right'
+    return {...root,[side]:removeNode(root[side],key)}
+  }
+  if(!root.left)return root.right
+  if(!root.right)return root.left
+  let successor=root.right
+  while(successor.left)successor=successor.left
+  return {key:successor.key,left:root.left,right:removeNode(root.right,successor.key)}
+}
 export function rotate(root:Node|undefined,pivot:number,side:Branch):Node|undefined{
   if(!root)return root
   if(root.key!==pivot){
@@ -121,6 +134,31 @@ export function liftMove(old:Lift,act:string,seed:number,challenge=false){
   if(act==='reset'){
     s=liftStart(seed)
     return log('已恢复最初的舱室排列。')
+  }
+  if(act==='remove'||act.startsWith('insert:')){
+    if(challenge||layout(s.root).nodes.length!==s.keys.length)return log('先完成当前建树。')
+    const removing=act==='remove'
+    const k=removing?s.pivot:Number(act.slice(7))
+    if(removing){
+      if(k===s.goal||s.keys.length<=2||!s.keys.includes(k))return log('请保留目标舱和至少两座舱室。')
+      s.root=removeNode(s.root,k)
+      s.keys=s.keys.filter(v=>v!==k)
+    }else{
+      if(!Number.isInteger(k)||k<1||k>99||s.keys.includes(k)||s.keys.length>=6)return log('编号须在 1 到 99 之间，且不能重复。')
+      s.root=insert(s.root,k)
+      s.keys=[...s.keys,k]
+    }
+    s.pivot=removing?s.root!.key:k
+    s.path=[];s.turns=0;s.original=routeFor(s.root,s.goal)
+    return log((removing?'已移除 ':'已插入 ')+k+' 号舱。当前共 '+layout(s.root).levels+' 层。','progress',undefined,
+      removing?['if not node.left: return node.right','if not node.right: return node.left','› node.key = minimum(node.right).key','node.right = delete(node.right, node.key)']:
+      ['if not node: return Node(key)','if key < node.key: node.left = insert(node.left, key)','else: node.right = insert(node.right, key)'])
+  }
+  if(act.startsWith('promote:')){
+    const [,a,b]=act.split(':').map(Number)
+    if(layout(s.root).nodes.length!==s.keys.length||!layout(s.root).edges.some(edge=>edge.a.v===a&&edge.b.v===b))return log('两座舱室需直接相连。')
+    s.pivot=a
+    act=b>a?'left':'right'
   }
   if(act.startsWith('add')){
     const k=+act.slice(3)

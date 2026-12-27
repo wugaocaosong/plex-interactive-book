@@ -18,6 +18,8 @@ export const missions=routes.map(([section,title,goal,question],id)=>({
 export const related=[1,2,10,6,5,8,10,13,9,8,6,12,11,7,15,14,9]
 export const validId=(id:number)=>Number.isInteger(id)&&id>=0&&id<missions.length
 export function fromSection(section:string){
+ if(section==='chapter_reference/index')return 16
+ if(section==='chapter_hello_algo/index')return 0
  if(section.startsWith('unit/monty/'))return 0
  if(section.startsWith('unit/lab/'))return 9
  const chapter=atlas.findIndex(c=>c.sections.some(s=>s.id.split('/')[0]===section.split('/')[0]))

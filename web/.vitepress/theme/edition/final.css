@@ -1,0 +1,54 @@
+.reader.edition-reader :is(.reader-rail,.bottom-navigation,.section-heading>button,.section-heading>.smart-search-anchor,.reader-masthead>.vx-open,.reader-masthead>.ec-launch){transition:opacity .18s ease}
+.reader.edition-reader:not(.tools-visible) :is(.reader-rail,.bottom-navigation,.section-heading>button,.section-heading>.smart-search-anchor,.reader-masthead>.vx-open,.reader-masthead>.ec-launch):not(:focus-within){opacity:0;pointer-events:none}
+.reader.edition-reader .brand span:not(.plex-symbol){display:none}
+.reader.edition-reader .reader-rail{padding:6px 3px}
+.reader.edition-reader .reader-rail button span,.reader.edition-reader .bottom-navigation span{font-size:14px}
+.reader.edition-reader .reader-masthead .toolbar-toggle{font:600 16px system-ui;letter-spacing:.1em;min-width:40px}
+.reader.edition-reader .reader-masthead .toolbar-toggle[aria-pressed=true]{background:#f5e3c1;color:#133256}
+.reader.edition-reader .reader-masthead button{font-size:15px;min-height:32px}
+.reader.edition-reader .reader-toolbar,.reader.edition-reader .section-heading{box-shadow:none}
+.reader.edition-reader .reader-masthead{align-items:center}
+.reader.edition-reader .section-heading>span{font-size:15px}
+.reader.edition-reader .reader-rail button:hover{color:#ffedbf}
+.reader.edition-reader .reader-masthead>:is(.vx-open,.ec-launch){order:1}
+.reader.edition-reader .reader-masthead .fd-key{order:2}
+.reader.edition-reader .reader-masthead .toolbar-toggle{order:3}
+@media(max-width:730px){
+ .reader.edition-reader .reader-masthead button{font-size:14px!important;min-height:34px}
+ .reader.edition-reader .reader-toolbar .reader-masthead>:is(.vx-open,.ec-launch){order:0}
+ .reader.edition-reader .reader-masthead button span{display:none}
+ .reader.edition-reader .reader-masthead .toolbar-toggle{min-width:29px}
+ .reader.edition-reader .section-heading>span{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.reader.edition-reader *{transition-duration:0s!important}}
+.reader :is(.paper-spread,.paper-live) .workbench-drop{width:min(465px,94%);max-width:94%;max-height:calc(100% - 60px);display:grid;grid-template-columns:1fr 1fr;overflow:auto;padding:12px;gap:2px;align-content:start}
+.reader .paper-live .workbench-drop button{display:flex;align-items:center;justify-content:flex-start;text-align:left;min-height:41px;font:600 16px/1.4 var(--paper-serif,serif);gap:8px;padding:7px 10px;color:#142f58;border-radius:5px;cursor:pointer;background:transparent}
+.reader .paper-live .workbench-drop button:is(:focus-visible,:hover){background:#173660;color:#ffefcd}
+.reader .paper-live .workbench-drop button svg{width:18px}
+.reader .paper-live .workbench-drop button[aria-pressed=true]{text-decoration:underline;text-underline-offset:5px}
+.reader .paper-live .workbench-drop .vx-line,.reader .paper-live .workbench-drop .vx-modes{display:contents}
+.reader .paper-live .paper-bar button.workbench-key{font:600 16px/1.35 var(--paper-serif,serif);margin-right:auto}
+.reader .paper-live .vx-foot{right:2%;gap:3px}
+.reader .paper-live .vx-foot span{font-size:14px}
+.reader .paper-live .vx-result{font-size:clamp(14px,1.45cqw,20px)}
+.reader .paper-live .vx-result button{font-size:15px}
+.reader .paper-live .paper-bar .paper-read{font-size:16px}
+@container paper (max-width:950px){.reader .paper-live .vx-foot span{display:none}.reader .paper-live .vx-result{right:36%}}
+@container paper (max-width:600px){.reader .paper-live .vx-result{right:2%}.reader .paper-live .workbench-drop button{font-size:15px;padding:7px}.reader .paper-live .paper-bar .paper-read{font-size:14px}}
+@container paper (max-width:410px){.reader .paper-live .workbench-drop{grid-template-columns:1fr;padding:8px}}
+
+.reader.edition-reader .page-navigation,.reader.edition-reader .page-navigation :is(button,span){font-size:14px}
+.reader.edition-reader :is(.reader-masthead .vx-open,.reader-masthead .ec-launch){order:4}
+.reader.edition-reader .reader-masthead .toolbar-toggle{order:3}
+.reader.edition-reader .reader-masthead .toolbar-toggle{z-index:2}
+.reader .paper-live .workbench-drop .vx-line button{box-shadow:none}
+
+.reader .paper-live:has(.w-leaf,.cq-sheet,.dc-log,.vx-panel,.workbench-drop) .live-guide{display:none}
+
+.reader.edition-reader .reader-rail button span{white-space:nowrap;line-height:1.45}
+.reader.edition-reader .reader-rail button{gap:5px;padding:5px 0;min-width:60px}
+.reader .paper-live .w-record:has(+.w-leaf){visibility:hidden}
+@container paper (min-width:761px){
+ .reader .paper-live .live-guide[data-lab-guide="7"] .guide-tutor{bottom:22%}
+ .reader .paper-live:has(.live-guide[data-lab-guide="7"].has-cue) .w-record{visibility:hidden}
+}

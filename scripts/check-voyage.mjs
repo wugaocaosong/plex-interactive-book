@@ -4,7 +4,7 @@ import fs from 'node:fs'
 
 import assert from 'node:assert/strict'
 import {routes, classics} from '../web/.vitepress/theme/voyage/routes.ts'
-const dst='output/p25'
+const dst='output/p54/lab'
 fs.mkdirSync(dst,{recursive:true})
 const installed='C:/Program Files/Google/Chrome/Application/chrome.exe'
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH || (fs.existsSync(installed)?installed:undefined)})
@@ -33,12 +33,25 @@ assert.equal(routes.length,17)
 const kind=id=>originals[id]?.[0] || 'voyage-'+id
 const url=id=>base+'/read/'+routes[id][0]+'#paper-'+kind(id)+'@0'
 const live='.paper-ready:not(.paper-moving):visible > .paper-live:not([inert])'
-const tool=(name)=>l(live+' > .paper-bar .paper-'+name)
+const tool=name=>l(live+' .paper-'+name)
+const key=l(live+' .workbench-key')
+const menu=async()=>{
+  await key.waitFor()
+  if(await key.getAttribute('aria-expanded')!=='true')await key.click()
+  await l(live+' .workbench-drop').waitFor()
+}
+const closeMenu=async()=>{await p.keyboard.press('Escape');await l(live+' .workbench-drop').waitFor({state:'hidden'})}
+const useTool=async name=>{await menu();await tool(name).click()}
+const fixRails=async()=>{
+  const toggle=l('.toolbar-toggle')
+  if(await toggle.getAttribute('aria-pressed')!=='true')await toggle.click()
+}
 const step=id=>l(live+' > .voyage [data-voyage-chapter="'+id+'"] > *').waitFor({timeout:15000})
 async function verifyPage(id) {
   await p.waitForURL(url(id),{timeout:15000,waitUntil:'domcontentloaded'})
   const page=l('.paper-'+kind(id)+live)
   await page.waitFor({timeout:15000})
+  await menu()
   if(originals[id]){
     await page.locator(':scope > '+originals[id][1]).waitFor()
     assert.equal(await page.locator(':scope > .voyage').count(),0)
@@ -47,16 +60,19 @@ async function verifyPage(id) {
     await step(id)
     assert.equal(await tool('advanced').count(),0)
   }
+  await closeMenu()
   assert.equal(p.url(),url(id))
 }
 async function get(id,advanced=true){
-  await tool('map-open').click()
+  await useTool('map-open')
   await l('.vx-map:visible [data-jump="'+id+'"]').click()
   await verifyPage(id)
   if(advanced && originals[id]){
-    await tool('advanced').click()
+    await useTool('advanced')
     await step(id)
+    await menu()
     assert.equal(await tool('advanced').getAttribute('aria-pressed'),'true')
+    await closeMenu()
     assert.equal(p.url(),url(id))
   }
 }
@@ -115,6 +131,7 @@ const actions=[
 try{
  await p.goto(base+'/read/'+routes[6][0],{waitUntil:'domcontentloaded'})
  await l('.vx-open').waitFor({timeout:18000});await p.waitForTimeout(700);await shot('reader')
+ await fixRails()
  await checkBottles()
  await openBottles()
  await btn('全部实验').click();await shot('catalog')
@@ -137,7 +154,7 @@ try{
    if(typeof fn==='function')await fn()
    else await click(...fn)
    if(i===0){
-    await btn('首次出舱').click()
+    await menu();await btn('入门练习').click()
     await l('.road button:last-of-type').click()
     await btn('前进 2 格').click();await btn('前进 2 格').click()
     await btn('撤回一步').click();await btn('改为 1 格').click();await btn('前进 1 格').click()
@@ -155,7 +172,7 @@ try{
    const line=await l('.vx-result').innerText()
    const done=await p.locator('.vx-result.success').count()>0
    console.log('CH',i,done,dims.join('/'),line.slice(0,86))
-   if([6,13].includes(i)){await btn('3D 观测').click();await p.waitForTimeout(900);await shot('3d'+i);await btn('关闭侧栏').click()}
+   if([6,13].includes(i)){await menu();await btn('全息模拟').click();await p.waitForTimeout(900);await shot('3d'+i);await btn('关闭侧栏').click()}
    log.push({i,done,line,dims})
   }catch(e){console.log('FAIL',i,String(e).slice(0,180));await shot('fail'+i);log.push({i,done:false,error:e.message})}
  }
@@ -163,7 +180,7 @@ try{
  await btn('回退一步').click();await btn('前进一步').click();await btn('代码追踪').click()
  await shot('code');await btn('关闭侧栏').click()
  await btn('小 E 伴学').click();await l('.vx-panel > button').click();await shot('coach');await btn('关闭侧栏').click()
- await tool('report').click();await p.getByPlaceholder('写下想保留的发现').fill('标记保留探测链');await btn('保存现场与批注').click()
+ await useTool('report');await p.getByPlaceholder('写下想保留的发现').fill('标记保留探测链');await btn('保存现场与批注').click()
  await btn('关闭侧栏').click();await l('.vx-foot button[aria-label="随手黑板"]').click();await p.waitForTimeout(700);await shot('board');await btn('关闭侧栏').click()
  await p.reload({waitUntil:'domcontentloaded'});await verifyPage(6)
  await step(6);await shot('restore');await l('.vx-result.success').waitFor()
@@ -177,18 +194,20 @@ try{
   else await l('.vx-shelf article button').click()
  }
  await step(6);await l('.vx-result.success').waitFor()
- await tool('review').click();await btn('切换至上一轮').click()
+ await useTool('review');await btn('切换至上一轮').click()
  await btn('关闭侧栏').click()
  await btn('回退一步').click()
  await click('mark')
- await tool('review').click()
+ await useTool('review')
  assert.equal(await p.locator('.vx-record').count(),8)
  await l('.vx-record:nth-last-child(2) button').click()
  await btn('关闭侧栏').click();await l('.vx-result.success').waitFor()
- await btn('挑战').click()
+ await menu();await btn('挑战').click();await menu()
  await p.locator('.vx-modes [aria-pressed=true]').filter({hasText:'挑战'}).waitFor()
  await l('.vx-line [data-new]').click()
- assert.match(await l('.vx-line [data-new]').innerText(),/2/)
+ await menu()
+ await l('.vx-modes [aria-pressed=true]').filter({hasText:'挑战'}).waitFor()
+ await closeMenu()
  // Resize repaginates asynchronously and replaces the active PaperStage.
  await p.setViewportSize({width:390,height:844})
  await p.waitForFunction(()=>document.querySelector('.paper-spread')?.clientWidth <= 390)

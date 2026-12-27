@@ -9,12 +9,14 @@ export function bindPageDrag(element: HTMLElement, options: {
   canTurn: (direction: Direction) => boolean
   atBoundary: (direction: Direction) => boolean
   turn: (direction: Direction) => void
+  onBoundaryFold?: (amount:number, moving:boolean)=>void
   onStart: () => void
   cover?: boolean
 }) {
   let drag: { id: number; direction: Direction; start: Point; origin: Point; width: number;
     active: boolean; boundary: boolean; progress: number; reduced: boolean } | undefined
   let animation: Animation | undefined
+  let release=0
   let disposed = false
   let suppressClick = false
   let clickTimer: ReturnType<typeof setTimeout> | undefined
@@ -66,8 +68,9 @@ export function bindPageDrag(element: HTMLElement, options: {
     drag.progress = Math.max(0, Math.min(1, distance / drag.width))
     if (drag.reduced) return
     if (drag.boundary) {
+      options.onBoundaryFold?.(drag.progress,true)
       element.style.transformOrigin = drag.direction === 'next' ? 'left center' : 'right center'
-      element.style.transform = `perspective(1800px) rotateY(${drag.progress * (drag.direction === 'next' ? -70 : 70)}deg)`
+      element.style.transform = `perspective(2400px) rotateY(${drag.progress * (drag.direction === 'next' ? 68 : -68)}deg)`
       element.style.opacity = String(1 - drag.progress * .2)
     } else options.flip?.userMove(point(event), true)
   }
@@ -88,13 +91,22 @@ export function bindPageDrag(element: HTMLElement, options: {
       resetStyle()
       return
     }
-    const done = () => { animation = undefined; resetStyle(); if (complete && !disposed) options.turn(ended.direction) }
+    const done = () => { cancelAnimationFrame(release); if(ended.boundary)options.onBoundaryFold?.(0,false);animation = undefined; resetStyle(); if (complete && !disposed) options.turn(ended.direction) }
     if (ended.reduced) { done(); return }
     animation = element.animate([
       { transform: element.style.transform, opacity: element.style.opacity || '1' },
-      { transform: complete ? `perspective(1800px) rotateY(${ended.direction === 'next' ? -90 : 90}deg)` : 'perspective(1800px) rotateY(0deg)', opacity: complete ? .2 : 1 }
+      { transform: complete ? `perspective(2400px) rotateY(${ended.direction === 'next' ? 90 : -90}deg)` : 'perspective(2400px) rotateY(0deg)', opacity: complete ? .2 : 1 }
     ], { duration: 220, easing: 'ease-out' })
     animation.onfinish = done
+    if(ended.boundary && options.onBoundaryFold){
+      const sample=()=>{
+        if(!animation||disposed)return
+        const t=animation.effect?.getComputedTiming().progress??0
+        options.onBoundaryFold?.(ended.progress+(Number(complete)-ended.progress)*t,true)
+        release=requestAnimationFrame(sample)
+      }
+      release=requestAnimationFrame(sample)
+    }
   }
   function click(event: MouseEvent) { if (suppressClick) { suppressClick = false; clearTimeout(clickTimer); event.preventDefault(); event.stopImmediatePropagation() } }
   const cancel = () => finish(undefined, true)
@@ -112,6 +124,7 @@ export function bindPageDrag(element: HTMLElement, options: {
   window.addEventListener('keydown', key)
   return () => {
     disposed = true
+    cancelAnimationFrame(release)
     cancel()
     animation?.cancel()
     clearTimeout(clickTimer)

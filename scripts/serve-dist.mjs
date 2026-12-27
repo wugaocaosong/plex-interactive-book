@@ -1,8 +1,9 @@
+import { createHash } from 'node:crypto';
 import { createServer, request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { createReadStream } from "node:fs";
 import { stat, readFile } from "node:fs/promises";
-import { authorize, getSession, sessionAction } from './book-session.mjs';
+import { authorize, clientIp, getSession, sessionAction } from './book-session.mjs';
 import { resolve, relative, extname, isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
 import { previewRootToken } from './preview-health.mjs';
@@ -65,7 +66,7 @@ export function createStaticServer(
     if (gated && !gateAsset && path !== '/sign-in') {
       const document = (request.headers.accept||'').includes('text/html') || path === '/' || path === '/manage';
       if (session) {
-        try { await authorize(session,target,document); }
+        try { await authorize(session,target,document || path==='/__plex/travel'); }
         catch(error) {
           if(error.status !== 401) return response.writeHead(503,{'Cache-Control':'no-store'}).end('PLEX account service unavailable');
         }
@@ -75,6 +76,15 @@ export function createStaticServer(
         return response.writeHead(401,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({code:40101,message:'请先登录 PLEX'}));
       }
       if(path === '/manage' && !['admin','teacher'].includes(session.user.role)) return response.writeHead(403).end('需要教师或管理员账号');
+    }
+    // Check the live cookie against the document's pinned account before issuing a
+    // travel edition or importing field notes. No identifiers or credentials in the HTML.
+    if (path==='/__plex/travel') {
+      const headers={'Cache-Control':'private, no-store','Content-Type':'application/json; charset=utf-8'};
+      if(!gated || !session || !target || request.method!=='GET') return response.writeHead(403,headers).end();
+      if(request.headers['x-plex-account'] !== String(session.user.id)) return response.writeHead(409,headers).end();
+      const owner=createHash('sha256').update('travel-v1|'+target.origin+'|'+session.user.id).digest('hex');
+      return response.writeHead(200,headers).end(JSON.stringify({owner}));
     }
     if (path==='/__plex/demo-records') {
       if(!gated || !session || session.user.username!=='GeniusPilot' || String(session.user.id)!==process.env.PLEX_DEMO_ID)
@@ -114,6 +124,9 @@ export function createStaticServer(
       delete headers.connection;
       delete headers["proxy-authorization"];
       delete headers.cookie;
+      delete headers.forwarded;
+      delete headers['x-real-ip'];
+      headers['x-forwarded-for'] = clientIp(request);
       if (gated && session) {
         if(request.headers['x-plex-account'] && request.headers['x-plex-account']!==String(session.user.id)) return response.writeHead(401).end();
         if (!['GET','HEAD'].includes(request.method) && request.headers.origin && request.headers.origin !== 'http://'+request.headers.host && request.headers.origin !== 'https://'+request.headers.host) return response.writeHead(403).end();
@@ -181,7 +194,7 @@ export function createStaticServer(
     for (const file of candidates) {
       const info = await stat(file).catch(() => null);
       if (!info?.isFile()) continue;
-      if(gated && extname(file)==='.html' && !bootstrap && session) {
+      if(gated && extname(file)==='.html' && path!=='/sign-in' && session) {
         const user=JSON.stringify(session.user).replace(/</g,'\\u003c');
         const html=(await readFile(file,'utf8')).replace('<head>',()=>'<head><script>window.__PLEX_BOOK_SESSION__=true;sessionStorage.setItem("plex-account",JSON.stringify('+user+'));sessionStorage.removeItem("plex-session");</script>');
         response.writeHead(200,{'Content-Type':mime['.html'],'Cache-Control':'private, no-store','Vary':'Cookie'});

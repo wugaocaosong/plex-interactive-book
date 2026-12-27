@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';import {join} from 'node:path';
+import {clientIp} from '../scripts/book-session.mjs';
 import {createStaticServer} from '../scripts/serve-dist.mjs';
 test('local demo shorthand preserves password verification, identity and normal logins', async t=>{
  const old=process.env.PLEX_DEMO_ID;
@@ -43,4 +44,17 @@ test('book gateway protects chapter files, isolates sessions and revokes logout'
  assert.equal((await fetch(origin+'/api/v1/users/me',{headers:{cookie,'X-Plex-Account':'99'}})).status,401);
  assert.equal((await fetch(origin+'/__plex/logout',{method:'POST',headers:{cookie}})).status,200);assert.equal((await fetch(origin+'/book/page.json',{headers:{cookie}})).status,401);
  }finally{await Promise.all([new Promise(r=>server.close(r)),new Promise(r=>api.close(r))]);await rm(root,{recursive:true,force:true});}
+});
+
+test('Genius rate limits use only validated addresses from a trusted local proxy',t=>{
+ const old=process.env.PLEX_TRUST_LOCAL_PROXY;
+ t.after(()=>{if(old===undefined)delete process.env.PLEX_TRUST_LOCAL_PROXY;else process.env.PLEX_TRUST_LOCAL_PROXY=old});
+ const req=(remoteAddress,ip)=>({socket:{remoteAddress},headers:{'x-real-ip':ip}});
+ delete process.env.PLEX_TRUST_LOCAL_PROXY;
+ assert.equal(clientIp(req('127.0.0.1','192.0.2.1')),'127.0.0.1');
+ process.env.PLEX_TRUST_LOCAL_PROXY='1';
+ assert.equal(clientIp(req('127.0.0.1','192.0.2.1')),'192.0.2.1');
+ assert.equal(clientIp(req('127.0.0.1','2001:db8::3')),'2001:db8::3');
+ assert.equal(clientIp(req('127.0.0.1','invalid')),'127.0.0.1');
+ assert.equal(clientIp(req('192.0.2.3','192.0.2.1')),'192.0.2.3');
 });

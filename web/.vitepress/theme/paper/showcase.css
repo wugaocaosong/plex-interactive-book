@@ -1,0 +1,32 @@
+.pilot-room header .sp-switch{margin-left:auto;color:#ffe0a2;border-color:#caa6738a}
+.pilot-room .sp-switch+.pilot-toggle{margin-left:0}
+.sp-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pilot .sp-actions button:first-child{background:#f7d594;color:#132a45}
+.pilot .sp-actions button:first-child:hover{background:#ffe1ad}
+.sp-preview nav,.sp-status{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:17px 0;padding:0;list-style:none}
+.pilot .sp-preview button{font-size:16px}
+.pilot .sp-preview nav button{padding:1.2em .9em;gap:1em;justify-content:flex-start}
+.pilot .sp-preview nav span{color:#f2ce92;font:600 20px Georgia}
+.pilot .sp-preview time{margin-left:auto;color:#c1d4ec;font-size:14px}
+.pilot .sp-preview p{font-size:14px;color:#c6d3ed}
+.sp-status li{padding:6px 12px;background:#c7deff0f;display:flex;justify-content:space-between}
+.sp-status b{color:#91dcc8}
+.sp-status .warn b{color:#ffcf88}
+html.plex-showtime .sp-controls{display:flex;position:fixed;pointer-events:auto;z-index:2147483500;left:50%;top:max(6px,env(safe-area-inset-top));translate:-50% 0;align-items:center;gap:2px;border:1px solid #debd83b0;padding:3px;background:#081a33f2;color:#f6eacf;border-radius:11px;box-shadow:0 3px 22px #0213224d;opacity:1;transition:opacity .25s,translate .25s;max-width:98vw;overflow:auto}
+html.plex-showtime .sp-controls button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:6px;min-height:37px;padding:2px clamp(4px,.9vw,12px);cursor:pointer;color:#f6eacf;font:600 clamp(13px,1.2vw,20px)/1.35 "Noto Sans SC","Microsoft YaHei",sans-serif;white-space:nowrap}
+html.plex-showtime .sp-controls button:is(:hover,:focus-visible){background:#254467;outline:1px solid #e6bd7c}
+html.plex-showtime .sp-controls button:disabled{opacity:.6;cursor:default}
+html.plex-showtime .sp-controls button svg{color:inherit;width:1.42em;height:1.42em;flex-shrink:0}
+html.plex-showtime .sp-controls.quiet:not(:hover,:has(:focus-visible)){opacity:.26;translate:-50% -74%}
+html.plex-showtime :is(.fd-exterior,.turn-notice,.study-toast){display:none}
+html.plex-showtime :is(.ow-copy p,.rc-orders,.rc-foot,.fd main,.course){font-size:clamp(16px,1.25vw,23px)}
+@media(max-width:600px){
+ .sp-preview nav,.sp-status{grid-template-columns:1fr}
+ .pilot .sp-preview nav button{padding:.55em}
+ .pilot-room header{flex-wrap:wrap}
+ .pilot-room .sp-switch+.pilot-toggle{margin-left:auto}
+}
+@media(prefers-reduced-motion:reduce){html.plex-showtime .sp-controls{transition:none}}
+
+/* The private route bar takes the ordinary navigation row's place. */
+html.plex-showtime :is(.reader-rail-left,.reader-rail-right,.reader .reader-toolbar){visibility:hidden}

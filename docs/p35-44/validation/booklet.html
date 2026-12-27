@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLEX 五站测评 · 教师打印母版</title>
+<style>
+:root{--ink:#132c50;--gold:#815622}
+*{box-sizing:border-box}
+body{background:#e9e8e4;color:var(--ink);font:11pt/1.6 "Noto Sans SC","Microsoft Yahei",sans-serif;margin:0}
+main{display:flex;flex-direction:column;gap:1em;align-items:center;padding:1em 0}
+article{background:white;width:210mm;min-height:297mm;padding:13mm 17mm 10mm}
+header,footer{display:flex;align-items:baseline;justify-content:space-between}
+header{border-top:2px solid var(--ink);padding-top:4mm}
+header span{letter-spacing:.14em;font-weight:600}
+h1{font:700 23pt/1.5 "Noto Serif SC","SimSun",serif;letter-spacing:.06em;margin:.3em 0 .18em}
+p{margin:.28em 0}
+article>p{margin:0 0 5mm;color:#36465c}
+section{border-top:1px solid #b9ab94;padding:2.4mm 0}
+h2{margin:0;font-size:12pt}
+h2 span{color:var(--gold);font:700 14pt/1.3 Georgia,serif;padding-right:.8em}
+.answer{color:#52627a;display:block;font-size:10pt;margin-top:1mm}
+.answer b{font-weight:500;float:left;padding-right:2mm}
+.answer:after{content:"";display:block;height:7.4mm;border-bottom:1px dotted #8590a2}
+footer{border-bottom:2px solid #173454;padding-bottom:2mm;margin-top:3mm;letter-spacing:.04em;font-size:9pt;color:#465778}
+@media print{
+ @page{size:A4;margin:0}
+ body{background:white}
+ main{display:block;padding:0}
+ article{min-height:auto;break-after:page}
+ article:last-child{break-after:auto}
+}
+</style>
+<main>
+<article>
+<header><span>✧ PLEX　 /　GENIUS 算法</span>代号　T – __________ – __________</header>
+<h1>A　·　航行前的五道题</h1>
+<p>用时 15 分钟，共 10 分。独立作答，不查资料。请只写随机代号。可画图或用短句。</p>
+<section><h2><span>01</span>环形救生舱</h2>
+<p>1 至 6 号围成一圈，沿编号递增方向循环。从 1 号报 1，报到 3 的人离开，由下一人重新报 1。写出最先离开的两人。若用单向循环链表，第一次删除后要把哪个人的 next 改为指向谁？</p>
+<div class="answer"><b>两次出列顺序</b></div><div class="answer"><b>第一次改线</b></div></section>
+<section><h2><span>02</span>失联的十一号</h2>
+<p>空表槽号 0 至 4，以编号除以 5 的余数为起点，冲突时逐格向右，末尾绕回 0。依次插入 1、6、11，删除 6。查找 11 时，若删除处留 ×，依次查哪些槽？若直接清成空槽，会发生什么，为什么？</p>
+<div class="answer"><b>槽号顺序</b></div><div class="answer"><b>若直接清空</b></div></section>
+<section><h2><span>03</span>轨道电梯</h2>
+<p>二叉搜索树的根为 10，右孩子为 30。30 的左孩子为 20，右孩子为 40，没有其他节点。以 10 为支点左旋一次。新根是谁？从新根查找 20，依次访问哪些节点？</p>
+<div class="answer"><b>新根</b></div><div class="answer"><b>查找路径</b></div></section>
+<section><h2><span>04</span>月面信标</h2>
+<p>4 行 4 列，每行放一个信标，同行、同列和两种对角线都不能冲突。列号从 1 起。前两行放在第 1、3 列。第三行为什么没有可选列？保留第一行，第二行可以改到哪一列？</p>
+<div class="answer"><b>第三行排除理由</b></div><div class="answer"><b>改放位置</b></div></section>
+<section><h2><span>05</span>最后十吨</h2>
+<p>飞船限载 10 吨。A 重 4 吨得 11 分，B 重 5 吨得 12 分，C 重 5 吨得 12 分。每件最多选一次且不能拆分。怎样装得分最高？用一组数字说明，先装每吨得分最高的设备能否达到同样的分数。</p>
+<div class="answer"><b>选择和总分</b></div><div class="answer"><b>比较过程</b></div></section>
+<footer><span>五站测评　·　A 卷</span><span>每题 2 分　 /　1 页</span></footer>
+</article>
+<article>
+<header><span>✧ PLEX　 /　GENIUS 算法</span>代号　T – __________ – __________</header>
+<h1>B　·　返回星港的五道题</h1>
+<p>用时 15 分钟，共 10 分。独立作答，不查资料。请只写随机代号。可画图或用短句。</p>
+<section><h2><span>01</span>环形救生舱</h2>
+<p>1 至 6 号围成一圈，沿编号递增方向循环。从 3 号报 1，报到 3 的人离开，由下一人重新报 1。写出最先离开的两人。若用单向循环链表，第一次删除后要把哪个人的 next 改为指向谁？</p>
+<div class="answer"><b>两次出列顺序</b></div><div class="answer"><b>第一次改线</b></div></section>
+<section><h2><span>02</span>失联的十四号</h2>
+<p>空表槽号 0 至 4，以编号除以 5 的余数为起点，冲突时逐格向右，末尾绕回 0。依次插入 4、9、14，删除 9。查找 14 时，若删除处留 ×，依次查哪些槽？若直接清成空槽，会发生什么，为什么？</p>
+<div class="answer"><b>槽号顺序</b></div><div class="answer"><b>若直接清空</b></div></section>
+<section><h2><span>03</span>轨道电梯</h2>
+<p>二叉搜索树的根为 70，左孩子为 50。50 的左孩子为 40，右孩子为 60，没有其他节点。以 70 为支点右旋一次。新根是谁？从新根查找 60，依次访问哪些节点？</p>
+<div class="answer"><b>新根</b></div><div class="answer"><b>查找路径</b></div></section>
+<section><h2><span>04</span>月面信标</h2>
+<p>4 行 4 列，每行放一个信标，同行、同列和两种对角线都不能冲突。列号从 1 起。前两行放在第 4、2 列。第三行为什么没有可选列？保留第一行，第二行可以改到哪一列？</p>
+<div class="answer"><b>第三行排除理由</b></div><div class="answer"><b>改放位置</b></div></section>
+<section><h2><span>05</span>更换飞船</h2>
+<p>飞船限载 9 吨。A 重 4 吨得 12 分，B 重 5 吨得 14 分，C 重 3 吨得 10 分。每件最多选一次且不能拆分。怎样装得分最高？用一组数字说明，先装每吨得分最高的设备能否达到同样的分数。</p>
+<div class="answer"><b>选择和总分</b></div><div class="answer"><b>比较过程</b></div></section>
+<footer><span>五站测评　·　B 卷</span><span>每题 2 分　 /　1 页</span></footer>
+</article>
+<article>
+<header><span>✧ PLEX　 /　GENIUS 算法</span>代号　T – __________ – __________</header>
+<h1>C　·　在校园里解决新问题</h1>
+<p>用时 15 分钟，共 10 分。独立作答，不查资料。请只写随机代号。可画图或用短句。</p>
+<section><h2><span>01</span>轮值小组</h2>
+<p>展台服务小组按 A、B、C、D、E、F 循环交接。今天从 D 算第 1 组，数到第 3 组就安排休息，再由下一组重新从 1 开始。写出前两个休息组。第一次安排后，哪个组要把交接对象改成谁？</p>
+<div class="answer"><b>休息顺序</b></div><div class="answer"><b>第一次改交接</b></div></section>
+<section><h2><span>02</span>图书馆取件格</h2>
+<p>7 个空格从 0 编到 6。取件码除以 7 的余数决定起始格，占用时逐格向右，末尾绕回 0。依次存 6、13、20，取走 13 并留“已取”牌。按同一规则找 20 会依次查哪些格？若撤牌且见空就停，为什么会漏找？</p>
+<div class="answer"><b>查找顺序</b></div><div class="answer"><b>撤牌的后果</b></div></section>
+<section><h2><span>03</span>档案索引</h2>
+<p>档案用“左小右大”的树查找。根 20 的右孩子是 60，60 的左、右孩子分别是 40 和 80。现将 60 提为根，20 放到它左侧，80 留在右侧。40 要接到谁的哪一侧？写出调整后查 40 经过的全部编号。</p>
+<div class="answer"><b>连接位置</b></div><div class="answer"><b>查找路径</b></div></section>
+<section><h2><span>04</span>无线电排班</h2>
+<p>4 个时段各选一个频道，频道号为 1 至 4。两时段不能同频，频道号之差的绝对值也不能等于时段之差。前三段选了 1、4、2。第 4 段为什么无解？每次撤销最近一段，至少撤几次才能尝试一个新频道？</p>
+<div class="answer"><b>无解理由</b></div><div class="answer"><b>撤销次数与改法</b></div></section>
+<section><h2><span>05</span>离线资源包</h2>
+<p>设备只余 12 MB。整包 A 占 5 MB 值 14 分，B 占 4 MB 值 12 分，C 占 7 MB 值 17 分。每包仅可下载一次。怎样下载总分最高？用数字检验先下载每 MB 得分最高的资源包是否划算。</p>
+<div class="answer"><b>选择和总分</b></div><div class="answer"><b>比较过程</b></div></section>
+<footer><span>五站测评　·　C 卷</span><span>每题 2 分　 /　1 页</span></footer>
+</article>
+</main>
+</html>

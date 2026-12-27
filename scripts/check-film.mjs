@@ -4,7 +4,7 @@ import {chromium} from 'playwright'
 import sharp from 'sharp'
 const {login,username,password}=JSON.parse(fs.readFileSync('output/p12-account.json','utf8'))
 fs.mkdirSync('output/p34',{recursive:true})
-const base='http://127.0.0.1:5190'
+const base=process.env.PLEX_TEST_URL||'http://127.0.0.1:5190'
 const chrome='C:/Program Files/Google/Chrome/Application/chrome.exe'
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH||(fs.existsSync(chrome)?chrome:undefined)})
 const reduced=process.argv.includes('reduced'), mobile=process.argv.includes('mobile')
@@ -107,6 +107,10 @@ try{
  await snap('flight',900);await snap('cargo',1480)
  await clock(14)
  await key('Digit5');await shot(4)
+ await hit(scene('.workbench-key'))
+ assert.equal(await el(scene('.paper-advanced')).getAttribute('aria-pressed'),'false')
+ await hit(scene('.workbench-key'))
+ await el(scene('.workbench-drop')).waitFor({state:'hidden'})
  await hit(scene('[data-astronaut="3"]'))
  for(let k=0;k<18;k++)await hit(scene('[data-ring="next"]'))
  await snap('finish',1470)

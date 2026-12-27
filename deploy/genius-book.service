@@ -1,0 +1,23 @@
+[Unit]
+Description=PLEX Genius textbook web gateway
+After=network.target genius-book-api.service
+Wants=genius-book-api.service
+[Service]
+User=geniusbook
+Group=geniusbook
+WorkingDirectory=/www/server/genius-releases/p54-20261227
+Environment=PLEX_API_TARGET=http://127.0.0.1:5127
+Environment=PLEX_BOOK_DIST=/www/server/genius-releases/p54-20261227/dist
+Environment=PLEX_TRUST_LOCAL_PROXY=1
+Environment=PLEX_COOKIE_SECURE=1
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node scripts/serve-dist.mjs --port 5192
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+[Install]
+WantedBy=multi-user.target

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vCarry } from '../voyage/carry'
 import {logStep} from './coach'
 import { computed, onMounted, ref, nextTick } from 'vue'
 import { localLearningKey } from '../learning-scope'
@@ -62,6 +63,20 @@ function apply(s: MontyHallSession, kind: 'tick' | 'move' | 'success') {
   try { localStorage.setItem(storageKey, JSON.stringify(s)); saved.value = true }
   catch { saved.value = false }
 }
+const pulled=ref<number|null>(null),opening=ref(0)
+function handle(door:Door){
+  const s=session.value
+  if(props.paused||stats.value||s.step===1||s.step===3||door===s.opened)return false
+  return {
+    label:'',
+    move:(to:string|null,dx:number)=>{
+      pulled.value=to===null?null:Number(to)
+      opening.value=Math.min(46,Math.abs(dx)*.75)
+    },
+    accepts:(to:string)=>Number(to)===door||s.step===2&&Number(to)!==s.opened,
+    drop:(to:string)=>pick(Number(to) as Door)
+  }
+}
 function pick(door: Door) {
   const s = session.value
   if (s.step === 0) apply(chooseFirst(s, door), 'tick')
@@ -99,15 +114,16 @@ async function showStats(open: boolean) {
 </script>
 
 <template>
-  <section class="doors-scene" :data-step="session.step" :class="{ paused }" :style="{ '--unfold': unfold }"
+  <section class="doors-scene" data-workbench :data-step="session.step" :class="{ paused }" :style="{ '--unfold': unfold }"
     aria-label="三门问题" @keydown.esc="stats && showStats(false)">
     <div class="theatre" :inert="stats">
       <div class="stage" ref="stage" @pointermove="parallax" @pointerleave="stage?.style.removeProperty('--shift')">
         <div class="backdrop" aria-hidden="true" />
         <div class="playfield">
-          <button v-for="door in doors" :key="door" class="portal" type="button" :data-door="door + 1"
+          <button v-for="door in doors" :key="door" class="portal" v-carry="handle(door)" :data-berth="door" type="button" :data-door="door + 1"
+            :style="pulled===door?{'--swing':opening+'deg'}:undefined"
             :aria-label="label(door)" :disabled="paused || session.step === 1 || session.step === 3 || session.opened === door"
-            :class="{ selected: session.first === door, open: session.opened === door || session.step === 3, winner: session.step === 3 && door === session.prize }"
+            :class="{ pulling:pulled===door, selected: session.first === door, open: session.opened === door || session.step === 3, winner: session.step === 3 && door === session.prize }"
             @click="pick(door)">
             <span class="shade"></span>
             <span class="card">
@@ -178,3 +194,8 @@ async function showStats(open: boolean) {
 </template>
 
 <style scoped src="./doors.css"></style>
+<style scoped>
+.stage .portal.voyage-lifted{opacity:1}
+.portal.pulling .card .leaf{transition:none;transform:translateZ(1px) rotateY(calc(-1 * var(--swing)))}
+.portal.pulling .card .leaf.right{transform:translateZ(1px) rotateY(var(--swing)) translateX(-100%) scaleX(-1)}
+</style>

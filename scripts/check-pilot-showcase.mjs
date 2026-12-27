@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { chromium } from '@playwright/test'
 
-const base = 'http://127.0.0.1:5190'
+const base = process.env.PLEX_TEST_URL || 'http://127.0.0.1:5190'
 const out = 'output/p26'
 const labs = [
   [6, 'chapter_hashing/hash_collision', '.dc-berth'],
@@ -48,7 +48,11 @@ async function verifyPage(index, via) {
   assert.ok((await tab.innerText()).includes((index + 1) + '/5'))
   if (id === 4) {
     assert.equal(await spread.locator('.voyage').count(), 0)
+    const tools = spread.locator('.workbench-key')
+    await tools.click()
     assert.equal(await spread.locator('.paper-advanced').getAttribute('aria-pressed'), 'false')
+    await tools.click()
+    await spread.locator('.workbench-drop').waitFor({state:'hidden'})
   } else {
     assert.equal(await spread.locator('[data-voyage-chapter="' + id + '"]').count(), 1)
   }

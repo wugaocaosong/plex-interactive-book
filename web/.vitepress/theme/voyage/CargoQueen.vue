@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
+import { vCarry } from './carry'
 import type { StageProps, StageStep } from './contract'
 import {
   initial, attacks, queenMetrics, queenTree, pathLabel, queenAction,
@@ -44,6 +45,31 @@ function action(key:string,index=-1,k=0){
   if(s.kind==='hash')return
   emit('step',s.kind==='queen'?queenAction(s,key,index):cargoAction(s,key,index,k))
 }
+const hover=ref(-1)
+const preview=computed(()=>{
+  const view=g.value
+  if(!view||hover.value<0)return
+  const lot=view.s.lots[hover.value]
+  const weight=view.wholeMode?lot.weight:Math.min(view.remaining,lot.weight)
+  const excess=Math.max(0,weight-view.remaining)
+  return {excess,weight,value:view.value+weight*density(lot)}
+})
+function freight(i:number,unload=false){
+  const view=g.value
+  if(!view||props.paused||open.value||!!view.s.amounts[i]!==unload)return false
+  const lot=view.s.lots[i]
+  return {
+    label:lot.name+' · '+(unload?view.s.amounts[i]:lot.weight)+' 吨',
+    accepts:(to:string)=>to===(unload?'stock'+i:'hold'),
+    move:(to:string|null)=>{hover.value=to==='hold'?i:-1},
+    drop:()=>{if(view.s===g.value?.s||!props.state)action('load',i)}
+  }
+}
+function beacon(){
+  const view=q.value
+  if(!view||props.paused||open.value||view.win)return false
+  return {label:'第 '+(view.row+1)+' 行',drop:(to:string)=>action('tile',Number(to))}
+}
 function inputValue(event:Event){return Number((event.target as HTMLInputElement).value)}
 
 const open=ref(false)
@@ -85,16 +111,16 @@ const queenMessage=computed(()=>{
 })
 </script>
 <template>
-<section class="cq-paper" :class="{'cq-board':!!q,'cq-fuel':g&&!g.wholeMode}">
+<section class="cq-paper" data-workbench :class="{'cq-board':!!q,'cq-fuel':g&&!g.wholeMode}">
  <header v-if="q" class="cq-copy">
   <h2>月面<br>信标禁区</h2>
   <h3>回溯 · {{q.s.size}} × {{q.s.size}}</h3>
   <p>{{q.s.first===null?'每行放一座信标。同列或斜线上会产生干扰。':'首行已固定。从第二行开始，避开同列与斜线。'}}</p>
  </header>
  <header v-else-if="g" class="cq-copy">
-  <h2>最后<br>十吨</h2>
+  <h2>最后<br>{{g.s.capacity===10?'十':g.s.capacity}}吨</h2>
   <h3>{{g.wholeMode?'整件装舱':'燃料交易所'}}</h3>
-  <p>{{g.wholeMode?'点击货箱装入设备。每件限装一次。':'点击油罐分装燃料，拖动阀门微调。'}}</p>
+  <p>{{g.wholeMode?'将设备拖入货舱，每件限装一次。':'将燃料拖入货舱，用阀门微调。'}}</p>
  </header>
 
  <div class="cq-stage">
@@ -168,7 +194,7 @@ const queenMessage=computed(()=>{
     <g v-for="n in board.n" :key="n" :transform="'translate('+point(n-.5,0,board.n)[0]+' 91)'">
      <path d="M-20 0L0-14L20 0L0 14Z" :fill="paint('brass')" stroke="#feda8d" stroke-width="2"/>
     </g>
-    <g v-for="t in board.cells" :key="t.cell" class="cq-tile" :class="{chosen:t.active,locked:t.locked}"
+    <g v-for="t in board.cells" :key="t.cell" class="cq-tile" :data-berth="t.active?t.c:undefined" :class="{chosen:t.active,locked:t.locked}"
      :role="t.active?'button':undefined" :tabindex="t.active?0:undefined" :aria-disabled="!t.active" :data-voyage-act="'queen-'+t.cell"
      :aria-label="'第'+(t.r+1)+'行第'+(t.c+1)+'列'+(t.beacon?'已放置':t.blocked?'受干扰':'')"
      @click="t.active&&action('tile',t.c)" @keydown="t.active&&key($event,'tile',t.c)">
@@ -191,6 +217,10 @@ const queenMessage=computed(()=>{
       <path :d="'M'+beam.a.join(' ')+'L'+beam.z.join(' ')" stroke="#ffedc3" stroke-width="3.8" stroke-dasharray="8 6"/>
       <circle :cx="beam.z[0]" :cy="beam.z[1]" r="21" stroke="#fff3c0" stroke-width="3" fill="none"/>
      </g>
+    </g>
+    <g v-if="!q.win" class="cq-pickup" transform="translate(832 130) scale(.85)" v-carry="beacon()">
+      <rect x="-60" y="-136" width="120" height="154" fill="transparent"/>
+      <use :href="href('tower')"/>
     </g>
     <g class="cq-placed">
      <template v-for="t in board.cells" :key="t.cell">
@@ -237,6 +267,8 @@ const queenMessage=computed(()=>{
       <path d="M512 65Q650 13 829 34Q616 57 513 111Z" fill="#ffb736" opacity=".8"/>
       <path d="M513 82Q640 34 752 42Q606 57 513 103Z" fill="#fff5ca"/>
     </g>
+    <g data-berth="hold" class="cq-hold" :class="{'cq-overload':preview?.excess}">
+    <rect x="231" width="430" height="201" fill="transparent"/>
     <g :class="{'cq-depart':g.won}" :style="{'--cargo-weight':16*g.used/g.s.capacity+'px'}">
       <image :href="shuttle" x="238" y="-18" width="405" height="270" preserveAspectRatio="xMidYMid meet" class="cq-shuttle"/>
     </g>
@@ -258,16 +290,22 @@ const queenMessage=computed(()=>{
     <g class="cq-gauge" transform="translate(72 -23) scale(.84 1)">
      <rect x="194" y="131" width="504" height="65" rx="14" :fill="paint('rim')" stroke="#7f501e" stroke-width="2"/>
      <rect x="204" y="140" width="484" height="46" rx="8" :fill="paint('blue')" stroke="#ffeac9" stroke-width="3"/>
-     <g v-for="(amt,i) in g.s.amounts" :key="i" :transform="'translate('+(209+g.offsets[i]*474/g.s.capacity)+' 145)'">
-      <template v-if="amt">
+     <g v-for="(amt,i) in g.s.amounts" :key="i" v-carry="freight(i,true)" :data-unload="i" :transform="'translate('+(209+g.offsets[i]*474/g.s.capacity)+' 145)'">
+      <template v-if="amt&&!preview">
        <rect :width="amt*474/g.s.capacity-1" height="36" :rx="g.wholeMode?2:8" :fill="paint(['bone','brass','bone'][i])" />
        <text :x="amt*237/g.s.capacity" y="27" class="cq-ink" :font-size="amt*474/g.s.capacity<40?13:24">{{g.s.lots[i].name}}{{amt*474/g.s.capacity>100?' '+amt+' 吨':''}}</text>
       </template>
      </g>
      <path v-for="n in g.s.capacity-1" :key="n" :d="'M'+(209+n*474/g.s.capacity)+' 145v7m0 22v7'" stroke="#b19869" stroke-width="1.5"/>
-     <text v-if="!g.used" x="446" y="173" font-size="24">空舱　·　可装 {{g.s.capacity}} 吨</text>
+     <rect v-if="preview&&g.used" x="209" y="145" :width="g.used*474/g.s.capacity" height="36" :fill="paint('bone')"/>
+     <rect v-if="preview" :x="209+g.used*474/g.s.capacity" y="145" :width="Math.min(g.remaining,preview.weight)*474/g.s.capacity" height="36" :fill="preview.excess?'#c3725f':'#ecc26e'"/>
+     <text v-if="preview" x="446" y="173" font-size="24" stroke="#0a274f" stroke-width="6" paint-order="stroke">
+       {{preview.excess?'超重 '+pretty(preview.excess)+' 吨':preview.weight?'装入 '+preview.weight+' 吨 · 价值 '+pretty(preview.value):'已满载'}}
+     </text>
+     <text v-else-if="!g.used" x="446" y="173" font-size="24">空舱　·　可装 {{g.s.capacity}} 吨</text>
     </g>
-    <g v-for="(lot,i) in g.s.lots" :key="lot.name" class="cq-load" :transform="'translate('+stockX(i)+' '+stockY(i)+')'" role="button" tabindex="0"
+    </g>
+    <g v-for="(lot,i) in g.s.lots" :key="lot.name" class="cq-load" v-carry="freight(i)" :data-berth="'stock'+i" :transform="'translate('+stockX(i)+' '+stockY(i)+')'" role="button" tabindex="0"
      :aria-label="lot.name+' '+lot.weight+' 吨，价值 '+lot.value+'，每吨 '+pretty(density(lot))+'，'+(g.s.amounts[i]?'卸下 '+g.s.amounts[i]+' 吨':g.wholeMode?'装入整件':'尽量装满')" :aria-pressed="!!g.s.amounts[i]" :data-voyage-act="'load-'+i" @click="action('load',i)" @keydown="key($event,'load',i)">
      <use :href="href('plinth')" transform="scale(1.53 1.6)"/>
      <g :transform="'translate(0 '+(g.s.amounts[i]?-10:0)+') scale(.81)'" class="cq-package" :style="{'--shelf':(190+i*96)+'ms'}">
@@ -310,7 +348,7 @@ const queenMessage=computed(()=>{
 
  <div v-if="q" class="cq-actions">
   <div aria-live="polite"><h3>{{queenMessage}}</h3>
-   <p>{{q.s.path.length?'已布设　'+pathLabel(q.s.path):'点击金色行，选择一处安放信标。'}}</p>
+   <p>{{q.s.path.length?'已布设　'+pathLabel(q.s.path):'将信标放在金色行。'}}</p>
   </div>
   <div class="cq-buttons">
    <button data-voyage-act="branches" :aria-expanded="open" @click="open=!open">分支与棋盘</button>
@@ -322,7 +360,7 @@ const queenMessage=computed(()=>{
  <div v-if="g" class="cq-actions">
   <div aria-live="polite">
    <h3>{{g.s.target===g.s.mode?'':'对照 · '}}价值 {{pretty(g.value)}}　余量 {{g.remaining}} 吨</h3>
-   <label>限重 {{g.s.capacity}} 吨　<input type="range" min="7" max="16" aria-label="限重" :value="g.s.capacity" @change="action('capacity',inputValue($event))">　调整后重装</label>
+   <label>限重 {{g.s.capacity}} 吨　<input type="range" min="7" max="16" aria-label="限重" title="更改限重后重新装载" :value="g.s.capacity" @change="action('capacity',inputValue($event))"></label>
   </div>
   <div class="cq-buttons">
    <button data-voyage-act="empty" @click="action('empty')">清空货舱</button>
@@ -399,7 +437,7 @@ const queenMessage=computed(()=>{
           </template>
           <p v-if="g.s.proof" class="cq-remark">整件最优 {{g.whole.optimal}}，可分最优 {{pretty(g.fuel.optimal)}}。{{g.wholeMode?'从末行往上读　'+g.traceLabel:'先装单位价值更高的批次，任何等重交换都无法再提高总价值。'}}</p>
           <div class="cq-options">
-            <button data-voyage-act="proof" @click="action('proof')">{{g.s.proof?'收起对照':(g.wholeMode?'回溯最优装载':'对照两种最优值')+(g.won?'':' · 三级提示')}}</button>
+            <button data-voyage-act="proof" @click="action('proof')">{{g.s.proof?'收起对照':(g.wholeMode?'回溯最优装载':'对照两种最优值')}}</button>
             <button v-if="g.wholeMode" data-voyage-act="fault" @click="action('fault')">单件重复故障</button>
           </div>
         </template>
@@ -409,3 +447,8 @@ const queenMessage=computed(()=>{
 </section>
 </template>
 <style src="./cargoqueen.css"></style>
+<style>
+.cq-art .cq-hold.cq-overload.voyage-receiving{filter:drop-shadow(0 0 7px #d05127)!important}
+.cq-tile.voyage-receiving polygon{stroke-width:6;stroke:#fff8cd;fill:#c9933d}
+.cq-pickup:hover,.cq-load[data-carry]:hover{filter:drop-shadow(0 0 6px #ffe094)}
+</style>

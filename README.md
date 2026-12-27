@@ -1,5 +1,7 @@
 # PLEX · 星轨编程
 
+**2026-12-27　Genius 算法 P54**　[访问官网](https://genius.wuyeni.cn/) · [最新版产品介绍与综合性实验报告素材](docs/PLEX-Genius-Product-Guide.md) · [P35–P44 技术总结](docs/p35-44/README.md) · [P45–P54 技术总结](docs/p45-54/README.md) · [官网发布与验收](docs/2026-12-27-genius-release.md)
+
 **2026-12-26 · [P15–P34 全书实验与演示系统技术更新](docs/2026-12-26-plex-p15-p34.md)**　17 个远征任务、正文与实验舱统一、五站影院、实验回放和教师统计。另见[现场操作手册](docs/P27-P34-showcase.md)与[实机画册](docs/visuals/p15-p34/README.md)。
 
 **[P12–P14 技术总结](docs/P12-P14-technical-summary.md)**　汇报模式、智能伴学、实验报告、账号隔离与验收复现。另见[现场操作手册](docs/P14-demo.md)。

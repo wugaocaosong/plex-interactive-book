@@ -1,5 +1,5 @@
 import type {Round} from './timeline'
-import {ringAt,total} from '../paper/ring-state.ts'
+import {ringAt,crew} from '../paper/ring-state.ts'
 import {hashLayout,queenMetrics,cargoMetrics,initial} from './discovery.ts'
 import {layout,liftStart} from './workshop.ts'
 
@@ -26,12 +26,13 @@ export function routeFrames(r:Round):ReplayTrack{
  for(const k of path)frames.push({...r.frames[k],source:k+1})
  return {chapter:r.chapter,seed:r.seed,cursor,frames}
 }
-export function ringFrames(end:number):ReplayTrack{
+export function ringFrames(end:number,seats=crew,every=3):ReplayTrack{
+ const total=(seats.length-1)*every
  const frames=Array.from({length:Math.min(total,end)+1},(_,count)=>{
-   const state={...ringAt(count),count}
-   const boarded=count>0&&count%3===0
-   const text=!count?'从 1 号开始报数。':state.last+' 号'+(boarded?'登艇':'报到 '+count%3)+'，'+(state.finished?'最后留下 ':'下一位是 ')+state.next+' 号。'
-   const code=['alive = list(range(1, 8))','cursor = 0','for count in range(1, 19):','    if count % 3 == 0:','        alive.pop(cursor)','    else:','        cursor += 1','    cursor %= len(alive)']
+   const state={...ringAt(count,seats,every),seats,every,count}
+   const boarded=count>0&&count%every===0
+   const text=!count?'从 '+seats[0]+' 号开始报数。':state.last+' 号'+(boarded?'登艇':'报到 '+count%every)+'，'+(state.finished?'最后留下 ':'下一位是 ')+state.next+' 号。'
+   const code=['alive = ['+seats.join(', ')+']','cursor = 0','for count in range(1, '+(total+1)+'):','    if count % '+every+' == 0:','        alive.pop(cursor)','    else:','        cursor += 1','    cursor %= len(alive)']
      .map((s,i)=>(i===(!count?0:boarded?4:6)?'›':' ')+s).join('\n')
    return {source:count,state,text,code}
  })

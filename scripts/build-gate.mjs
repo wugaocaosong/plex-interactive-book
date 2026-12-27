@@ -6,5 +6,6 @@ import {resolve} from 'node:path';
 const root=resolve(import.meta.dirname,'..');
 const dist=resolve(root,process.argv[2]||'web/.vitepress/dist');
 await build({configFile:false,root:resolve(root,'gate'),base:'/gate/',plugins:[vue()],build:{outDir:resolve(dist,'gate'),emptyOutDir:true,rollupOptions:{output:{entryFileNames:'entry-[hash].js',assetFileNames:'entry-[hash][extname]'}}}});
-for(const name of ['poster','p11-stars','p11-archive','p11-mentor'])await cp(resolve(root,'assets/design/handbook',name+'.jpg'),resolve(dist,'gate',name+'.jpg'));
+for(const name of ['edition-desk','edition-page','edition-lab','edition-mentor'])await cp(resolve(root,'assets/design/handbook',name+'.jpg'),resolve(dist,'gate',name+'.jpg'));
+await (await import('./build-travel.mjs')).buildTravel(dist);
 await writeFile(resolve(dist,'book-build.json'),JSON.stringify({...bookIdentity(root),builtAt:new Date().toISOString()}));

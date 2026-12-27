@@ -1,0 +1,24 @@
+[Unit]
+Description=PLEX Genius account and classroom API
+After=network.target
+[Service]
+User=geniusbook
+Group=geniusbook
+WorkingDirectory=/www/server/genius-releases/p54-20261227/backend
+EnvironmentFile=/etc/genius-book.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=HOME=/var/lib/genius-book
+Environment=FLASK_ENV=production
+Environment=LEARNER_STATE_WORKER_ENABLED=false
+Environment=COUNTEREXAMPLE_GENERATION_WORKER_ENABLED=false
+Environment=CODE_EXECUTION_BACKEND=disabled
+ExecStart=/www/server/genius-releases/p54-20261227/venv/bin/gunicorn -w 1 --threads 5 -t 115 -b 127.0.0.1:5127 genius_web:application
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+[Install]
+WantedBy=multi-user.target

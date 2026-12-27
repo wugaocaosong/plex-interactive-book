@@ -229,3 +229,9 @@
 @keyframes w-rotate-cog{from{transform:rotate(128deg)}}
 @keyframes w-brass-bounce{from{translate:0 16%;opacity:0;scale:.66}}
 @keyframes w-clock-rise{from{transform:perspective(900px) rotateX(69deg);opacity:.2}}
+
+.w-key-editor input{font:inherit;color:inherit;min-width:4.25em;border:1px solid #a7834d;border-radius:.25em;background:#fff9ed;padding:.3em}
+.w-lab .w-tree:empty,.w-lab .w-tree.voyage-receiving{outline:2px dashed #e7bc61;outline-offset:-.12em;border-radius:1.1em}
+.w-lab .w-cabin.voyage-receiving,.w-lab .w-dock.voyage-receiving .w-placard{outline:.12em solid #fff5c6;outline-offset:.1em}
+
+.w-lab .w-tree:has(.w-cabin:nth-of-type(6)) .w-cabin{width:calc(var(--diameter)*.85);height:calc(var(--diameter)*.85)}

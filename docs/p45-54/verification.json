@@ -1,0 +1,30 @@
+{
+  "study": {
+    "expected": 148,
+    "examined": 148,
+    "rendered": 148,
+    "missing": [],
+    "chapterEntries": 120,
+    "plates": 120,
+    "miniatures": 120,
+    "legacy": 8,
+    "legacyOnly": 0,
+    "noChapterMiniatures": [],
+    "consoleOrRequestErrors": [],
+    "seconds": 71
+  },
+  "firstSpread": {
+    "expected": 147,
+    "examined": 147,
+    "rendered": 147,
+    "blank": [],
+    "sparse": [],
+    "overflow": [],
+    "failed": [],
+    "seconds": 140
+  },
+  "scenes": 43,
+  "layoutFailures": [],
+  "labCount": 17,
+  "labErrors": []
+}

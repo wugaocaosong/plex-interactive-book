@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import {useToolbars} from './edition/focus'
+import {launch as openDesk} from './fieldbook/hub'
+import {decoratePlate} from './fieldbook/plates'
 import {composeHandbook,handlePaperFold} from './handbook-layout';
 import {composeAtlas, setAtlasFolio, chainSection} from './atlas';
 import {handleAtlasChain} from './atlas-chain';
@@ -281,6 +284,7 @@ const preferences = ref<ReaderPreferences>({ ...defaultPreferences }),
   storageMessage = ref("");
 
 /* ===== 从旧版移植：笔记气泡 / 脚手架 / 随手记抽屉 / 书签分类 ===== */
+const {fixedTools, showTools, toggleTools} = useToolbars()
 const markBubble = ref<{ x: number; y: number; placement: "above" | "below" }>();
 const padOpen = ref(false);
 
@@ -548,6 +552,7 @@ function decorateTerms(root: HTMLElement) {
   const entry = sections.value.find(s => s.id === root.dataset.section);
   if (entry) composeHandbook(root, entry, sections.value);
   if (entry) composeAtlas(root, entry);
+  if (entry) decoratePlate(root,entry.id,entry.title);
   if(entry)prepareDiagrams(root,entry.id)
   decorateArrayRoute(root);
   decorateAtlasCode(root);
@@ -2114,6 +2119,7 @@ async function layout(place?: ReadingLocator) {
     leaves.value.length - 1,
   );
   disposeDrag = bindPageDrag(host.value, {
+    onBoundaryFold:(value,moving)=>{paperTurn.amount.value=value;paperTurn.moving.value=moving},
     flip,
     canTurn: (direction) =>
       !loading.value &&
@@ -2378,6 +2384,8 @@ onBeforeUnmount(() => {
     :data-font="preferences.font"
     :class="{
       'is-cover': cover,
+      'edition-reader': !cover,
+      'tools-visible': showTools || fixedTools || overlayOpen || searchOpen || bookmarkPicker || loading,
       'single-leaf': !desktop,
       'is-immersed': preferences.immersion,
       'is-back-cover': backCover,
@@ -2411,7 +2419,8 @@ onBeforeUnmount(() => {
       </button>
       <div class="reader-masthead"><button @click="openMenu('contents')">章节导航 <Compass :size="16" /></button>
         <button v-if="!cover && current && sections.length" :disabled="loading || !!error" class="ec-launch" @click="openCoach(sectionId)"><span>✦ </span>伴学</button>
-        <button v-if="!cover && chapterMission!==undefined" class="vx-open" :title="missions[chapterMission].label" @click="openVoyage(chapterMission)"><FlaskConical :size="15"/> 本章实验</button></div>
+        <button v-if="!cover && chapterMission!==undefined" class="vx-open" :title="missions[chapterMission].label" @click="openVoyage(chapterMission)"><FlaskConical :size="15"/> 本章实验</button>
+        <button class="fd-key" @click="openDesk('desk',chapterMission??0,null,0,false,sectionId)"><BookOpen :size="15"/>研究台</button><button v-if="!cover" class="toolbar-toggle" aria-label="固定阅读工具" :title="fixedTools?'自动隐藏阅读工具':'固定阅读工具'" :aria-pressed="fixedTools" @click="toggleTools">•••</button></div>
     </header>
     <p v-if="storageMessage" class="storage-notice" role="alert">
       {{ storageMessage
@@ -2678,18 +2687,18 @@ onBeforeUnmount(() => {
     <Transition name="monty-enter"><MontyCodeStage v-if="montyCodeReady" @navigate="openRecommendedChapter" /></Transition>
     <button v-if="montyCodeReady" class="monty-experience-close monty-code-close" aria-label="返回电子书" @click="closeOverlay">×</button>
     <nav class="reader-rail reader-rail-left" aria-label="阅读导航工具" :inert="(overlayOpen && !montyCodeReady) || loading" @click.capture="leaveMontyStageForNavigation">
-      <div class="rail-heading" aria-hidden="true"><Orbit :size="30"/><small>EXPLORE</small></div>
+
       <button @click="openMenu('contents')"><Compass :size="22"/><span>章节目录</span></button>
       <button @click="openMenu('bookmarks')"><Bookmark :size="21"/><span>我的书签</span></button>
       <button @click="openMenu('notes')"><NotebookPen :size="21"/><span>我的笔记</span></button>
-      <button @click="openMenu('journey')"><ChartNoAxesCombined :size="21"/><span>学习进度</span></button><i class="rail-status" aria-hidden="true"/>
+      <button @click="openMenu('journey')"><ChartNoAxesCombined :size="21"/><span>学习进度</span></button>
     </nav>
     <nav class="reader-rail reader-rail-right" aria-label="学习创作工具" :inert="(overlayOpen && !montyCodeReady) || loading" @click.capture="leaveMontyStageForNavigation">
-      <div class="rail-heading" aria-hidden="true"><Orbit :size="30"/><small>CREATE</small></div>
+
       <button @click="fullscreen"><Expand :size="21"/><span>全屏体验</span></button>
       <button @click="openBoard()"><BookOpen :size="21"/><span>随手黑板</span></button>
       <button @click="openPanel('learning')"><FlaskConical :size="21"/><span>实验舱</span></button>
-      <button @click="openPet()"><MessageCircle :size="21"/><span>呼唤小E</span></button><i class="rail-status" aria-hidden="true"/>
+      <button @click="openPet()"><MessageCircle :size="21"/><span>呼唤小E</span></button>
     </nav>
     <nav class="bottom-navigation" aria-label="阅读主导航" :inert="(overlayOpen && !montyCodeReady) || loading" @click.capture="leaveMontyStageForNavigation">
       <button aria-label="打开目录" @click="openMenu('contents')">
@@ -3213,3 +3222,5 @@ onBeforeUnmount(() => {
   </div>
   <FrameReading v-if="frameActive" :section-id="sectionId" @close="frameActive=false" />
 </template>
+
+<style src="./edition/final.css"/>

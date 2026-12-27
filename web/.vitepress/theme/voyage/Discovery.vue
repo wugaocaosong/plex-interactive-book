@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import CargoQueen from './CargoQueen.vue'
 import { computed, ref } from 'vue'
+import { vCarry } from './carry'
 import type { StageProps, StageStep } from './contract'
 import {
   initial, hashLayout, hashAction, type Discovery,
@@ -29,7 +30,7 @@ const h = computed(()=>{
   const msg=need?`第 ${s.filled+1} 艘 · ${v.keys[s.filled]} 号`
     :!ready?`移走 ${v.keys[1]} 号船`
     :v.miss?'目标失联':v.hit?'找到目标':`寻找 ${v.target} 号船`
-  const sub=need?'点击它应停靠的泊位':!ready?'比较两种删除方式':v.miss?'空位导致提前返航':v.hit?`已探测 ${s.path.length} 格`:v.last==null?'点击第一个探测位置':v.slots[v.last]==='×'?'删除标记允许继续':'未命中，继续前进'
+  const sub=need?'拖动飞船入港':!ready?'比较两种删除方式':v.miss?'空位导致提前返航':v.hit?`已探测 ${s.path.length} 格`:v.last==null?'点击第一个探测位置':v.slots[v.last]==='×'?'删除标记允许继续':'未命中，继续前进'
   return {...v,s,docks,tracks,need,ready,done,msg,sub}
 })
 const details=ref(false)
@@ -38,6 +39,11 @@ const rim=(i:number,y:number)=>[300-284*Math.cos(i*Math.PI/26),y+144*Math.sin(i*
 const truss=Array.from({length:26},(_,i)=>'M'+rim(i,176)+' L'+rim(i,201)+' L'+rim(i+1,176))
 function inputValue(event:Event){return Number((event.target as HTMLInputElement).value)}
 function pathText(path:number[]){return path.join(' → ')||'未探测'}
+function ship(){
+  const view=h.value
+  if(!view||props.paused||!view.need||details.value)return false
+  return {label:view.keys[view.s.filled]+' 号船',drop:(to:string)=>action('slot',Number(to))}
+}
 function action(key:string,index=-1){
   if(h.value)emit('step',hashAction(h.value.s,key,index))
   if(['dock','expand','reuse'].includes(key))details.value=false
@@ -46,7 +52,7 @@ function action(key:string,index=-1){
 
 <template>
   <CargoQueen v-if="chapter!==6" v-bind="props" @step="emit('step',$event)"/>
-  <div v-else-if="h" class="dc-paper" @keydown.esc.stop="details=false">
+  <div v-else-if="h" class="dc-paper" data-workbench @keydown.esc.stop="details=false">
     <aside class="dc-label">
       <h2>消失的<br>{{ h.target===11?'十一':h.target }}号</h2>
       <h3>线性探测</h3>
@@ -99,7 +105,11 @@ function action(key:string,index=-1){
           </g>
         </g>
       </svg>
-      <button v-for="p in h.docks" :key="p.i" class="dc-berth" :style="{left:p.x/6+'%',top:p.y/3.56+'%',zIndex:Math.round(p.y),'--arrival':(240+p.i*52)+'ms'}"
+      <div v-if="h.need" v-carry="ship()" class="dc-incoming">
+        <img src="./shuttle.png" alt="" draggable="false"/>
+        <b>{{h.keys[h.s.filled]}}</b>
+      </div>
+      <button :data-berth="p.i" v-for="p in h.docks" :key="p.i" class="dc-berth" :style="{left:p.x/6+'%',top:p.y/3.56+'%',zIndex:Math.round(p.y),'--arrival':(240+p.i*52)+'ms'}"
         :class="{active:h.last===p.i,visited:h.s.path.includes(p.i),deleted:p.value==='×'}" :data-voyage-act="'slot-'+p.i"
         :aria-label="p.i+' 号泊位，'+(p.value==='×'?'删除标记':p.value===null?'空':p.value+' 号飞船')" @click="action('slot',p.i)">
         <img v-if="typeof p.value==='number'" src="./shuttle.png" alt="" draggable="false"/>
@@ -108,7 +118,7 @@ function action(key:string,index=-1){
     </section>
     <div class="dc-actions" :inert="details">
       <div aria-live="polite"><strong>{{h.ready||h.need?h.msg:'怎样移走 '+h.keys[1]+' 号？'}}</strong>
-      <span>{{h.ready||h.need?h.sub+'　·　'+h.target+' % '+h.capacity+' = '+(h.target%h.capacity):'比较清空泊位和留下标记两种做法'}}</span></div>
+      <span>{{h.ready||h.need?h.sub+'　·　'+(h.need?h.keys[h.s.filled]:h.target)+' % '+h.capacity+' = '+((h.need?h.keys[h.s.filled]:h.target)%h.capacity):'比较清空泊位和留下标记两种做法'}}</span></div>
       <button data-voyage-act="clear" :disabled="h.need" :class="{chosen:h.s.deletion!=='mark'}" @click="action('clear')">清空 {{h.keys[1]}} 号</button>
       <button data-voyage-act="mark" :disabled="h.need" :class="{chosen:h.s.deletion==='mark' && h.s.extra==='none'}" @click="action('mark')">留下标记</button>
       <button v-if="!challenge&&h.ready" data-voyage-act="next" @click="action('next')">{{h.done?'重新探测':h.s.path.length?'前进一格 →':'发出探测器 →'}}</button>
@@ -135,3 +145,8 @@ function action(key:string,index=-1){
   </div>
 </template>
 <style src="./discovery.css"></style>
+<style>
+.dc-incoming{pointer-events:auto;position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:21%;text-align:center}
+.dc-incoming img{width:100%;pointer-events:none;display:block;filter:drop-shadow(0 5px 5px #03143380)}
+.dc-incoming b{display:block;margin:-8% auto 0;position:relative;border-radius:4px;background:#172e55;color:#fff4d7;border:2px solid #eabe76;width:max-content;padding:0 .5em;font:700 clamp(16px,2.6cqw,36px)/1.2 Georgia}
+</style>

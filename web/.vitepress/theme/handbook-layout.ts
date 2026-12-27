@@ -105,7 +105,7 @@ export function handlePaperFold(action:HTMLElement) {
 
 export function composeHandbook(root:HTMLElement, page:BookSection, sections:BookSection[]) {
   if (!page.id.startsWith('chapter_')) return
-  const body = root.matches('.study-article') ? root.lastElementChild as HTMLElement : root
+  const body = root.matches('.study-article') ? root.querySelector(':scope > .study-body') as HTMLElement : root
   const h1 = body?.querySelector<HTMLElement>(':scope > h1')
   if (!h1 || h1.classList.contains('paper-title')) return
   h1.classList.add('paper-title')

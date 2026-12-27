@@ -64,6 +64,13 @@ export function paginate(
         }
       }
     }
+    // Promote a lone marginal experiment into an interactive full leaf.
+    // Validate in the measuring column so enlarged fonts keep their space.
+    if (first?.matches('.ink-leaf') && measure.childElementCount === 1 && measure.scrollHeight < maxHeight * .78) {
+      first.classList.add('ink-full')
+      first.style.setProperty('--ink-space',Math.floor(maxHeight)+'px')
+      if (!fits()) first.classList.remove('ink-full')
+    }
     leaves.push({ html: measure.innerHTML, blockId, offset, spreadStart: first.dataset.spreadStart === "true" });
     measure.replaceChildren();
   };
@@ -183,7 +190,25 @@ export function paginate(
     }
     measure.replaceChildren();
     best ??= prose;
-    if (best) leaves.splice(best.at, 1, best.left, best.right);
+    if (best) {
+      for (const part of [best.left,best.right]) {
+        measure.innerHTML=part.html
+        // Aligning a following two-page lesson can separate the heading and
+        // practice. Spend free space on the illustration, never split a control.
+        const card=measure.querySelector<HTMLElement>(':scope > .ink-leaf:not(.ink-full)')
+        if (card && measure.scrollHeight<maxHeight*.8) {
+          const spare=maxHeight-measure.scrollHeight
+          const art=card.querySelector<HTMLElement>('button>i')
+          if (art) {
+            art.style.height=Math.floor(Math.min(spare+art.clientHeight-25,maxHeight*.53))+'px'
+            card.classList.add('ink-portrait')
+            if(fits())part.html=measure.innerHTML
+          }
+        }
+      }
+      measure.replaceChildren()
+      leaves.splice(best.at, 1, best.left, best.right)
+    }
   };
   // Try the group as-is first, then on fresh paper. A group too large even
   // for a full page falls through to the per-block and text range rules.

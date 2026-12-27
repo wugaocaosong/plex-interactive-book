@@ -3,7 +3,7 @@ import {createStaticServer} from './serve-dist.mjs'
 import fs from 'node:fs'
 
 import assert from 'node:assert/strict'
-const dst='output/p25'
+const dst='output/p54/lab'
 fs.mkdirSync(dst,{recursive:true})
 const installed='C:/Program Files/Google/Chrome/Application/chrome.exe'
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH || (fs.existsSync(installed)?installed:undefined)})
@@ -30,6 +30,9 @@ const preps=['guide','order','growth','types','insert','dock','bucket','atlas','
 const arrived=async(i,h)=>{await p.waitForURL(base+'/read/'+routes[i][0]+'#paper-'+h+'@0',{waitUntil:'domcontentloaded',timeout:15000});await l('.paper-ready.paper-'+h+' .paper-live:not([inert])').waitFor(); if(h.startsWith('voyage'))await l('[data-voyage-chapter="'+i+'"]>*').waitFor()}
 try{
 await p.goto(base+'/read/'+routes[6][0],{waitUntil:'domcontentloaded'})
+const toggle=l('.toolbar-toggle')
+if(await toggle.getAttribute('aria-pressed')!=='true')await toggle.click()
+await l('.vx-open').click()
 await arrived(6,key(6));await click('clear','next');await archive();await btn('实验日志').click();await l('.ar-log summary').waitFor()
 assert.match(await l('.ar-log>div').innerText(),/消失的十一号/)
 await l('.ar-log>div button').click();await arrived(6,key(6))
@@ -50,7 +53,7 @@ for (const i of [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]){
  await l('.paper-read').click();await l('.paper-ready .field').waitFor({state:'hidden'})
 }
 await chapter(4);await l('.vx-brief button:has-text("进阶")').click();await arrived(4,'ring')
-await l('[data-voyage-chapter="4"] .fr-seat').waitFor();await l('.paper-advanced').click()
+await l('[data-voyage-chapter="4"] .fr-seat').waitFor();await l('.workbench-key').click();await l('.paper-advanced').click()
 await l('.paper-ring .ring-paper').waitFor()
 await archive();await btn('拓展挑战').click();await p.locator('.ar-bottle').nth(0).click()
 await arrived(0,'doors');await l('[data-voyage-chapter="0"]').waitFor()

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {computed,ref,watch,onUnmounted} from 'vue'
+import { vCarry } from './carry'
 import type {StageProps,StageStep} from './contract'
 import {bayStart,bayMove,bayModes,liftStart,liftMove,cabinView,arrayStart,arrayMove,reference,tapeStart,tapeMove,
  raceStart,raceMove,raceStats,sorts,type Bay,type Lift,type ArrayState,type Tape,type Race} from './workshop'
@@ -8,6 +9,8 @@ const emit=defineEmits<{step:[step:StageStep]}>()
 const bay=computed<Bay>(()=>props.state??bayStart(props.seed))
 const incoming=computed(()=>bay.value.source.slice(bay.value.out.length+bay.value.queue.length))
 const lift=computed<Lift>(()=>props.state??liftStart(props.seed))
+const newKey=ref<number|string>(25)
+const validKey=computed(()=>Number.isInteger(newKey.value)&&Number(newKey.value)>=1&&Number(newKey.value)<=99&&!lift.value.keys.includes(Number(newKey.value)))
 const spatial=ref(false),yaw=ref(-21)
 const tree=computed(()=>cabinView(lift.value.root,yaw.value,spatial.value))
 const beforeTurn=ref<Lift>()
@@ -20,7 +23,9 @@ const clockwise=computed(()=>{
 })
 watch(lift,(now,prev)=>{
  if(props.chapter!==7 || !now?.turns || now.turns<prev.turns)beforeTurn.value=undefined
- else if(now.turns===prev.turns+1)beforeTurn.value=prev
+ else if(now.turns===prev.turns+1){
+   beforeTurn.value={...prev,pivot:now.pivot}
+ }
 })
 let drag:{id:number;x:number;angle:number}|undefined
 function spinStart(e:PointerEvent){
@@ -67,6 +72,38 @@ const ranks='甲乙丙丁戊己'
 const auto=ref(false)
 let timer:ReturnType<typeof setTimeout>|undefined
 function halt(){auto.value=false;clearTimeout(timer)}
+function crate(i:number,j:number,c:string){
+  const act=!i?'in':!j&&bay.value.mode!==0?'front':'tail'
+  return {label:'货箱 '+c,accepts:(to:string)=>to===String(i+1),drop:()=>go(act)}
+}
+function rotateCabin(key:number){
+  if(available.value.length||props.paused||waitNode.value)return false
+  const pair=(other:string)=>tree.value.edges.find(({a,b})=>
+    (a.v===key&&b.v===Number(other))||(b.v===key&&a.v===Number(other)))
+  return {label:key+' 号舱',accepts:(to:string)=>!!pair(to),drop:(to:string)=>{
+    const edge=pair(to)
+    if(!edge)return
+    go('promote:'+edge.a.v+':'+edge.b.v)
+  }}
+}
+function addCabin(k:number){
+  return {label:k+' 号舱',accepts:(to:string)=>to==='tree'||tree.value.nodes.some(n=>n.v===Number(to)),drop:()=>go('add'+k)}
+}
+function signal(id:number,power:number){
+  if(!pulse.value||id!==pulse.value.id||dish.value.sift>=0||streaming.value)return false
+  return {label:String(power),accepts:(to:string)=>to==='0'||to==='skip',drop:(to:string)=>go(to==='0'?'keep':'skip')}
+}
+function sink(i:number,power:number){
+  if(dish.value.sift!==i)return false
+  return {label:String(power),accepts:(to:string)=>[2*i+1,2*i+2].includes(Number(to)),drop:(to:string)=>go('drop'+to)}
+}
+function carryFrame(i:number){
+  return {label:String(tape.value.series[i]),accepts:(to:string)=>Number(to)!==i,drop:(to:string)=>{
+    const payload=tapeMove({...tape.value,selected:i},'frame'+to,props.seed,props.challenge)
+    cursor.value=Number(to)
+    emit('step',payload)
+  }}
+}
 function go(act:string,timed=false){
   if(!timed)halt()
   if(props.chapter===8){
@@ -120,7 +157,7 @@ function openPanel(){
 watch(()=>props.paused,p=>{if(p)panel.value=false})
 </script>
 <template>
-<section class="w-lab" :class="'w-lab-'+chapter" @keydown.esc="if(panel){$event.preventDefault();panel=false}">
+<section class="w-lab" data-workbench :class="'w-lab-'+chapter" @keydown.esc="if(panel){$event.preventDefault();panel=false}">
   <header class="w-copy">
     <h2>{{wording[0]}}</h2>
     <h3>{{wording[1]}}</h3>
@@ -187,9 +224,9 @@ watch(()=>props.paused,p=>{if(p)panel.value=false})
             <path d="M383 134H417L462 305H338Z" fill="#ffe39c" opacity=".24"/>
           </g>
         </svg>
-        <div class="w-dock" v-for="(lane,i) in gates" :key="i">
+        <div class="w-dock" :data-berth="i" v-for="(lane,i) in gates" :key="i">
           <div class="w-bin" :class="{stack:i===1&&bay.mode===0}">
-            <button v-for="(c,j) in lane" :key="c" class="w-crate" :class="{gold:c===bay.last}" :disabled="bay.proven||i===2||(!i&&!!j)||(i===1&&!((j===0&&bay.mode!==0)||(j===lane.length-1&&bay.mode!==1)))"
+            <button v-for="(c,j) in lane" :key="c" class="w-crate" v-carry="i!==2&&crate(i,j,c)" :class="{gold:c===bay.last}" :disabled="bay.proven||i===2||(!i&&!!j)||(i===1&&!((j===0&&bay.mode!==0)||(j===lane.length-1&&bay.mode!==1)))"
               :aria-label="'货箱 '+c" @click="go(!i?'in':!j&&bay.mode!==0?'front':'tail')">{{c}}</button>
           </div>
           <span class="w-placard">{{ ['进港带',bayModes[bay.mode],'接收站'][i] }} · {{lane.length}}</span>
@@ -198,7 +235,7 @@ watch(()=>props.paused,p=>{if(p)panel.value=false})
     </template>
     <template v-else-if="chapter===7||chapter===8">
       <div v-if="chapter===8" class="w-spectrum" aria-label="来波序列">
-        <div v-for="(v,i) in dish.stream" :key="v.id" :class="{now:i===dish.head,done:i<dish.head}">
+        <div v-for="(v,i) in dish.stream" :key="v.id" v-carry="signal(v.id,v.power)" :class="{now:i===dish.head,done:i<dish.head}">
           <i v-for="j in 9" :key="j" :style="{height:Math.min(96,(j===5?5:2)*(1+v.power*Math.abs(Math.cos((j-5)*.6))))+'%'}"></i>
           <em>{{ v.power }}</em>
         </div>
@@ -230,7 +267,7 @@ watch(()=>props.paused,p=>{if(p)panel.value=false})
           <path d="M0 -53L11 -12L48 0L11 12L0 53L-11 12L-48 0L-11 -12Z" fill="url(#ws-brass)"/>
         </g>
       </svg>
-      <div class="w-tree" :class="{'w-orbit':spatial,'w-receiver':chapter===8}" @pointerdown="spinStart" @pointermove="spinMove" @lostpointercapture="endSpin">
+      <div class="w-tree" data-berth="tree" :class="{'w-orbit':spatial,'w-receiver':chapter===8}" @pointerdown="spinStart" @pointermove="spinMove" @lostpointercapture="endSpin">
         <template v-if="chapter===7">
           <svg v-if="stencil" :key="'traces-'+lift.turns" width="100%" height="100%" aria-hidden="true" class="w-imprint">
             <line v-for="e in stencil.edges" :key="'track'+e.b.v" :x1="e.a.x+'%'" :y1="e.a.y+'%'" :x2="e.b.x+'%'" :y2="e.b.y+'%'"/>
@@ -248,7 +285,7 @@ watch(()=>props.paused,p=>{if(p)panel.value=false})
           </svg>
           <span class="w-branch" v-for="edge in tree.edges" :key="'edge'+edge.b.v"
             :style="pos((edge.a.x+edge.b.x)/2,(edge.a.y+edge.b.y)/2)">{{edge.b.v<edge.a.v?'左':'右'}}</span>
-          <button v-for="(n,i) in tree.nodes" :key="n.v" :style="{...pos(n.x,n.y),transform:'translate(-50%,-50%) scale('+n.scale+')',zIndex:Math.round(n.depth+85),'--clock':(220+i*72)+'ms'}" class="w-cabin" :class="{focus:lift.pivot===n.v,lit:lift.path.includes(n.v),target:n.v===lift.goal}" :data-voyage-act="'node'+n.v" @click="go('node'+n.v)">
+          <button v-for="(n,i) in tree.nodes" :key="n.v" :style="{...pos(n.x,n.y),transform:'translate(-50%,-50%) scale('+n.scale+')',zIndex:Math.round(n.depth+85),'--clock':(220+i*72)+'ms'}" class="w-cabin" v-carry="rotateCabin(n.v)" :data-berth="n.v" :class="{focus:lift.pivot===n.v,lit:lift.path.includes(n.v),target:n.v===lift.goal}" :data-voyage-act="'node'+n.v" @click="go('node'+n.v)">
             <span>{{n.v}}</span><small v-if="lift.goal===n.v">目标</small>
           </button>
         </template>
@@ -258,12 +295,12 @@ watch(()=>props.paused,p=>{if(p)panel.value=false})
               <line v-for="j in 3" :key="j" :x1="parentAt(i).x+'%'" :y1="parentAt(i).y+'%'" :x2="point(i).x+'%'" :y2="point(i).y+'%'"/>
             </g>
           </svg>
-          <button v-for="(v,i) in dish.heap" :key="v.id" :style="pos(point(i).x,point(i).y)" class="w-cabin"
+          <button v-for="(v,i) in dish.heap" :key="v.id" :style="pos(point(i).x,point(i).y)" class="w-cabin" v-carry="sink(i,v.power)" :data-berth="i"
             :disabled="dish.sift<0" :class="{focus:i===dish.sift,lit:!i&&dish.sift<0}" :data-voyage-act="'drop'+i" @click="go('drop'+i)"><span>{{v.power}}</span><small>#{{v.id+1}}</small></button>
         </template>
       </div>
       <div v-if="chapter===7" class="w-inorder w-placard">{{ available.length?'接入舱室':'中序刻度' }}
-        <button v-for="k in available" :key="k" :data-voyage-act="'add'+k" @click="go('add'+k)">{{k}}</button>
+        <button v-for="k in available" :key="k" v-carry="addCabin(k)" :data-voyage-act="'add'+k" @click="go('add'+k)">{{k}}</button>
         <span v-for="n in tree.nodes" :key="n.v" :class="{lit:lift.path.includes(n.v)}">{{n.v}}</span>
       </div>
       <div v-else class="w-inorder w-placard">堆数组
@@ -274,7 +311,7 @@ watch(()=>props.paused,p=>{if(p)panel.value=false})
       <div class="w-tape">
         <div class="w-limit" :style="{bottom:(15+tape.target*5)+'%'}"><span>{{tape.target}}</span></div>
         <button v-for="(v,i) in tape.series" :key="i" :class="{now:middle===i&&tape.hi>tape.lo,dim:i<tape.lo||i>=tape.hi,marked:tape.selected===i,seek:i===cursor}"
-          :data-voyage-act="'frame'+i" :aria-label="'第 '+i+' 帧，值 '+v" @click="go('frame'+i)">
+          :data-berth="i" v-carry="carryFrame(i)" :data-voyage-act="'frame'+i" :aria-label="'第 '+i+' 帧，值 '+v" @click="go('frame'+i)">
           <i :style="{height:5*v+'%'}"><b>{{v}}</b></i>
           <small>{{cssNum(i)}}</small>
         </button>
@@ -316,7 +353,7 @@ watch(()=>props.paused,p=>{if(p)panel.value=false})
     </template>
     <template v-else-if="chapter===7">
       <div><strong>{{available.length?'先接入剩余舱室':waitNode?'接下来搜哪座舱？':'以 '+lift.pivot+' 号为支点'}}</strong>
-        <p>共 {{tree.nodes.length?tree.levels:0}} 层　{{lift.path.length?'路径 '+lift.path.join(' → '):'点击舱室选择支点。'}}</p>
+        <p>共 {{tree.nodes.length?tree.levels:0}} 层　{{lift.path.length?'路径 '+lift.path.join(' → ') :available.length?'拖入舱室建树。':'将子舱拖向父舱旋转。'}}</p>
       </div>
       <div class="w-actions">
         <button data-voyage-act="left" :disabled="!!available.length" @click="go('left')">左旋</button>
@@ -332,7 +369,7 @@ watch(()=>props.paused,p=>{if(p)panel.value=false})
       <div class="w-actions">
         <template v-if="dish.sift<0&&pulse">
           <button data-voyage-act="keep" class="prime" @click="go('keep')">替换堆顶</button>
-          <button data-voyage-act="skip" @click="go('skip')">跳过</button>
+          <button data-voyage-act="skip" data-berth="skip" @click="go('skip')">跳过</button>
         </template>
         <strong v-else-if="dish.sift>=0">堆顶 {{dish.heap[0].power}}　↓</strong>
         <strong v-else>{{referenceSet}}</strong>
@@ -342,7 +379,7 @@ watch(()=>props.paused,p=>{if(p)panel.value=false})
     </template>
     <template v-else-if="chapter===10">
       <div><strong>{{tape.lo===tape.hi?'边界在 '+tape.lo+' 吗？':'中点 '+middle+'，读数 '+tape.series[middle]}}</strong>
-        <p>区间 [{{tape.lo}}, {{tape.hi}})　{{tape.trail.length?'中点 '+tape.trail.join(' → '):'连点两帧可以交换位置。'}}</p>
+        <p>区间 [{{tape.lo}}, {{tape.hi}})　{{tape.trail.length?'中点 '+tape.trail.join(' → '):'拖动两帧，交换位置。'}}</p>
       </div>
       <div v-if="tape.lo<tape.hi" class="w-actions">
         <button data-voyage-act="left" title="hi = m" @click="go('left')">保留中点</button>
@@ -387,7 +424,12 @@ watch(()=>props.paused,p=>{if(p)panel.value=false})
         </div>
       </template>
       <template v-else-if="chapter===7">
-        <p>点击舱室选支点。左旋会升起右孩子，右旋会升起左孩子。旋转后中序刻度会改变吗？</p>
+        <p>左旋升起右孩子，右旋升起左孩子。中序刻度会改变吗？</p>
+        <form v-if="!challenge&&!available.length" class="w-actions w-key-editor" @submit.prevent="validKey&&lift.keys.length<6&&adjust('insert:'+newKey)">
+          <label>舱号 <input v-model.number="newKey" type="number" min="1" max="99" required aria-label="新舱号"></label>
+          <button type="submit" data-voyage-act="insert" :disabled="!validKey||lift.keys.length>=6">插入</button>
+          <button type="button" data-voyage-act="remove" :disabled="lift.keys.length<=2||lift.pivot===lift.goal" @click="adjust('remove')">移除 {{lift.pivot}} 号</button>
+        </form>
         <p>初始路径　{{lift.original.join(' → ')||'—'}}<br>搜索路径　{{lift.path.join(' → ')||'待搜索'}}<br>旋转次数　{{lift.turns}}</p>
         <div class="w-actions">
           <button data-voyage-act="manual" @click="adjust('manual')">自己建树</button>

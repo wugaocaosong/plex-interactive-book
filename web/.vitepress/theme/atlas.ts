@@ -70,7 +70,7 @@ function insertChainLesson(body: HTMLElement, title: HTMLElement) {
 }
 
 export function composeAtlas(root: HTMLElement, page: BookSection) {
-  const body = root.matches('.study-article') ? root.lastElementChild as HTMLElement : root
+  const body = root.matches('.study-article') ? root.querySelector(':scope > .study-body') as HTMLElement : root
   const title = body?.querySelector<HTMLElement>(':scope > h1.paper-title')
   if (!title) return
   const section = page.title.match(/^\s*(\d+\.\d+)\s+/)?.[1]

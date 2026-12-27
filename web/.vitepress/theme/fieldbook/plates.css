@@ -1,0 +1,66 @@
+.ink-leaf>button i,.fd-art{background:url('./plates.png') var(--plate-pos,50% 50%)/302% 302% no-repeat}
+.reader .ink-leaf{break-inside:avoid;position:relative;margin:1em 0;display:block;container-type:inline-size}
+.reader .ink-leaf>button{cursor:pointer;position:relative;display:grid;grid-template-columns:34% 1fr;gap:4%;overflow:hidden;width:100%;text-align:left;align-items:center;background:#f9ecd25c;color:#16345c;border:0;border-block:1px solid #b59456;padding:10px 0;font:inherit}
+.reader .ink-leaf>button i{height:100%;min-height:104px;mask-image:linear-gradient(to right,black 80%,transparent);transition:transform .4s}
+.reader .ink-leaf>button:hover i{transform:scale(1.07)}
+.reader .ink-leaf span{display:grid;gap:.4em}
+.reader .ink-leaf small,.reader .ink-leaf em{font:600 12px/1.4 sans-serif;color:#825727}
+.reader .ink-leaf strong{font:700 clamp(16px,4cqw,23px)/1.38 var(--paper-serif,"STSong",serif)}
+.reader .ink-leaf em{color:#15417b}
+.reader .ink-1>button,.reader .ink-4>button{grid-template-columns:1fr 38%}
+.reader .ink-1>button i,.reader .ink-4>button i{order:2;mask-image:linear-gradient(to left,black 80%,transparent)}
+.reader .ink-3>button,.reader .ink-0>button{background:#102e52;color:#fff1d2;padding-right:10px}
+.reader :is(.ink-0,.ink-3) :is(small,em){color:#f2cb85}
+.reader .ink-5 strong{font-family:KaiTi,STKaiti,serif}
+.reader .reader-masthead button.fd-key{display:inline-flex;align-items:center;gap:5px;color:#ffdd96;border-color:#c39e5999;white-space:nowrap}
+@media(max-width:730px){.reader .reader-masthead{gap:4px!important}.reader .reader-masthead button{padding:5px!important;font-size:12px!important;white-space:nowrap}.reader .reader-masthead button svg{display:none}.reader .reader-toolbar:has(.vx-open) .brand{display:none}.reader .reader-toolbar:has(.vx-open){justify-content:center}.reader .reader-toolbar:has(.vx-open) .reader-masthead{display:flex}}
+html.plex-light *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+html.plex-light .reader .paper-live {filter:none!important}
+.reader .ink-leaf em{font-size:clamp(15px,3.6cqw,19px)}
+.reader .ink-leaf>button{min-height:132px;padding:14px 0;gap:5%}
+.reader .ink-leaf strong{font-size:clamp(18px,4.5cqw,26px)}
+.reader .ink-0>button{grid-template-columns:43% 1fr;background:#0e2850;padding:0 4% 0 0}
+.reader .ink-0>button i{min-height:150px}
+.reader .ink-1>button i{aspect-ratio:1/1;border-radius:50%;mask-image:none;max-height:160px;justify-self:center;box-shadow:0 0 0 1px #ad8a49}
+.reader .ink-2>button i{clip-path:polygon(0 0,85% 0,100% 50%,85% 100%,0 100%);mask-image:none}
+.reader .ink-3>button i{mask-image:none;clip-path:polygon(0 0,100% 0,94% 45%,0 45%,0 55%,94% 55%,100% 100%,0 100%)}
+.reader .ink-3>button{grid-template-columns:27% 1fr;padding:0 4% 0 0}
+.reader .ink-4>button i{border-radius:50% 50% 0 0/65% 65% 0 0;mask-image:none}
+.reader .ink-5>button{background:repeating-linear-gradient(0deg,#fffbf0 0 29px,#a7926144 29px 30px);grid-template-columns:22% 1fr}
+.reader .ink-5>button i{border-radius:48%;mask-image:radial-gradient(ellipse,black 35%,transparent 71%)}
+.reader.theme-dark .ink-leaf>button{color:#f9eacd;background:#152e49}
+.reader.theme-dark .ink-leaf>button em{color:#ffc96d}
+.reader .ink-leaf>button:focus-visible{outline:3px solid #b1873b;outline-offset:-4px}
+.reader .ink-leaf>button:hover em{text-decoration:underline;text-underline-offset:5px}
+.reader :is(.study-body,.leaf-content) figcaption{font-size:max(15px,.88em);line-height:1.6}
+.reader :is(.study-body,.leaf-content) figure img:not([class]){max-width:100%;object-fit:contain}
+@container (max-width:410px){.reader .ink-leaf>button{min-height:110px;padding-block:8px}.reader .ink-leaf>button i{min-height:95px;max-width:100%}.reader .ink-leaf strong{font-size:17px}}
+
+.reader .ink-leaf :is(.ink-prediction,.ink-chain){display:none}
+.reader :is(.ink-full,.study-body .ink-leaf[data-chain]) :is(.ink-prediction,.ink-chain){display:grid;align-content:center;gap:12px}
+.reader .ink-full{display:grid;align-content:center;min-height:calc(var(--ink-space) - 3em);gap:1.2em}
+.reader .ink-full>button{grid-template-columns:1fr;padding:0;border:none;background:transparent;color:inherit;gap:12px}
+.reader .ink-full>button i{height:clamp(80px,calc(var(--ink-space) * .35),255px);min-height:0;width:100%;order:-1;justify-self:center;border-radius:53% 53% 0 0/65% 65% 0 0;clip-path:none;aspect-ratio:auto;mask-image:none;box-shadow:0 2px 0 #ae915a}
+.reader .ink-full>button strong{font-size:clamp(20px,5.5cqw,32px);text-wrap:balance}
+.reader .ink-full>button span{display:flex;flex-wrap:wrap;gap:.5em;justify-content:space-between;align-items:center}
+.reader .ink-full>button em{font:600 16px/1.5 system-ui;color:#194578}
+.reader .ink-prediction,.reader .ink-chain{display:none}
+.reader .ink-leaf :is(.ink-prediction,.ink-chain) button{border:1px solid #8e764a99;border-radius:5px;min-height:40px;color:inherit;background:transparent;font:600 clamp(16px,4cqw,21px)/1.4 var(--paper-serif,serif);padding:6px 10px;cursor:pointer}
+.reader .ink-leaf :is(.ink-prediction,.ink-chain) button:is(:hover,[aria-pressed=true]){background:#153257;color:#fff1cf}
+.reader .ink-prediction output{font-size:16px;min-height:1.6em}
+.reader .ink-chain div{display:flex;gap:2cqw;justify-content:center;align-items:center}
+.reader .ink-chain b{width:12cqw;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#102c51;border:2px solid #c3a061;box-shadow:0 0 0 3px #b3915138,inset 0 0 0 3px #203858;color:#fff2d3;font:500 clamp(17px,5cqw,32px) Georgia}
+.reader .ink-chain i{background:none;height:auto;min-height:0;mask-image:none;font:500 5cqw Georgia;color:inherit;transition:none}
+.reader .ink-leaf:not([data-chain="inserted"]) .link-d{display:none}
+.reader [data-chain="broken"] .ink-chain :is(i,b:not(:first-child)){opacity:.26}
+.reader [data-chain="broken"] .ink-chain i:first-of-type{visibility:hidden}
+.reader.theme-dark .ink-full>button em{color:#f2d195}
+.reader.theme-dark .ink-full>button{background:transparent;color:#ffedcb}
+.reader .ink-leaf .ink-chain div:last-child{margin-top:10px}
+.reader .ink-leaf .ink-chain b{flex-shrink:0}
+
+.reader .ink-leaf.ink-portrait>button{grid-template-columns:1fr;gap:10px;background:none;color:inherit}
+.reader .ink-leaf.ink-portrait>button i{width:100%;aspect-ratio:auto;clip-path:none;mask-image:none;border-radius:50% 50% 0 0/35% 35% 0 0;order:-1;max-height:230px}
+.reader .ink-leaf.ink-portrait em{color:inherit}
+
+.reader .ink-full .ink-chain div:first-child{font-size:18px}

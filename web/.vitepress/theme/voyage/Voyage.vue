@@ -154,7 +154,7 @@ function recover(p:Pin){
  draft.value=p.note;compare.value=undefined;drawer.value='';changed();say('已从收藏的现场继续，原来的进度可在时间轴找回。')
 }
 function exit(){stop();drawer.value=''}
-defineExpose({toggle})
+defineExpose({toggle,restart,challenge:computed(()=>r.value.challenge),snapshot:()=>({state:shown.value,seed:r.value.seed,challenge:r.value.challenge})})
 watch(()=>props.pin,p=>{if(p&&ready.value)recover(p)})
 watch(()=>props.paused,p=>{if(p)stop()})
 function follow(line:string){
@@ -178,30 +178,19 @@ onBeforeUnmount(()=>{disposed=true;stop();cancel();clearTimeout(timer);off();voi
 <template>
 <section class="voyage" :data-lab="id" :aria-label="info.title" @keydown.stop @keydown.esc="exit" @wheel.stop>
  <div v-if="drawer" class="vx-dismiss" aria-hidden="true" @click="exit"></div>
- <div class="vx-line" v-if="ready" :inert="!!preview">
-  <div class="vx-modes">
-   <button :aria-pressed="!r.challenge" @click="r.challenge&&restart(false,false)">练习</button>
-   <button :aria-pressed="r.challenge" @click="!r.challenge&&restart(false,true)">挑战</button>
-  </div>
-  <button @click="toggle('profile')" aria-label="远征档案"><FlaskConical/>档案</button>
-  <button v-if="id===0" @click="toggle('intro')">首次出舱</button>
-  <button v-if="id===6||id===13" @click="toggle('holo')">3D 观测</button>
-  <button @click="restart(true)" data-new><Shuffle/>换题 · {{r.seed+1}}</button>
-  <button @click="restart()" title="重新开始本题"><RotateCcw/>重试</button>
- </div>
  <div v-if="ready" class="voyage-stage" :inert="!!preview||!!drawer||paused" :data-voyage-chapter="id">
   <component :is="stage" :paused="paused||!!preview||!!drawer" :key="r.run" :chapter="id" :state="shown??null" :seed="r.seed" :challenge="r.challenge" @step="step"/>
  </div>
  <div v-else class="voyage-stage">读取实验记录…</div>
  <Chronograph v-if="preview" :track="track" :previous="previousTrack" :autoplay="autoplay" @seek="preview=$event" @close="stop"/>
  <div v-if="!preview" class="vx-result" :class="current?.outcome" role="status">
-  <span>{{notice||error||current?.text||'试着先做一次预测，再动手验证。'}}</span>
+  <span>{{notice||error||current?.text||''}}</span>
   <button v-if="!r.frames.length" @click="toggle('log')">{{r.prediction?'查看预测':'写下预测'}}</button>
   <button v-if="current?.outcome==='success'" @click="toggle('log')">记录发现　↗</button>
  </div>
  <footer v-if="!preview" class="vx-foot">
   <button aria-label="回退一步" :disabled="r.pos<0" @click="travel(-1)"><ChevronLeft/></button>
-  <button @click="toggle('history')" aria-label="操作时间轴"><History/><span>第 {{r.pos+1}} 步</span></button>
+  <button @click="toggle('history')" aria-label="操作时间轴"><History/><span>{{r.pos<0?"时间轴":"第 "+(r.pos+1)+" 步"}}</span></button>
   <button aria-label="前进一步" :disabled="!r.trail.length" @click="travel(1)"><ChevronRight/></button>
   <input v-if="r.frames.length" type="range" min="-1" :max="r.frames.length-1" :value="r.pos" aria-label="跳到记录步骤" @input="seek(+($event.target as HTMLInputElement).value)">
   <div class="vx-spacer"></div>

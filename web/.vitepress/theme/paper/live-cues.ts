@@ -39,7 +39,7 @@ export function readScene({id,step}:LiveStep):Cue | undefined {
   }
   if(id===4&&s.alive){
     if(s.finished)return cue('[data-astronaut="'+s.next+'"]',s.next+' 号留到了最后。如果从下一位开始，结果会怎样？','encourage')
-    if(miss||win||s.count===3)return cue('[data-astronaut="'+s.next+'"]',(win?'猜对了！':'')+s.last+' 号登艇。跳过空位，下一轮从 '+s.next+' 号报 1。')
+    if(miss||win||s.count===(s.every||3))return cue('[data-astronaut="'+s.next+'"]',(win?'猜对了！':'')+s.last+' 号登艇。跳过空位，下一轮从 '+s.next+' 号报 1。')
   }
   if(miss && step.hints?.[0])return cue('',step.hints[0])
 }

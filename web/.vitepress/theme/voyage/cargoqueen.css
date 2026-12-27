@@ -12,7 +12,7 @@
 .cq-copy h2{font-weight:700;font-size:min(5.1cqw,10.2cqh);line-height:1.14;letter-spacing:.04em}
 .cq-copy h3{margin-top:1.6cqh;font-weight:600;font-size:min(3cqw,5.3cqh);line-height:1.4}
 .cq-copy p{margin-top:1.6cqh;max-width:11em;font-weight:500;font-size:clamp(14px,min(1.65cqw,3.4cqh),30px);line-height:1.65;text-shadow:0 0 8px #fff1d7,0 0 5px #fff3df,1px 1px #fff3df,-1px -1px #fff3df}
-.cq-stage{position:absolute;left:60%;bottom:21%;width:min(76cqw,149cqh);aspect-ratio:900 / 470;transform:translateX(-50%);font-size:min(1cqw,1.96cqh)}
+.cq-stage{position:absolute;left:calc(60% - min(38cqw,74.5cqh));bottom:21%;width:min(76cqw,149cqh);aspect-ratio:900 / 470;font-size:min(1cqw,1.96cqh)}
 .cq-art{display:block;width:100%;height:100%;overflow:visible}
 .cq-art text{text-anchor:middle;fill:#fff5de;font-family:Georgia,var(--font);font-weight:600;pointer-events:none}
 .cq-art .cq-ink{fill:var(--ink)}

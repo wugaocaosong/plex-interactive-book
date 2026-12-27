@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { crew } from './ring-state'
+import { crew, maxCrew } from './ring-state'
 
 const tau=Math.PI*2
 const navy=0x122d57, deep=0x0a1d3c, white=0xfff5dd, cobalt=0x214579, cream=0xf5d7a2, brass=0xb67527
@@ -8,12 +8,12 @@ const sine=.46, cosine=Math.sqrt(1-sine*sine)
 const viewW=11.7,viewH=7.76,center=.62,orbit=4.14
 // Keep the two rear nameplates clear of the front helmets in projection.
 function orbitAngle(angle:number){ return angle-.112*Math.sin(2*angle) }
-export function location(id:number){
-  const a=orbitAngle((id-1)*tau/7)
+export function location(id:number,seats=crew){
+  const a=orbitAngle(seats.indexOf(id)*tau/seats.length)
   return {x:Math.sin(a)*orbit,z:-Math.cos(a)*orbit}
 }
-export function position(id:number){
-  const {x,z}=location(id)
+export function position(id:number,seats=crew){
+  const {x,z}=location(id,seats)
   return {left:(50+100*x/viewW)+'%',top:(50+100*((center-.28)*cosine+z*sine)/viewH)+'%'}
 }
 
@@ -46,7 +46,7 @@ function assembly(){
   return {add,box,sphere,cylinder,finish}
 }
 
-function astronaut(){
+export function astronaut(){
   const {add,sphere,box,cylinder,finish}=assembly()
   const sleeve=assembly()
   // Folded foot support, life pack, printed seams and layered visor.
@@ -91,7 +91,7 @@ function astronaut(){
   return body
 }
 
-function paperDial(){
+export function paperDial(){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=1536
   const ctx=canvas.getContext('2d')!
@@ -132,7 +132,7 @@ function paperDial(){
   const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace
   return texture
 }
-function wheel(){
+export function wheel(){
   const {box,cylinder,finish}=assembly()
   cylinder(5.02,5.12,.095,brass,-.52)
   cylinder(5.04,4.92,.108,cream,-.437)
@@ -152,7 +152,7 @@ function wheel(){
   cylinder(.235,.314,.122,brass,.519)
   return finish()
 }
-function shuttle(){
+export function shuttle(){
   const {add,box,cylinder,sphere,finish}=assembly()
   cylinder(.28,.29,1.21,white,0,20)
   cylinder(.285,.27,.15,cobalt,-.57,20)
@@ -162,7 +162,7 @@ function shuttle(){
   add(new T.ConeGeometry(.19,.83,12),0xffb837,0,-.97,0,Math.PI)
   return finish()
 }
-export type DialState = {step:number;fold:number;alive:number[];focus:number;pick:number;exit:number;progress:number;angle:number;tilt:number;wave?:number}
+export type DialState = {seats?:number[];step:number;fold:number;alive:number[];focus:number;pick:number;exit:number;progress:number;angle:number;tilt:number;wave?:number}
 export function buildRing(canvas:HTMLCanvasElement,context:WebGL2RenderingContext){
   const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
   const scene=new T.Scene(), rig=new T.Group()
@@ -189,13 +189,12 @@ export function buildRing(canvas:HTMLCanvasElement,context:WebGL2RenderingContex
   rig.add(ship)
   const ghost=new T.Mesh(new T.CircleGeometry(.63,24),new T.MeshBasicMaterial({color:navy,transparent:true,opacity:.22,depthWrite:false}))
   ghost.rotation.x=-Math.PI/2;ghost.scale.x=1.38
-  const actors=crew.map(id=>{
-    const {x,z}=location(id), person=proto.clone(), shadow=ghost.clone()
-    shadow.position.set(x+.32,.264,z+.07)
+  const actors=Array.from({length:maxCrew},(_,i)=>{
+    const id=i+1, person=proto.clone(), shadow=ghost.clone()
     const glow=new T.Mesh(new T.TorusGeometry(.624,.058,6,32),new T.MeshBasicMaterial({color:0xd0891a}))
-    glow.rotation.x=Math.PI/2;glow.position.set(x,.29,z)
+    glow.rotation.x=Math.PI/2
     rig.add(person,shadow,glow)
-    return {id,person,shadow,glow,x,z}
+    return {id,person,shadow,glow}
   })
   function size(){
     const {clientWidth:w,clientHeight:h}=canvas
@@ -204,19 +203,22 @@ export function buildRing(canvas:HTMLCanvasElement,context:WebGL2RenderingContex
     renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false)
   }
   function render(state:DialState){
-    const {alive,focus,pick,exit,progress:p,angle,fold,tilt}=state
+    const {seats=crew,alive,focus,pick,exit,progress:p,angle,fold,tilt}=state
     rig.rotation.y=tilt*.035
     rig.scale.y=.025+.975*fold
     arrow.rotation.y=-orbitAngle(angle)
     ship.visible=!!exit&&p<1
     if(ship.visible){
-      const source=location(exit)
+      const source=location(exit,seats)
       const t=Math.max(0,(p-.32)/.68)
       ship.position.set(source.x+.5+4.7*t,1.34+t*3.86,source.z-.61-2.1*t)
       ship.rotation.z=-.52-.45*t
       ship.scale.setScalar(Math.min(1,p*6,4*(1-p)))
     }
-    for(const {id,person,shadow,glow,x,z} of actors){
+    for(const {id,person,shadow,glow} of actors){
+      const {x,z}=location(id,seats)
+      shadow.position.set(x+.32,.264,z+.07)
+      glow.position.set(x,.29,z)
       const departing=exit===id && p<.61
       const raised=alive.includes(id)
       const t=departing?Math.min(1,p/.61):0
@@ -227,13 +229,13 @@ export function buildRing(canvas:HTMLCanvasElement,context:WebGL2RenderingContex
       person.position.set(x+.58*t,.279+t*.99,z-.56*t)
       person.rotation.y=-x*.065
       // Adjacent paper tabs catch one after the other as the wheel rises.
-      const opened=T.MathUtils.clamp((fold-.041*(id-1))/.754,0,1)
+      const opened=T.MathUtils.clamp((fold-.03*(id-1))/.754,0,1)
       person.rotation.x=(-1+opened)*1.36
       person.rotation.z=departing?-t*.54:0
       const tWave=state.wave??0
       person.children[0].rotation.z=raised&&alive.length===1
         ? Math.sin(Math.min(1,tWave*4,(1-tWave)*4)*Math.PI/2)*(1.79+.31*Math.sin(6*Math.PI*tWave)) : 0
-      person.scale.setScalar((1-t*.98)*(focus===id ? .91 : .814))
+      person.scale.setScalar((1-t*.98)*(focus===id ? .91 : .814)*Math.min(1,7/seats.length))
     }
     renderer.render(scene,camera)
   }
