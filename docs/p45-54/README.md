@@ -25,7 +25,7 @@
 
 | 阶段 | 改动与实现位置 | 实机 |
 | --- | --- | --- |
-| P45　登录与书库 | 登录页用真实教材画面轮播，窄屏优先保留完整表单。首册突出继续阅读，其余六册降低视觉权重。入口见 `gate/Gate.vue` 和 `gate/entry.css`。 | [登录](screens/login.jpg) · [书库](screens/shelf.jpg) |
+| P45　登录与书库 | 登录和注册恢复蓝黑白拼贴字、闪电斜切和四幅轮播图。书库恢复七颗星球和漫画按钮，仅首册开放，已读用户可直接续读。入口见 `gate/Gate.vue` 和 `gate/entry.css`。 | [登录](screens/login.jpg) · [注册](screens/register.jpg) · [书库](screens/shelf.jpg) |
 | P46　阅读工具 | 研究台保留实验舱、代码室、星际探索、研究档案、我的课堂五项。阅读深度、离线手册、云端存档转入次级入口。边缘工具支持鼠标、触摸与键盘唤出。见 `edition/focus.ts`、`fieldbook/FieldDesk.vue`。 | [研究台](screens/desk.jpg) · [章节导航](screens/directory.jpg) |
 | P47　正文 | 按内容选用故事、机械图解、推演、对照、探索和手写推理。链表正文可插入、断开、复原，并衔接完整实验。调整分页以修复附录首跨页留白。见 `fieldbook/Leaf.vue`、`plates.ts`、`pagination.ts`。 | [链表](screens/chain.jpg) |
 | P48　实验 | 约瑟夫环支持 3 至 9 人、步长 2 至 9，允许拖动座位。树、队列、装舱等实验补充直接操作和异常反馈。正文与实验舱复用实验实现。见 `paper/Ring.vue`、`voyage/carry.ts`。 | [约瑟夫环](screens/ring.jpg) · [寻址](screens/hash.jpg) |

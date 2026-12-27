@@ -13,7 +13,7 @@ const scene=ref<{reset:()=>void;hover:(id:string)=>void;pulse:(id:string)=>void}
 const fallback=computed(()=>simple.value||failed.value),book=library.books[0];let timer:ReturnType<typeof setTimeout>|undefined,disposed=false,query:MediaQueryList|undefined,motionOverride=false;
 function background(){active.value=!document.hidden;}
 function preference(){reduced.value=!!query?.matches&&!motionOverride;}
-function labelStyle(id:string,i:number){const p=labels.value.find(l=>l.id===id);const defaults=[[71,51],[14,68],[36,18],[61,12],[86,32],[87,66],[47,75]];const x=p?.x??defaults[i][0],y=p?.y??defaults[i][1];return {left:`${Math.max(i===0?28:8,Math.min(i===0?81:92,x))}%`,top:`${Math.max(12,Math.min(82,y))}%`,visibility:!fallback.value&&p&&!p.visible?'hidden' as const:'visible' as const};}
+function labelStyle(id:string,i:number){const p=labels.value.find(l=>l.id===id);const defaults=[[71,51],[25,70],[40,31],[64,25],[86,35],[88,73],[48,81]];const x=p?.x??defaults[i][0],y=p?.y??defaults[i][1];return {left:`${Math.max(i===0?28:8,Math.min(i===0?81:92,x))}%`,top:`${Math.max(12,Math.min(82,y))}%`,visibility:!fallback.value&&p&&!p.visible?'hidden' as const:'visible' as const};}
 async function showBook(){clearTimeout(timer);phase.value='book';await nextTick();document.querySelector<HTMLButtonElement>('.enter-book')?.focus({preventScroll:true});}
 watch(phase,value=>{petHost.bottomInset=value==='book'?160:0;});
 onBeforeUnmount(()=>{petHost.bottomInset=0;});
@@ -36,29 +36,24 @@ onBeforeUnmount(()=>{disposed=true;clearTimeout(timer);query?.removeEventListene
  <Scene v-if="!initializing&&!fallback" ref="scene" :phase="phase" :active="active" :reduced="reduced" @failed="onFail" @ready="sceneReady=true" @select="choose" @open="enter" @labels="labels=$event"/>
  <div v-else class="galaxy-static" aria-hidden="true"><div class="static-arm"/><div v-if="phase==='galaxy'" class="static-worlds"><i v-for="(entry,i) in library.books" :key="entry.id" :style="{...labelStyle(entry.id,i),'--world':entry.color,'--surface':`url(/space/surfaces/2k_${['earth_daymap','saturn','neptune','sun','mars','neptune','moon'][i]}.jpg)`}" :class="{'static-main':i===0}"/></div></div>
  <div class="galaxy-vignette" aria-hidden="true"/>
- <header class="edition-logo">✧　PLEX</header>
+ <header class="galaxy-header"><div class="galaxy-brand"><span class="plex-sticker">PLEX Genius</span><h1 aria-label="星轨书库"><span v-for="letter in '星轨书库'" :key="letter" aria-hidden="true">{{letter}}</span></h1></div></header>
  <template v-if="phase==='galaxy'||phase==='approaching'">
-  <section class="edition-shelf" data-shelf="genius" aria-label="星轨书库">
-   <button class="planet-0 edition-cover" :disabled="initializing||phase==='approaching'" @click="choose()" @pointerenter="hover(book.id)" @pointerleave="hover('')" aria-label="查看 Genius 算法封面"><img :src="book.cover" alt="Genius 算法" /></button>
-   <div><h1>Genius <span>算法</span></h1>
-    <a v-if="resume" class="edition-enter" :href="resume">继续阅读　→</a>
-    <button v-else class="edition-enter" @click="choose()">翻开教材　→</button>
-   </div>
-  </section>
+  <nav class="planet-labels" data-shelf="genius" aria-label="书籍星域"><template v-for="(entry,i) in library.books" :key="entry.id"><button v-if="i===0" class="planet-0 planet-title edition-cover" @pointerenter="hover(entry.id)" @pointerleave="hover('')" @focus="hover(entry.id)" @blur="hover('')" :style="labelStyle(entry.id,i)" :disabled="initializing||phase==='approaching'" @click="choose(entry.id)"><strong>{{entry.title}}</strong><small>{{entry.subtitle}}</small><span class="planet-pointer" aria-hidden="true"/></button><button v-else class="distant-label" @pointerenter="hover(entry.id)" @pointerleave="hover('')" :style="labelStyle(entry.id,i)" :aria-label="`${entry.title} · ${entry.subtitle}，未开放`" @click="choose(entry.id)"><i :style="{'--ink-star':entry.color}">✦</i>{{entry.title}}<small>{{entry.subtitle}}</small></button></template></nav>
   <div v-if="phase==='approaching'" class="approach-flare" aria-hidden="true"/>
  </template>
  <template v-else>
   <button class="comic-button library-action return-galaxy" :disabled="phase==='opening'" @click="back"><span aria-hidden="true">←</span> 返回银河</button>
   <section v-if="fallback" class="static-book-stage" aria-label="中央实体书简化预览"><button class="static-book" :disabled="phase==='opening'" aria-label="点击封面进入星轨编程" @click="enter"><img :src="book.cover" alt="PLEX 星轨编程封面"/></button></section>
 
-
   <div class="book-actions"><button class="comic-button library-action primary enter-book" :disabled="phase==='opening'||(!fallback&&!sceneReady)" aria-label="翻开星轨编程" @click="enter">{{phase==='opening'?'正在翻开…':!fallback&&!sceneReady?'准备封面…':'开始探索'}} <span aria-hidden="true">↗</span></button><button v-if="!fallback" class="comic-button library-action reset-book" :disabled="phase==='opening'" @click="scene?.reset()">↻ 回正</button></div>
  </template>
- <section v-if="phase==='galaxy'" class="edition-access" aria-label="书库探索">
-  <p v-if="notice" class="edition-message" role="status">{{notice}}</p>
-  <div class="edition-choices">
-   <button class="edition-option" :aria-pressed="petHost.visible" :disabled="!petHost.ready" @click="togglePet()"><span class="edition-text">{{petHost.visible?'隐藏小E':'显示小E'}}</span></button>
-   <details class="edition-index"><summary class="edition-option"><span class="edition-text">系列书目 ＋</span></summary><ul><li v-for="(entry,i) in library.books" :key="entry.id"><button :disabled="entry.status==='coming'" @click="choose(entry.id)"><b :style="{color:entry.color}">0{{i+1}}</b><span>{{entry.title}}<small>{{entry.subtitle}}</small></span><span v-if="!i">进入 ↗</span></button></li></ul></details>
+ <section v-if="phase==='galaxy'" class="blue-library-panel" aria-label="书库探索">
+  <p v-if="notice" class="library-message" role="status">{{notice}}</p>
+  <div class="panel-controls">
+   <button class="panel-target library-action" :aria-pressed="petHost.visible" :disabled="!petHost.ready" @click="togglePet()"><span class="action-text">{{petHost.visible?'隐藏小E':'显示小E'}}</span></button>
+   <a v-if="resume" class="panel-target library-action edition-enter" :href="resume"><span class="action-text">继续阅读 →</span></a>
+   <button v-else class="panel-target library-action edition-enter" @click="choose()"><span class="action-text">开始探索 →</span></button>
+   <details class="library-index panel-index edition-index"><summary class="panel-target library-action edition-option"><span class="action-text">系列书目 ＋</span></summary><ul><li v-for="(entry,i) in library.books" :key="entry.id"><button :disabled="entry.status==='coming'" @click="choose(entry.id)"><b :style="{color:entry.color}">0{{i+1}}</b><span>{{entry.title}}<small>{{entry.subtitle}}</small></span><span>{{i?'未开放':'进入 ↗'}}</span></button></li></ul></details>
   </div>
  </section>
  <footer class="galaxy-footer"><div v-if="phase!=='galaxy'" class="footer-actions"><button v-if="phase==='approaching'||phase==='opening'" class="comic-button library-action utility" @click="skip">跳过动画</button></div></footer>

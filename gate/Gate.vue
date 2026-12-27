@@ -6,11 +6,12 @@ import Dashboard from './Dashboard.vue';
 const management=location.pathname==='/manage';
 const register=ref(false),busy=ref(false),notice=ref(''),index=ref(0),slides=ref<HTMLElement>();
 const username=ref(''),password=ref(''),email=ref('');
-const images=[['edition-page','星轨编程'],['edition-lab','实验舱'],['edition-mentor','小 E 伴学'],['edition-desk','研究台']];
+const images=[['poster','星轨编程'],['p11-stars','星域目录'],['p11-archive','星际实验档案馆'],['p11-mentor','小 E 导学']];
+const hovering=ref(false), focused=ref(false);
 let carousel:ReturnType<typeof EmblaCarousel>,timer:ReturnType<typeof setInterval>;
 function stop(){clearInterval(timer);}
-function play(){stop();if(!slides.value?.parentElement?.matches(":focus-within")&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>carousel?.scrollNext(),9000);}
-onMounted(()=>{if(!slides.value)return;carousel=EmblaCarousel(slides.value,{loop:true});carousel.on('select',()=>index.value=carousel.selectedScrollSnap());play();});
+function play(){stop();if(!hovering.value&&!focused.value&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>carousel?.scrollNext(),9000);}
+onMounted(()=>{if(!slides.value)return;carousel=EmblaCarousel(slides.value,{loop:true,breakpoints:{'(prefers-reduced-motion: reduce)':{duration:0}}});carousel.on('select',()=>index.value=carousel.selectedScrollSnap());play();});
 onBeforeUnmount(()=>{stop();carousel?.destroy();});
 async function enter(){
  if(busy.value)return;busy.value=true;notice.value='';
@@ -31,9 +32,9 @@ async function enter(){
 }
 </script>
 <template><Dashboard v-if="management"/><main v-else class="entry" :class="{'entry-register':register}"><DialogRoot :open="true" :modal="false"><DialogContent class="window" @escape-key-down.prevent @interact-outside.prevent>
-<section class="showcase" @mouseenter="stop" @mouseleave="play" @focusin="stop" @focusout="play"><div ref="slides" class="stage"><div class="strip"><figure v-for="slide in images" :key="slide[0]"><img :src="'/gate/'+slide[0]+'.jpg'" :alt="slide[1]+''"/><figcaption>{{slide[1]}}</figcaption></figure></div></div><nav aria-label="切换特色页面"><button v-for="(slide,i) in images" :key="i" :aria-label="slide[1]" :aria-current="index===i" @click="stop();carousel.scrollTo(i)"></button></nav></section>
-<form @submit.prevent="enter"><b class="wordmark">✧　PLEX</b><DialogTitle :aria-label="register?'创建学生账号':'登录星轨编程'">{{register?'创建学生账号':'登录星轨编程'}}</DialogTitle><DialogDescription class="gate-sr-only">{{register?'使用用户名和密码创建学生账号。也可以用邮箱登录。':'使用 PLEX 账号登录'}}</DialogDescription>
-<label>用户名<input v-model="username" required autocomplete="username" autocapitalize="none" :spellcheck="false"/></label>
+<section class="showcase" @mouseenter="hovering=true;stop()" @mouseleave="hovering=false;play()" @focusin="focused=true;stop()" @focusout="focused=false;play()"><div ref="slides" class="stage"><div class="strip"><figure v-for="slide in images" :key="slide[0]"><img :src="'/gate/'+slide[0]+'.jpg'" :alt="slide[1]"/><figcaption>{{slide[1]}}</figcaption></figure></div></div><nav aria-label="切换特色页面"><button v-for="(slide,i) in images" :key="i" :aria-label="slide[1]" :aria-current="index===i" @click="stop();carousel.scrollTo(i)"></button></nav></section>
+<form @submit.prevent="enter"><b class="wordmark">PLEX <small>星际科考手册</small></b><DialogTitle :aria-label="register?'创建学生账号':'登录星轨编程'"><span>{{register?'创建':'登录'}}</span><span class="glyph" v-for="(glyph,i) in (register?'学生账号':'星轨编程')" :key="i">{{glyph}}</span></DialogTitle><DialogDescription class="gate-sr-only">{{register?'使用用户名和密码创建学生账号。也可以用邮箱登录。':'使用 PLEX 账号登录'}}</DialogDescription>
+<label>用户名<input v-model="username" required autocomplete="username" autocapitalize="none" :spellcheck="false" :placeholder="register?'可使用中文或昵称':undefined"/></label>
 <label>密码<input v-model="password" required type="password" :autocomplete="register?'new-password':'current-password'" :placeholder="register?'至少 8 个字符':undefined"/></label>
 <label v-if="register">邮箱（选填）<input v-model.trim="email" type="email" autocomplete="email" placeholder="也可使用邮箱登录"/></label>
 <p v-if="notice" role="alert">{{notice}}</p><button class="primary" :disabled="busy"><span>{{busy?'正在连接…':register?'注册并进入教材':'进入教材'}}　→</span></button><button type="button" class="link" :disabled="busy" @click="register=!register;notice=''">{{register?'已有账号，去登录':'注册学生账号'}}</button></form></DialogContent></DialogRoot><a class="admin-entry" href="/manage">管理入口 ↗</a></main></template>

@@ -1,44 +1,72 @@
-.edition-logo{position:absolute;top:5%;left:5%;color:#fbe6ba;font:700 clamp(19px,2vw,34px)/1 Georgia,serif;letter-spacing:.12em;pointer-events:none;z-index:3}
-.galaxy-library[data-phase=galaxy] .galaxy-vignette{background:radial-gradient(ellipse at 51% 42%,#04122566,#020919bf 85%);pointer-events:none}
-.edition-shelf{position:absolute;inset:12% 7% 15%;z-index:4;pointer-events:none;display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:min(10vw,17vh);color:#fff5df}
-.edition-shelf>*{pointer-events:auto}
-.edition-shelf h1{font:500 clamp(64px,8vw,140px)/1 Georgia,serif;letter-spacing:-.04em;margin:0 0 .55em;text-shadow:0 3px 28px #030918}
-.edition-shelf h1 span{display:block;font:600 .76em/1.4 "STSong","SimSun",serif;letter-spacing:.12em;color:#f0d7a2}
-.edition-shelf .edition-enter{display:inline-flex;font:600 clamp(18px,1.5vw,26px)/1.6 "STSong","SimSun",serif;padding:10px 1.35em;background:#ffedcc;color:#102342;border-radius:6px;cursor:pointer;transition:background .2s,transform .25s}
-.edition-shelf .edition-enter:hover{background:white;transform:translateX(4px)}
-.edition-shelf .edition-cover{display:block;position:relative;isolation:isolate;border:0;padding:0;cursor:pointer;background:none;transform:perspective(1500px) rotateY(-19deg) rotateZ(4deg);transition:transform .5s;filter:drop-shadow(15px 23px 24px #0009)}
-.edition-cover img{display:block;width:auto;height:auto;max-height:60vh;max-width:36vw;border-radius:2px 6px 6px 2px;box-shadow:0 0 50px #637eb733}
-.edition-cover:before{content:"";position:absolute;inset:1% -4% 0 94%;z-index:-1;background:repeating-linear-gradient(90deg,#c6b491,#f0dcad 2px,#dcc99e 4px);border:2px solid #142f53;border-right-width:5px;transform:skewY(12deg);border-radius:3px}
-.edition-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#09163066,#fff2 2%,#0002 4%,transparent 6%,transparent 70%,#f2f1dd11);pointer-events:none}
-.edition-shelf .edition-cover:is(:hover,:focus-visible){transform:perspective(1500px) rotateY(-5deg) translateY(-6px)}
-@media(max-width:690px){.edition-shelf{flex-direction:column;gap:4vh;text-align:center;inset:10% 0 20%}.edition-shelf h1{font-size:38px}.edition-shelf h1 span{display:inline}.edition-cover img{max-width:55vw;max-height:39vh}.edition-logo{top:3%;left:4%}}
-@media(prefers-reduced-motion:reduce){.edition-shelf button{transition:none!important}}
-
-.galaxy-library .edition-access{position:absolute;top:4%;right:4%;z-index:20;text-align:right}
-.edition-choices{display:flex;gap:14px;align-items:center}
-.edition-access .edition-option,.edition-access .edition-message{list-style:none;font:500 16px/1.5 system-ui;color:#ede6d3;background:transparent;border:0;padding:10px 8px;cursor:pointer}
-.edition-access .edition-message{position:absolute;right:0;top:100%;background:#0b1b33;color:#f9d8a4;border-radius:4px;width:max-content;max-width:80vw;cursor:auto}
-.edition-access .edition-option:hover{color:#ffe4a1}
-.edition-option::-webkit-details-marker{display:none}
-.edition-index ul{position:absolute;right:0;top:100%;background:#101e35;border:1px solid #9a8b6f;margin:0;border-radius:8px;padding:8px;max-height:72dvh;overflow:auto;width:min(380px,92vw);list-style:none}
-.edition-index button{width:100%;display:grid;text-align:left;align-items:center;grid-template-columns:30px 1fr auto;gap:10px;color:#fff4da;padding:10px;border:0;border-radius:4px;font-size:17px;background:transparent;cursor:pointer}
-.edition-index button:not(:disabled):hover{background:#263e61}
-.edition-index button:disabled{color:#b2c2ce;cursor:default}
-.edition-index small{display:block;color:#9cacbe;font-size:14px}
-.galaxy-library[data-phase=galaxy] .static-worlds i{translate:0 -50%;transform:translateX(-50%);width:clamp(45px,6vw,95px);opacity:.53}
-.galaxy-library[data-phase=galaxy] .static-worlds i.static-main{display:none}
-body:has(.edition-shelf) .fd-exterior,body:has(.edition-shelf) .ebook-home-links{bottom:24px}
+/* Original planet picker and illustrated controls, with space for the study desk. */
+body:has(.galaxy-library) .fd-exterior {left:auto;bottom:auto;right:3.5vw;top:26px;z-index:32;
+  background:transparent url("/images/library-ui/action.webp") center/100% 100% no-repeat;
+  color:#fff;border:0;border-radius:0;padding:12px 22px;font:900 17px/1.2 "Microsoft YaHei",sans-serif;min-height:54px}
 body:has(.galaxy-library) .ebook-home-links :is(a,button){font-size:15px}
-.galaxy-library:not(.is-book) .galaxy-vignette{background:radial-gradient(ellipse at 50% 50%,#050f21ac,#01081761)}
-.galaxy-library .book-actions :is(.enter-book,.reset-book),.galaxy-library .return-galaxy{font-size:17px;transform:none;letter-spacing:normal}
-@media(max-width:690px){
- .galaxy-library .edition-access{right:3%;top:1.7%}
- .edition-choices{gap:3px}
- .edition-access .edition-option{font-size:14px;padding:9px 5px}
- .edition-shelf{inset:9% 0 27%;gap:3vh}
- .edition-logo{font-size:17px}
- .edition-cover img{max-height:35vh;max-width:49vw}
- body:has(.galaxy-library) .ebook-home-links{display:flex;gap:6px;right:8px}
+body:has(.galaxy-library.is-book) .fd-exterior{display:none}
+.galaxy-library .panel-controls .edition-enter{color:#fff}
+.galaxy-library .panel-index summary::-webkit-details-marker{display:none}
+.galaxy-library .panel-index li button:disabled{cursor:default}
+@media(max-width:850px){
+ .galaxy-library .blue-library-panel{left:12px;bottom:calc(58px + env(safe-area-inset-bottom))}
+ .galaxy-library .panel-controls{gap:4px}
+ body:has(.galaxy-library) .ebook-home-links{display:flex;gap:6px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom))}
  body:has(.galaxy-library) .ebook-home-links :is(a,button){padding:6px 8px;font-size:14px}
- body:has(.galaxy-library) .fd-exterior{left:8px;font-size:14px}
+ body:has(.galaxy-library) .fd-exterior{right:10px;top:16px;font-size:15px;min-height:46px;padding:8px 15px}
+ .galaxy-library.manga-library .panel-index ul{width:min(370px,calc(100vw - 24px));max-height:62dvh}
+ .galaxy-library .panel-index{position:static}
+ .galaxy-library .panel-index ul{left:0;right:auto}
 }
+@media(max-width:480px){
+ .galaxy-library.manga-library .panel-controls{width:calc(100vw - 24px);justify-content:space-between}
+ .galaxy-library.manga-library .panel-controls .panel-target.library-action{min-width:26vw;font-size:clamp(13px,3.7vw,16px);padding-inline:2.7vw}
+ .galaxy-library.manga-library .panel-controls .panel-target.library-action:is(summary,.edition-enter){min-width:30vw}
+}
+
+/* Leave hierarchy on the planets, and retain each world's full title in the index. */
+.galaxy-library.manga-library .planet-labels .distant-label small{display:none}
+.galaxy-library.manga-library .planet-labels .distant-label{font-size:clamp(13px,1.05vw,16px);line-height:1.3}
+.galaxy-library.manga-library .planet-labels .planet-title small{font-size:13px}
+.galaxy-library.manga-library .panel-index li button span:last-child{font-size:13px}
+body:has(.galaxy-library .panel-index[open]) .ebook-pet .pet-anchor{visibility:hidden}
+.galaxy-library.manga-library{min-height:0}
+.galaxy-library.manga-library.is-simple .static-worlds i:nth-child(4):after{display:none}
+.galaxy-library.manga-library.is-simple .static-worlds .static-main{width:min(24vw,33vh);min-width:96px}
+.galaxy-library.manga-library.is-simple .static-worlds i:not(.static-main){width:min(7vw,11vh);border-radius:50%;clip-path:none}
+.galaxy-library.manga-library.is-simple .static-worlds i:nth-child(4),
+.galaxy-library.manga-library.is-simple .planet-labels button:nth-child(4){left:49%!important;top:23%!important}
+.galaxy-library.manga-library.is-simple .static-worlds i:nth-child(3),
+.galaxy-library.manga-library.is-simple .planet-labels button:nth-child(3){left:26%!important;top:39%!important}
+.galaxy-library.manga-library.is-simple .static-worlds i:nth-child(5),
+.galaxy-library.manga-library.is-simple .planet-labels button:nth-child(5){left:89%!important;top:35%!important}
+.galaxy-library.manga-library.is-simple .static-worlds i:nth-child(6),
+.galaxy-library.manga-library.is-simple .planet-labels button:nth-child(6){left:77%!important;top:80%!important}
+@media(max-width:960px){
+ .galaxy-library.manga-library .planet-labels .distant-label{display:none}
+ .galaxy-library.manga-library .planet-labels .planet-title{white-space:nowrap;max-width:none}
+ .galaxy-library.manga-library.is-simple .static-worlds .static-main,
+ .galaxy-library.manga-library.is-simple .planet-labels .planet-title{left:50%!important;top:50%!important}
+ .galaxy-library.manga-library.is-simple .static-worlds .static-main{width:min(44vw,28dvh)}
+ .galaxy-library.manga-library.is-simple .static-worlds i:not(.static-main){width:min(12vw,7dvh)}
+ .galaxy-library.manga-library.is-simple .static-worlds i:nth-child(3){left:14%!important;top:38%!important}
+ .galaxy-library.manga-library.is-simple .static-worlds i:nth-child(4){left:74%!important;top:24%!important}
+ .galaxy-library.manga-library.is-simple .static-worlds i:nth-child(6){left:87%!important;top:59%!important}
+ .galaxy-library.manga-library.is-simple .static-worlds i:nth-child(7){top:77%!important}
+ .galaxy-library.manga-library .planet-labels .planet-title strong{font-size:19px}
+ .galaxy-library.manga-library .planet-labels .planet-title small{font-size:12px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .galaxy-library.manga-library .blue-library-panel{bottom:14px;left:12px}
+ .galaxy-library.manga-library .galaxy-header{padding:10px 18px}
+ body:has(.galaxy-library) .fd-exterior{top:8px}
+ .galaxy-library.manga-library .static-book{height:55dvh}
+ .galaxy-library.manga-library .book-actions{bottom:11%}
+ .galaxy-library.manga-library .planet-labels .distant-label{display:none}
+}
+@media(max-width:600px){
+ .galaxy-library.manga-library .static-book{height:auto;width:min(60vw,38dvh)}
+ .galaxy-library.manga-library .static-book-stage{inset:21% 0 23%}
+ .galaxy-library.manga-library .return-galaxy.library-action{top:12%;left:4%}
+}
+
+.solar-directory .solar-chapter-list .solar-opening-challenge{box-shadow:none}
