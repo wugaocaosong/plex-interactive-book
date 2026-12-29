@@ -1,0 +1,120 @@
+/* A pocket edition of the reader, with a paper writing surface and a night sky binding. */
+.reader .quickpad {
+  --line: #9ec5ff38;
+  position:fixed;z-index:1500;top:clamp(8px,8vh,80px);right:16px;
+  width:min(402px,100vw - 16px);height:min(590px,84dvh);
+  min-width:min(300px,100vw - 16px);min-height:min(336px,100dvh - 16px);
+  max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);
+  display:flex;flex-direction:column;gap:13px;padding:14px 16px 16px;border-radius:21px;
+  background:radial-gradient(ellipse at 85% -5%,#225096 0%,transparent 36%),linear-gradient(160deg,#11294c,#09162e 64%);
+  color:#f4f9ff;border:1px solid #779fe793;box-shadow:0 18px 70px #0009278c,inset 0 1px 0 #fbfeff2b;
+  font:500 15px/1.5 "Noto Sans SC",sans-serif;isolation:isolate;container-type:inline-size;
+}
+.quickpad,.quickpad * {box-sizing:border-box}
+.quickpad :where(button,select,textarea,input) {font:inherit;color:inherit}
+.quickpad button {cursor:pointer;background:transparent;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;transition:background .16s,color .16s}
+.quickpad button:not(:disabled):hover {background:#99d7ff22;color:#fff}
+.quickpad button:focus-visible,.quickpad select:focus-visible {outline:2px solid #8edfff;outline-offset:2px}
+.qp-head {display:flex;align-items:center;gap:8px;cursor:grab;touch-action:none;user-select:none;position:relative}
+.qp-head:active {cursor:grabbing}
+.qp-head::before {
+  content:"";position:absolute;right:34px;top:-12px;width:125px;height:57px;pointer-events:none;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 54'%3E%3Cellipse cx='74' cy='26' rx='54' ry='10' transform='rotate(-21 74 26)' stroke='%237bbcff' stroke-opacity='.5' fill='none'/%3E%3Ccircle cx='31' cy='35' r='2' fill='%239ee7ff'/%3E%3Ccircle cx='106' cy='24' r='1.5' fill='%23fff'/%3E%3Cpath d='M82 5L84 14L92 16L84 18L82 26L80 18L72 16L80 14Z' fill='%23acefff'/%3E%3C/svg%3E")
+}
+.qp-grip {color:#86b4dd;margin-left:-4px;flex:none}
+.qp-title {position:relative;flex:1;min-width:0}
+.qp-title strong {font-size:21px;letter-spacing:.05em;line-height:1.4}
+.qp-title span {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b6ceeb;font-size:13px;max-width:80%}
+.quickpad .qp-close {width:36px;height:36px;background:#0b224550;color:#d5e9ff;flex:none}
+.qp-tabs {background:#05152eaa;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border:1px solid var(--line);border-radius:14px}
+.qp-tabs button {height:38px;color:#b3cbea;font-size:14px;white-space:nowrap}
+.quickpad .qp-tabs button[aria-selected=true] {background:linear-gradient(125deg,#407cff,#2358da);color:white;box-shadow:inset 0 1px #93ceff90,0 3px 10px #030d2790}
+.qp-tabs b {font-size:12px}
+.qp-body {min-height:0;flex:1;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;scrollbar-color:#719bd766 transparent}
+.qp-write {display:flex;flex-direction:column;gap:14px}
+.qp-paper {flex:1;min-height:104px;display:flex;flex-direction:column;overflow:hidden;border-radius:14px;background:#fffaf0;color:#1b3557;box-shadow:inset 0 0 22px #d6b48e24}
+.qp-paper:focus-within {box-shadow:inset 0 0 0 2px #95cdff}
+.qp-paper .qp-text {
+  flex:1;display:block;min-height:0;width:calc(100% - 36px);margin:14px auto 0;
+  border-radius:0;border:0;outline:0;resize:none;overflow:auto;padding:0;
+  color:#112d52;caret-color:#2162ed;font:500 16px/32px "Noto Sans SC",sans-serif;
+  background:repeating-linear-gradient(transparent 0 31px,#293c651b 31px 32px) local;
+}
+.reader .quickpad .qp-paper textarea.qp-text:focus-visible {outline:none!important}
+.qp-paper .qp-text::placeholder {color:#637389}
+.qp-saved {display:flex;align-items:center;gap:6px;color:#536788;padding:8px 17px 10px;font-size:13px}
+.qp-saved span {display:inline-flex;align-items:center;gap:4px}
+.qp-saved .qp-count {margin-left:auto}
+.qp-saved button {color:#174bb2;text-decoration:underline}
+.quickpad .qp-saved button:hover {color:#103372}
+.qp-actions {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qp-actions button {height:44px;border:1px solid #96c3ff61;background:#173158}
+.qp-actions .qp-primary {background:#2459d2;border-color:#5788fc}
+.quickpad .qp-actions button:hover {background:#386ff3}
+.qp-empty {display:flex;flex-direction:column;min-height:100%;align-items:center;justify-content:center;gap:7px;text-align:center;padding:15px 0}
+.qp-empty div {position:relative;display:grid;place-items:center;width:76px;height:76px;margin-bottom:14px;border:1px solid #69d5fe77;border-radius:50%;color:#a7e6ff;background:#1f4276;box-shadow:0 0 40px #2573cd52}
+.qp-empty div::after {content:"";position:absolute;width:120px;height:32px;border:1px solid #9ecbff66;border-radius:100%;transform:rotate(-25deg);mask:linear-gradient(90deg,black 18%,transparent 28% 72%,black 82%)}
+.qp-empty span {font-size:14px;color:#a9c6e9}
+.qp-empty strong {font-size:17px}
+.qp-mark {padding:12px 15px 16px;border-radius:13px;border:1px solid var(--line);background:#192d4b;overflow-wrap:anywhere}
+.qp-mark+.qp-mark {margin-top:10px}
+.qp-mark header {display:flex;align-items:center;gap:6px;color:#bed8f4;font-size:14px}
+.qp-mark button {width:34px;height:34px}
+.qp-mark button:first-of-type {margin-left:auto}
+.quickpad .qp-remove:hover {color:#ffb8c0}
+.qp-mark p {margin:6px 0 0;white-space:pre-line;line-height:1.75}
+.qp-mark .qp-note {color:#98d6ff;font-size:14px}
+.qp-dot {width:10px;height:10px;border-radius:50%;background:#ffcf65}
+.qp-dot[data-tone=green] {background:#6de2b2}
+.qp-dot[data-tone=blue] {background:#6caaff}
+.qp-dot[data-tone=pink] {background:#ffa6c4}
+.qp-dot[data-tone=violet] {background:#cfb1ff}
+
+.qp-board .paint-panel {padding:0;min-height:100%;gap:8px}
+.qp-board .board-command-bar {display:flex;gap:6px}
+.qp-board .board-command-bar :is(select,input) {flex:1;min-width:0;border-color:var(--line);background:#132b50;padding-inline:12px;border-radius:9px;font-size:14px}
+.qp-board .board-workspace {display:flex;flex:1;flex-direction:column;gap:9px}
+.qp-board .board-rail {display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.qp-board .board-properties>.paint-tools:first-child,.qp-board .pen-weights {display:flex;align-items:center;justify-content:space-between;gap:4px}
+.qp-board .pen-weights {flex:1;justify-content:center;margin:0 3px}
+.qp-board .pen-weights i {display:block;background:#ebf5ff;border-radius:50%}
+.qp-board .board-properties .paint-color {width:21px;height:21px;margin:3px;border-radius:50%;border:1px solid #92b3ee}
+.qp-board :is(.board-rail,.pen-weights,.board-command-bar) button,.qp-board .board-settings-trigger {
+  display:grid;place-items:center;min-width:0;min-height:0;height:36px;padding:0;border:1px solid transparent;background:#1a3355;border-radius:9px
+}
+.qp-board .board-command-bar button,.qp-board .board-settings-trigger {width:34px}
+.qp-board .board-command-bar svg {width:17px}
+.qp-board .pen-weights button {flex:1;max-width:35px;background:transparent}
+.qp-board .paint-panel button[aria-pressed=true]:not(.paint-color),.qp-board button[aria-expanded=true] {background:#235bde;border-color:#629aff;outline:none}
+.qp-board .paint-tools:has(>span),.qp-board .paint-text,.qp-board .paint-options {margin-top:8px;display:flex;flex-wrap:wrap;gap:7px}
+.qp-board .paint-options {z-index:1;order:1;padding:12px;border-radius:12px;background:#172f50;box-shadow:0 12px 30px #0007;position:absolute;inset:auto 14px 16px;max-height:65%;overflow:auto;border:1px solid #5787c3}
+.qp-board .paint-options .board-options-head {display:flex;width:100%;align-items:center;justify-content:space-between}
+.qp-board .paint-stage {display:grid;place-items:center;min-height:170px;background:#081326;border-radius:12px;border:1px solid var(--line);overflow:hidden}
+.qp-board .blackboard-canvas {height:auto;width:100%;min-height:0;aspect-ratio:var(--sheet-ratio)}
+.qp-board .paint-status {font-size:13px;margin:0}
+@container(max-width:340px) {
+  .qp-tabs button {font-size:13px;gap:4px}
+  .qp-tabs b {display:none}
+  .qp-board .board-rail {gap:1px}
+  .qp-board .board-rail svg {width:17px}
+}
+@media(max-width:700px),(max-height:550px) {
+  .reader .quickpad {right:8px;top:8px;height:calc(100dvh - 16px);padding:10px 12px 12px;gap:9px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .quickpad {animation:qp-in .21s ease-out}
+  .qp-body>* {animation:qp-fade .18s ease-out}
+  @keyframes qp-in {from {opacity:0;translate:12px 0}}
+  @keyframes qp-fade {from {opacity:.35;translate:0 4px}}
+}
+
+.quickpad .rz-n,.quickpad .rz-s {height:9px;left:12px;right:12px;cursor:ns-resize}
+.quickpad .rz-e,.quickpad .rz-w {width:9px;top:12px;bottom:12px;cursor:ew-resize}
+.quickpad :is(.rz-se,.rz-nw,.rz-sw,.rz-ne) {width:17px;height:17px}
+.quickpad :is(.rz-se,.rz-nw) {cursor:nwse-resize}
+.quickpad :is(.rz-sw,.rz-ne) {cursor:nesw-resize}
+.quickpad :is(.rz-n,.rz-nw,.rz-ne) {top:-3px}
+.quickpad :is(.rz-s,.rz-sw,.rz-se) {bottom:-3px}
+.quickpad :is(.rz-e,.rz-se,.rz-ne) {right:-3px}
+.quickpad :is(.rz-w,.rz-sw,.rz-nw) {left:-3px}
+.quickpad .rz-se::after {content:"";position:absolute;width:9px;height:9px;border:solid #96bbdf;border-width:0 2px 2px 0;border-bottom-right-radius:7px;right:8px;bottom:8px}

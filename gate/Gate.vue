@@ -2,6 +2,7 @@
 import {ref,onMounted,onBeforeUnmount} from 'vue';
 import EmblaCarousel from 'embla-carousel';
 import {DialogRoot,DialogContent,DialogTitle,DialogDescription} from 'reka-ui';
+import '../web/.vitepress/theme/orbit-cursor.css';
 import Dashboard from './Dashboard.vue';
 const management=location.pathname==='/manage';
 const register=ref(false),busy=ref(false),notice=ref(''),index=ref(0),slides=ref<HTMLElement>();

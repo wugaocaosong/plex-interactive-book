@@ -90,7 +90,8 @@
 
 /* One skin for native buttons, links and disclosure summaries in every library phase. */
 .galaxy-library.manga-library :is(.panel-controls,.book-actions,.footer-actions,.panel-index,main) .library-action,
-.galaxy-library.manga-library .return-galaxy.library-action {
+.galaxy-library.manga-library .return-galaxy.library-action,
+body:has(.galaxy-library) .ebook-home-links :is(button,a) {
   box-sizing:border-box; display:inline-flex; justify-content:center; align-items:center;
   min-height:58px; min-width:112px; padding:12px 24px; gap:.3em;
   border:0; border-radius:0; box-shadow:none; clip-path:none;
@@ -100,7 +101,8 @@
 }
 .galaxy-library.manga-library .library-action::before,
 .galaxy-library.manga-library .library-action::after {display:none}
-.galaxy-library.manga-library .library-action:focus-visible {outline:3px solid white;outline-offset:3px}
+.galaxy-library.manga-library .library-action:focus-visible,
+body:has(.galaxy-library) .ebook-home-links :is(button,a):focus-visible {outline:3px solid white;outline-offset:3px}
 .galaxy-library.manga-library .library-action:disabled {opacity:.65;cursor:wait}
 .galaxy-library.manga-library :is(.library-message,.galaxy-notice) {
   background:#07101e url('/images/library-ui/orbit.webp') bottom / 100% 8px no-repeat;
@@ -108,7 +110,8 @@
 }
 @media(max-width:700px){
  .galaxy-library.manga-library :is(.panel-controls,.book-actions,.footer-actions,.panel-index) .library-action,
- .galaxy-library.manga-library .return-galaxy.library-action {
+ .galaxy-library.manga-library .return-galaxy.library-action,
+body:has(.galaxy-library) .ebook-home-links :is(button,a) {
    min-width:0;min-height:50px;padding:10px clamp(9px,2.7vw,18px);font-size:clamp(14px,3.8vw,17px)
  }
  .galaxy-library.manga-library .book-actions {display:flex;width:max-content;max-width:96vw;gap:4px}

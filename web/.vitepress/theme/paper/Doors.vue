@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { vCarry } from '../voyage/carry'
+import {onPreview} from './reel-demo'
 import {logStep} from './coach'
 import { computed, onMounted, ref, nextTick } from 'vue'
 import { localLearningKey } from '../learning-scope'
@@ -12,6 +13,15 @@ const props = defineProps<{ unfold: number; paused: boolean }>()
 const emit = defineEmits<{ sound: [kind: 'tick' | 'move' | 'success'] }>()
 const storageKey = localLearningKey('paper:doors:v1')
 const session = ref<MontyHallSession>(newSession())
+let beforeShow:MontyHallSession|undefined
+onPreview('doors',step=>{
+ beforeShow??=session.value
+ let demo=newSession(37)
+ if(step>=1)demo=chooseFirst(demo,0)
+ if(step>=2)demo=revealHost(demo,'先观察')
+ if(step>=3)demo=finishRound(demo,true)
+ session.value=demo
+},()=>{if(beforeShow)session.value=beforeShow;beforeShow=undefined})
 const stats = ref(false)
 const saved = ref(true)
 const stage = ref<HTMLElement>()
@@ -57,6 +67,7 @@ onMounted(() => {
 
 function apply(s: MontyHallSession, kind: 'tick' | 'move' | 'success') {
   if (props.paused || stats.value || s === session.value) return
+  if(beforeShow){session.value=s;emit('sound',kind);return}
   if(s.step===3)logStep('doors','observe','初选 '+(s.first!+1)+' 号门，'+(s.first===s.final?'保留':'换到 '+(s.final!+1)+' 号门')+'，得到'+(s.final===s.prize?'汽车':'山羊'))
   session.value = s
   emit('sound', kind)

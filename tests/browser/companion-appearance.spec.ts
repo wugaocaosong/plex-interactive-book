@@ -30,7 +30,7 @@ for (const width of [1440, 390]) {
       await expect(rig).toHaveCSS('animation-name','none')
       if (width < 500) await pet.tap()
       else await pet.click()
-      await expect(page.getByRole('dialog',{name:'小艺聊天气泡'})).toBeVisible()
+      await expect(page.getByRole('dialog',{name:'小 E 聊天'})).toBeVisible()
       await page.getByRole('button',{name:'关闭聊天气泡'}).click()
       await expect(page.locator('.pet-bubble')).toHaveCount(0)
     } finally { await context.close() }

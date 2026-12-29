@@ -2,6 +2,7 @@
 import {ref,watch,onMounted,onBeforeUnmount,nextTick} from 'vue';
 import {getLearning,putLearning} from './learning-store';
 import {defaultControls,sanitizeControls,validKey,keyDirection,mappingConflict,type TurnDirection,type PageTurnCommand,SwipeTracker,voiceDirection,openPalm} from './reader-controls';
+import {useInputFeedback} from './useInputFeedback'
 import type {SensorHandle} from './input-sensors';
 const props=defineProps<{settings:boolean;blocked:boolean;notice:string;dictating?:boolean}>();
 const emit=defineEmits<{command:[command:PageTurnCommand];configure:[];fullscreen:[]}>();
@@ -10,21 +11,23 @@ let sequence=0;const session=Date.now();
 const cameraState=ref('关闭'),voiceState=ref('关闭'),sensorError=ref(''),transcript=ref(''),level=ref(0),preview=ref(true),mounted=ref(false);
 const devices=ref<MediaDeviceInfo[]>([]),cameraDevice=ref(''),micDevice=ref(''),video=ref<HTMLVideoElement>();
 let cameraAbort:AbortController|undefined,voiceAbort:AbortController|undefined,camera:SensorHandle|undefined,voice:SensorHandle|undefined;
+const {palm,trail,lens,allowZoom,pulse,frame,reset,audio,connection,resetZoom}=useInputFeedback()
 let sensorSession=0,voiceSession=0;const swipe=new SwipeTracker();
 const isBlocked=()=>props.blocked||!!document.activeElement?.closest('input,textarea,select,[contenteditable=true],.cm-editor')||!getSelection()?.isCollapsed||document.hidden||!document.hasFocus();
 async function refreshDevices(){try{devices.value=await navigator.mediaDevices.enumerateDevices();}catch{sensorError.value='无法读取设备，请使用 localhost 或 HTTPS 并检查浏览器权限';}}
-function stopCamera(){cameraAbort?.abort();camera?.stop();camera=undefined;cameraState.value='关闭';swipe.reset();}
-function stopVoice(){voiceAbort?.abort();voice?.stop();voice=undefined;voiceState.value='关闭';level.value=0;transcript.value='';}
+function stopCamera(){reset();cameraAbort?.abort();camera?.stop();camera=undefined;cameraState.value='关闭';swipe.reset();}
+function stopVoice(){if(level.value)audio(0);voiceAbort?.abort();voice?.stop();voice=undefined;voiceState.value='关闭';level.value=0;transcript.value='';}
 function background(){if(document.hidden||!document.hasFocus()){const active=cameraState.value!=='关闭'||voiceState.value!=='关闭';stopCamera();stopVoice();if(active)sensorError.value='页面已离开前台，设备已释放；返回后请重新开启。';}}
 async function enableCamera(){
  stopCamera();sensorError.value='';cameraState.value='加载中';cameraAbort=new AbortController();const abort=cameraAbort,own=++sensorSession;
  try{const {startCamera}=await import('./input-sensors');await nextTick();if(abort.signal.aborted)return;
   camera=await startCamera(video.value!,cameraDevice.value,abort.signal,(hands,time)=>{
    if(abort.signal.aborted)return;cameraState.value=hands.length>1?'检测到多只手，请只保留一只':hands.length===1?(openPalm(hands[0])?'已识别张掌':'已识别手，请张开手掌'):'未检测到手';
-   if(isBlocked()){swipe.reset();return;}
+   if(isBlocked()){swipe.reset();reset();return;}
+   if(frame(hands,time)){swipe.reset();return}
    const direction=swipe.update(hands,time,prefs.value);if(direction)emit('command',{direction,source:'gesture',session:own,event:++sequence});
-  },error=>{stopCamera();sensorError.value=String(error);});
-  if(abort.signal.aborted){camera?.stop();return;}cameraState.value='识别中';void refreshDevices();
+  },error=>{stopCamera();connection('camera',false);sensorError.value=String(error);});
+  if(abort.signal.aborted){camera?.stop();return;}cameraState.value='识别中';connection('camera',true);void refreshDevices();
  }catch(error){if(!abort.signal.aborted){stopCamera();sensorError.value='摄像头未启动：'+String(error);}}
 }
 async function enableVoice(){
@@ -35,11 +38,11 @@ async function enableVoice(){
    if(!final||isBlocked())return;
    const direction=voiceDirection(text);if(direction==='conflict'){sensorError.value='方向有冲突，请只说一个翻页指令';return;}
    if(direction)emit('command',{direction,source:'voice',session:own,event:id});
-  },value=>level.value=value,error=>{stopVoice();sensorError.value=String(error);});
-  if(abort.signal.aborted){voice?.stop();return;}voiceState.value='离线聆听中';void refreshDevices();
+  },value=>{level.value=value;audio(value)},error=>{stopVoice();connection('microphone',false);sensorError.value=String(error);});
+  if(abort.signal.aborted){voice?.stop();return;}voiceState.value='离线聆听中';connection('microphone',true);void refreshDevices();
  }catch(error){if(!abort.signal.aborted){stopVoice();sensorError.value='语音未启动：'+String(error);}}
 }
-watch(()=>props.blocked,()=>{swipe.reset();voice?.reset?.();transcript.value='';});
+watch(()=>props.blocked,()=>{reset();swipe.reset();voice?.reset?.();transcript.value='';});
 watch(()=>props.dictating,value=>{if(value)stopVoice();});
 watch(cameraDevice,()=>{stopCamera();try{localStorage.setItem('plex-device-camera',cameraDevice.value);}catch{}});
 watch(micDevice,()=>{stopVoice();try{localStorage.setItem('plex-device-mic',micDevice.value);}catch{}});
@@ -85,6 +88,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',keyboard);window.remov
     <label>摄像头 <select v-model="cameraDevice"><option value="">系统默认</option><option v-for="d in devices.filter(d=>d.kind==='videoinput')" :key="d.deviceId" :value="d.deviceId">{{d.label||'摄像头 '+d.deviceId.slice(0,5)}}</option></select></label>
     <label>灵敏度 <select v-model="prefs.sensitivity" @change="save"><option value="low">低</option><option value="standard">标准</option><option value="high">高</option></select></label>
     <label><input type="checkbox" v-model="prefs.reverse" @change="save">反转挥动方向</label>
+    <label><input type="checkbox" v-model="allowZoom"/> 双指放大</label>
+    <p v-if="allowZoom">翻书时其余三指弯曲，拇指和食指捏合片刻后拉开，松手复原。</p>
     <div><button :disabled="cameraState!=='关闭'" @click="enableCamera">开启摄像头</button><button :disabled="cameraState==='关闭'" @click="stopCamera">关闭摄像头</button></div>
    </section>
    <section><h3>离线中文语音</h3><p>说“上／前／上一页”或“下／后／翻页／下一页”。模型约 42 MB，由本机服务加载；音频不上传、不保存。</p>
@@ -104,6 +109,15 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',keyboard);window.remov
    <div class="input-buttons"><button v-if="cameraState!=='关闭'" @click="preview=!preview">{{preview?'收起预览':'显示预览'}}</button><button v-if="cameraState!=='关闭'" @click="stopCamera">停止手势</button><button v-if="voiceState!=='关闭'" @click="stopVoice">停止聆听</button><button v-if="!settings" @click="emit('configure')">控制设置</button></div>
   </div>
  </Teleport>
+ <div v-if="!blocked&&palm" aria-hidden="true" class="e-palm-scan">
+   <svg viewBox="0 0 160 120" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+     <polyline :points="palm" stroke="#82ecff"/>
+     <polyline :points="trail" stroke="#ffda8e" stroke-width="3"/>
+   </svg>
+ </div>
+ <div v-if="!blocked&&pulse" :key="pulse.id" class="e-turn-glint" aria-hidden="true" :data-source="pulse.source"
+   :style="{left:pulse.left+'px',top:pulse.top+'px','--e-sweep':pulse.direction==='next'?'-1':'1'}"></div>
+ <button v-if="!blocked&&lens" class="e-reset-zoom" @click="resetZoom">还原 · {{Math.round(lens.scale*100)}}%</button>
  <div v-if="notice&&!blocked" class="input-turn-notice" role="status">{{notice}}</div>
 </template>
 <style>
@@ -111,4 +125,17 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',keyboard);window.remov
 #reader-control-slot select{max-width:calc(100% - 8px);min-width:0}
 .input-settings{padding:4px 6px 24px;line-height:1.8}.input-settings section{border-top:1px solid #526a7b;padding:18px 0}.input-settings h3{font-size:20px;color:#bcefff}.input-buttons{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.input-settings button,.input-settings select{padding:10px 14px;margin:4px;background:#102535;color:#e9f8ff;border:1px solid #68bdcf}.input-key-test{padding:16px;border:1px dashed #68bdcf;margin:12px 0}.input-turn-notice{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:35;background:#0c2335;color:white;padding:8px 16px;pointer-events:none;max-width:90vw}.input-settings :focus-visible{outline:3px solid #ffe48f;outline-offset:3px}
 #reader-sensor-dock{position:fixed;left:12px;bottom:82px;z-index:34;max-width:min(340px,calc(100vw - 24px))}.sensor-status{background:#102333;color:#f1f8ff;border:1px solid #639cb4;padding:10px;font-size:13px;line-height:1.5}.sensor-status p{margin:4px 0}.sensor-status button{padding:6px;background:#173c50;color:white;border:1px solid #81c8d8}.camera-preview{width:220px;max-width:100%;max-height:165px;object-fit:contain;transform:scaleX(-1)}.input-settings label{display:block;margin:8px 0}@media(max-width:600px){.camera-preview{width:140px;max-height:105px}#reader-sensor-dock{max-width:260px;bottom:80px}}
+.e-palm-scan,.e-turn-glint,.e-reset-zoom{position:fixed;pointer-events:none;z-index:686}
+.e-palm-scan{right:16px;top:15%;width:clamp(92px,10vw,144px);border-radius:50%;background:radial-gradient(ellipse,#031737c9 5%,transparent 70%);filter:drop-shadow(0 1px 4px #104774)}
+.e-palm-scan svg{display:block;width:100%;height:auto}
+.e-turn-glint{width:24px;height:24px;margin:-12px 0 0 -12px;border:1px solid #99f1ff;border-radius:50%;box-shadow:0 0 12px #1579ff,inset 0 0 9px #248fff}
+.e-turn-glint:before{content:'';position:absolute;inset:5px;background:#e6fcff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.e-reset-zoom{right:16px;top:86px;pointer-events:auto;padding:8px 16px;border-radius:24px;border:1px solid #8ac4f8;color:white;background:#112948;font:600 14px/1.5 'Noto Sans SC',sans-serif}
+@media(prefers-reduced-motion:no-preference){
+ .e-turn-glint{animation:e-flare .82s ease-out forwards}
+ .e-turn-glint[data-source=gesture]{animation:e-sweep .82s ease-out forwards}
+ .e-turn-glint[data-source=gesture]:after{content:'';position:absolute;top:44%;left:-4px;width:124px;height:3px;transform-origin:left center;transform:scaleX(calc(-1 * var(--e-sweep)));background:linear-gradient(90deg,#aff9ff,transparent)}
+}
+@keyframes e-flare{0%{transform:scale(.4)}32%{opacity:1}100%{transform:scale(2.8);opacity:0}}
+@keyframes e-sweep{0%{opacity:0}23%{opacity:1}100%{opacity:0;transform:translate(calc(33vw * var(--e-sweep)),-6vh)}}
 </style>

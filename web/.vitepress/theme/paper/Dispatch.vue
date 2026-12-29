@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {onPreview} from './reel-demo'
 import {logStep} from './coach'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { ChevronLeft, ChevronRight, LocateFixed, Minus, Plus, RotateCcw, RotateCw } from 'lucide-vue-next'
@@ -11,6 +12,16 @@ const props = defineProps<{ unfold: number; paused: boolean }>()
 const emit = defineEmits<{ sound: [kind: 'tick' | 'move' | 'success'] }>()
 const storage = localLearningKey('paper:dispatch:v1')
 const state = reactive(restoreDispatch())
+let original:typeof state|undefined
+onPreview('dispatch',n=>{
+  original??={...state}
+  stop()
+  const kind=n<5?'order':'bfs'
+  Object.assign(state,atStep(kind,Math.min(lastStep(kind),n<5?n:n-5)),{turn:0,zoom:0})
+  cancelAnimationFrame(frame)
+  start=performance.now()
+  animate(start)
+},()=>{if(original){Object.assign(state,original);settle()}original=undefined})
 const playing = ref(false)
 const canvas = ref<HTMLCanvasElement>()
 const webgl = ref(false)
@@ -68,10 +79,11 @@ function settle() {
   render()
 }
 function save() {
+  if(original)return
   try { localStorage.setItem(storage, JSON.stringify(state)) } catch { /* A private window can still explore. */ }
 }
 function update(sound: 'tick' | 'move' | 'success', motion = false) {
-  if(motion)logStep('dispatch','observe',caption.value+' · '+pathCaption.value)
+  if(motion&&!original)logStep('dispatch','observe',caption.value+' · '+pathCaption.value)
   emit('sound', sound)
   save()
   cancelAnimationFrame(frame)

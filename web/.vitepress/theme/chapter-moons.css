@@ -1,0 +1,75 @@
+.solar-directory .solar-stage {
+ background:radial-gradient(ellipse at 48% 55%,#22467c4d,transparent 65%);
+}
+.solar-directory .solar-stage.inspecting{
+ background:radial-gradient(ellipse at 30% 48%,#326abdb3,transparent 55%),radial-gradient(ellipse at 72% 52%,#122c5040,transparent);
+}
+.solar-directory .solar-stage.inspecting canvas{touch-action:pan-y}
+.solar-stage.locating .solar-labels button:not(.held,:focus-visible,.is-recommended){opacity:.44}
+.solar-stage .solar-labels button.held b,
+.solar-stage .solar-labels button.held span{color:#ffdea8;text-shadow:0 0 12px #ffd56866}
+.solar-directory .solar-catalog .solar-chapter-list button[aria-current=true]{
+ background:linear-gradient(110deg,#153e83,#1357c379);
+ box-shadow:inset 0 0 16px #398cff4a,0 0 16px #1573ff38;border-color:#74c3ff;color:#fff
+}
+.chapter-moons{position:absolute;inset:0;z-index:2;pointer-events:none}
+.chapter-moons button{position:absolute;pointer-events:auto;display:flex;justify-content:center;align-items:center;gap:8px;cursor:pointer;color:#fff;border:0;background:none;border-radius:12px}
+.chapter-moons button:focus-visible{outline:2px solid #ffdf9a;outline-offset:3px}
+.chapter-moons .moon-return{top:3%;left:2%;border:1px solid #9ecfff57;background:#091d369c;color:#cce9ff;font-size:16px;padding:0 15px;border-radius:22px}
+.chapter-moons .moon-return:hover,.chapter-moons .moon-more button:hover{background:#204875;color:white}
+.chapter-moons .moon-title{top:79%;left:30%;translate:-50% 0;font:700 clamp(21px,3cqw,34px)/1.2 "Noto Serif SC",SimSun,serif;white-space:nowrap;text-shadow:0 1px 3px #040511}
+.chapter-moons .moon-title span{color:#ffe5ae;font:italic bold 1em Georgia}
+.chapter-moons .moon-title:hover{color:#ffe4a1}
+.chapter-moons>svg{position:absolute;inset:0;height:100%;width:100%}
+.chapter-moons path{fill:none;stroke:#ffe5a6;stroke-width:1.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px #ffbf49)}
+.chapter-moons .moon-stop{translate:0 -50%;padding:0;width:max-content;max-width:39%;justify-content:flex-start;gap:min(1cqw,10px)}
+.chapter-moons .moon-stop i{
+ display:block;flex:none;width:min(5cqw,50px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 14px #659fff57,0 0 3px #fff,inset 3px 3px 6px #faf4da77,inset -7px -5px 10px #00081dc9;
+ background:url('/space/surfaces/2k_moon.jpg') center/200% 100%
+}
+.chapter-moons .moon-stop span {
+ box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 17px;border-radius:4px;gap:7px;
+ color:#fff7d4;background:linear-gradient(160deg,#142744e8,#040d20ee);border:1px solid #f1cf8a99;
+ font:600 clamp(15px,1.8cqw,20px)/1.35 "Noto Sans SC",system-ui,sans-serif;box-shadow:0 3px 15px #0007;
+}
+.chapter-moons .moon-stop:hover span{box-shadow:0 0 18px #ebb65566;border-color:#ffe7ab;color:#fff}
+.chapter-moons .moon-0{left:61.5%;top:16%}
+.chapter-moons .moon-1{left:67.5%;top:36%;max-width:32%}
+.chapter-moons .moon-1 i{background-position:10% 50%}
+.chapter-moons .moon-2{left:65.5%;top:56%;max-width:34%}
+.chapter-moons .moon-2 i{background-position:98% 50%}
+.chapter-moons .moon-lab{left:61.5%;top:76%}
+.chapter-moons .moon-lab i{background-image:url('/space/surfaces/2k_earth_daymap.jpg')}
+.chapter-moons .moon-lab span{color:#acecff;border-color:#77d6ff}
+.chapter-moons .moon-lab svg{flex:none}
+.chapter-moons .moon-more{position:absolute;width:max-content;white-space:nowrap;bottom:1%;left:74%;translate:-50% 0;display:flex;align-items:center;color:#d4eaff;font:600 16px/1 Georgia}
+.chapter-moons .moon-more button{position:static;border-radius:50%;width:44px}
+@container (max-width:650px){
+ .chapter-moons .moon-title{font-size:clamp(15px,4.6cqw,21px);left:27%;gap:4px;top:64%}
+ .chapter-moons .moon-title span{display:none}
+ .chapter-moons .moon-return{font-size:14px;padding:0 9px}
+ .chapter-moons .moon-stop{left:52%;max-width:47%}
+ .chapter-moons .moon-stop i{width:5cqw;box-shadow:0 0 4px #feebad,inset -4px -4px 5px #00081da6}
+ .chapter-moons .moon-stop span{padding:6px 8px;font-size:clamp(14px,3.8cqw,16px);gap:4px}
+ .chapter-moons>svg{width:76%;left:4%}
+ .chapter-moons path:first-child{d:path("M 33 41 Q 50 16 65 16")}
+ .chapter-moons path:last-child{d:path("M 37 60 Q 48 76 65 76")}
+ .chapter-moons .moon-more{bottom:0;left:75%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .solar-stage .solar-labels button{transition:opacity .25s,color .2s}
+ .chapter-moons .moon-stop span{transition:box-shadow .2s,border-color .2s}
+ .chapter-moons .moon-stop i{transition:transform .23s ease-out}
+ .chapter-moons .moon-stop:hover i{transform:scale(1.13) rotate(14deg)}
+ .chapter-moons path{stroke-dasharray:800;animation:thread-light 1.34s ease .43s backwards}
+ .chapter-moons .moon-title,.chapter-moons .moon-stop{animation:moon-in .52s ease-out .57s backwards}
+ .chapter-moons .moon-1{animation-delay:.66s}.chapter-moons .moon-2{animation-delay:.74s}.chapter-moons .moon-lab{animation-delay:.82s}
+ @keyframes thread-light{from{stroke-dashoffset:800}to{stroke-dashoffset:0}}
+ @keyframes moon-in{from{opacity:0;transform:translate(-10px,5px)}}
+}
+@container(min-width:650px){
+ .solar-directory .solar-stage .solar-labels .orbit-muted:not(.is-recommended,.is-current,.held,:focus-visible) span {
+   font-size:13px;opacity:.76
+ }
+ .solar-directory .solar-stage .solar-labels button:not(.held,.is-current,.is-recommended){border-color:transparent}
+}

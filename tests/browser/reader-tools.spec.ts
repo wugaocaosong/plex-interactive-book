@@ -3,11 +3,17 @@ import atlas from '../../web/.vitepress/theme/reader-atlas.json' with {type:'jso
 import {algorithms} from '../../web/.vitepress/theme/algorithm-labs'
 const url='/read/chapter_tree/binary_tree_traversal#orbit-right@0'
 async function rail(p:Page,label:string){
+  await p.locator('.open-book-scene[aria-busy=false]').waitFor()
   if(p.viewportSize()!.width<600){
+    await p.mouse.move(170,p.viewportSize()!.height-10)
     if(label!=='实验舱'){await p.locator('.bottom-navigation [aria-label="打开目录"]').click();await p.locator('.pocket-tools').getByText(label).click();return}
     await p.locator('.bottom-navigation [aria-label="设置"]').click()
     await p.locator('.more-tools').getByText(label,{exact:true}).click()
-  }else await p.locator('.reader-rail-right button,.reader-rail-left button').filter({hasText:label}).click()
+  }else{
+    const size=p.viewportSize()!
+    await p.mouse.move(label==='实验舱'?size.width-12:12,size.height/2)
+    await p.locator('.reader-rail-right button,.reader-rail-left button').filter({hasText:label}).click()
+  }
 }
 for(const width of [390,1280])test('tools fit and chapter paths '+width,async({page:p})=>{
   await p.setViewportSize({width,height:width===390?844:720})
@@ -18,7 +24,16 @@ for(const width of [390,1280])test('tools fit and chapter paths '+width,async({p
     await expect(dialog).toBeVisible()
     await expect(dialog.locator('input,.journey').first()).toBeVisible()
     expect(await dialog.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThan(2)
-    expect((await dialog.boundingBox())!.width).toBeLessThanOrEqual(Math.min(width,590))
+    expect((await dialog.boundingBox())!.width).toBeLessThanOrEqual(Math.min(width,label==='学习进度'?798:590))
+    if(label==='学习进度'){
+      const chart=dialog.locator('.journey')
+      await expect(chart.locator('[data-journey-star]')).toHaveCount(16)
+      expect(await chart.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThan(2)
+      await chart.locator('[data-journey-star="4"]').click()
+      await expect(chart.locator('.chart-heading')).toContainText('数组与链表')
+      await expect(chart.locator('.chart-lab')).toContainText('约瑟夫环')
+      await expect(chart.getByLabel('进度章节')).toHaveValue('4')
+    }
     await dialog.locator('.dialog-close').click()
   }
   await rail(p,'实验舱')
@@ -48,7 +63,10 @@ test('every chapter has a main experiment and its entire catalog',async({page:p}
   await p.goto(url)
   await rail(p,'实验舱')
   await p.getByRole('button',{name:'全部实验',exact:true}).click()
-  let count=0
+  // The four classics are direct links above the 17 chapter collections.
+  const classics=p.locator('.mission-links button')
+  await expect(classics).toHaveCount(4)
+  let count=await classics.count()
   for(let i=0;i<17;i++){
     await p.locator('.lab-canopy button').nth(i).click()
     await expect(p.locator('.lab-main')).toBeVisible()
@@ -58,7 +76,9 @@ test('every chapter has a main experiment and its entire catalog',async({page:p}
   expect(count).toBe(atlas.reduce((n,c)=>n+c.sections.length+c.labs.length,0)+27+algorithms.length+8+4)
   await p.locator('.lab-canopy button').nth(11).click()
   await p.locator('.lab-main').click()
-  await expect(p.locator('.field:visible').first()).toBeVisible()
+  await expect(p).toHaveURL(/chapter_sorting\/insertion_sort#paper-voyage-11@0/)
+  await expect(p.locator('.paper-spread')).toBeVisible()
+  await expect(p.locator('.paper-spread')).toContainText('星港分拣赛')
 })
 test('progress survives reload, deduplicates, and separates accounts',async({page:p})=>{
   await p.goto(url)

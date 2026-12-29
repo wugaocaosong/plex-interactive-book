@@ -42,12 +42,15 @@
   background: linear-gradient(#04102db8, #1a284869 54%, transparent); filter: blur(2px);
   transform: skewX(-48deg) scaleY(var(--unfold)); opacity: var(--unfold); transition: background .4s;
 }
+.doors-scene .portal .card{--door-open:clamp(0,calc((var(--unfold) - var(--delay,0)) * 1.7),1)}
+.doors-scene .portal:nth-child(2){--delay:.22}
+.doors-scene .portal:nth-child(3){--delay:.4}
 .portal:nth-child(2) .shade { transform: skewX(-22deg) scaleY(var(--unfold)); }
 .portal:nth-child(3) .shade { transform: skewX(35deg) scaleY(var(--unfold)); }
 .portal.open .shade { background: linear-gradient(90deg, #1723408c, #fff0b9e8 20%, #fff6cd 80%, #1622418c); mask-image: linear-gradient(#000,transparent); }
 .card {
   position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: center bottom;
-  transform: rotateX(calc(84deg * (1 - var(--unfold)))) rotateY(calc(var(--shift, 0) * 5deg));
+  transform: rotateX(calc(84deg * (1 - var(--door-open,1)))) rotateY(calc(var(--shift, 0) * 5deg));
 }
 .card span { position: absolute; display: block; }
 .frame { inset: 0; background: url(./doors-frame.svg) center / 100% 100% no-repeat; filter: drop-shadow(-2px 2px 1px #0309259c); }

@@ -1,0 +1,89 @@
+.pilot .reel-room{width:min(850px,95vw);padding:20px 28px;max-height:95dvh;isolation:isolate;background:radial-gradient(ellipse at 22% 10%,#1e4165,#0b203c 44%,#071426 80%);border-color:#d7b47977}
+.pilot .reel-room header{justify-content:space-between;margin:0}
+.reel-room header span{color:#ffdda3;font:italic 900 19px Arial;letter-spacing:.12em}
+.pilot .reel-room header button{background:none;border:0;padding:6px;font-size:15px}
+.reel-banner{display:flex;align-items:center;justify-content:center;gap:10%;padding:12px 0 20px;position:relative;overflow:hidden}
+.reel-banner:before,.reel-banner:after{content:"";position:absolute;width:83%;height:62%;border:1px solid #ffdfaa38;border-radius:100%;rotate:-13deg;z-index:-1;pointer-events:none}
+.reel-banner:after{width:105%;height:78%;border-color:#95bde644}
+.reel-art{height:clamp(145px,31vh,288px);filter:drop-shadow(0 6px 20px #edb45244)}
+.reel-art .museum-vial{height:100%;width:auto}
+.pilot .reel-banner h2{color:#ffebcc;font:800 clamp(36px,5.2vw,66px)/1.25 var(--serif);margin:0;letter-spacing:.035em}
+.pilot .reel-banner p{margin:8px 0 20px;font-size:16px;color:#a5c4e9}
+.reel-actions{display:flex;gap:12px}
+.pilot .reel-actions button{border-radius:25px;padding:10px 19px}
+.pilot .reel-actions button:first-child{color:#0c213d;background:#ffe2a9;font-weight:bold}
+.pilot .reel-actions button:first-child:hover{background:#fff6db}
+.reel-room nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+.pilot .reel-room nav button{background:none;border:0;border-radius:0;border-top:1px solid #c9dbf324;justify-content:flex-start;font-size:16px;padding:11px 8px;gap:13px}
+.reel-room nav button span{font:italic 18px Georgia;color:#efc989}
+.reel-room nav button svg{margin-left:auto;color:#93b6d9}
+.reel-room footer{display:flex;justify-content:space-between;margin-top:14px;gap:8px;color:#afc5df;font-size:13px}
+.reel-controller{display:flex;align-items:center;position:fixed;z-index:29000;gap:4px;bottom:max(9px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;max-width:98vw;padding:6px 11px;background:#06172cf5;border:1px solid #dbbd8677;box-shadow:0 7px 28px #0207146b;border-radius:34px;transition:translate .35s,opacity .35s}
+.reel-controller.quiet:not(:hover,:has(:focus-visible)){translate:-50% 86%;opacity:.25}
+.pilot .reel-controller button{width:38px;height:38px;border:0;border-radius:50%;padding:3px;background:transparent;flex-shrink:0}
+.pilot .reel-controller .reel-play{color:#142644;background:#ffdfa6}
+.pilot .reel-controller .reel-play:hover{background:#ffefc8}
+.reel-controller .reel-label{display:grid;grid-template-columns:1fr auto;gap:5px 20px;min-width:174px;align-items:center;font-size:14px;padding:0 10px;white-space:nowrap}
+.reel-label time{font:15px Georgia;color:#ffdfab}
+.reel-label div{grid-column:1/-1;height:2px;background:#9fc7ff42}
+.reel-label i{display:block;height:100%;background:#ffdfa0;box-shadow:0 0 8px #fabe64}
+.reel-controller p{position:absolute;bottom:101%;left:0;right:0;text-align:center;background:#071f3e;border-radius:8px;padding:10px}
+.reel-eclipse,.reel-title{position:fixed;inset:0;z-index:28000;background:radial-gradient(ellipse at center,#16437c,#030f22 60%,#030917);opacity:0;pointer-events:none;transition:opacity .32s}
+.reel-eclipse.visible,.reel-title{opacity:1;pointer-events:auto}
+.reel-eclipse.visible{transition-duration:.18s}
+.reel-eclipse:after{content:"✧";position:absolute;top:50%;left:50%;translate:-50% -50%;font:52px Georgia;color:#ffe3ac;text-shadow:0 0 36px #e6d4a8}
+.reel-title{display:grid;place-content:center;justify-items:center;gap:4vh;background:radial-gradient(ellipse at 54% 89%,#1c4688aa,transparent 64%),linear-gradient(#040a16b3,#040e25a8),url(./midnight.webp) center/cover}
+.reel-title strong{font:italic 900 15vw/1 Arial;letter-spacing:.045em;background:linear-gradient(140deg,#fff0bc,#fff 46%,#9cc4fc);color:transparent;background-clip:text}
+.reel-title span{font:600 clamp(20px,2.5vw,42px) var(--serif);color:#ffeccd;letter-spacing:.24em}
+@media(prefers-reduced-motion:no-preference){
+ .reel-title strong{animation:mark-arrival 2.2s cubic-bezier(.2,.78,.23,.98) both}
+ .reel-title span{animation:mark-arrival 1.2s .8s both}
+ .reel-art .museum-vial{animation:reel-float 3s ease-in-out infinite alternate}
+ .reel-eclipse.visible:after{animation:reel-star 1.1s ease-in-out infinite alternate}
+ html[data-reel] .book-holder:has(.paper-ready),html[data-reel] .cover-book{animation:reel-focus .8s ease-out}
+}
+@keyframes mark-arrival{from{opacity:0;scale:.76;filter:blur(10px)}to{opacity:1;scale:1;filter:none}}
+@keyframes reel-float{to{translate:0 -5px}}
+@keyframes reel-star{to{scale:1.35;rotate:90deg}}
+@keyframes reel-focus{from{scale:.96}to{scale:1}}
+html[data-reel] :is(.reader-rail-left,.reader-rail-right,.bottom-navigation,.fd-exterior,.pad-fab,.reader-toolbar,.page-navigation,.ebook-home-links){visibility:hidden}
+html[data-reel] .book-holder{box-shadow:0 4px 76px #689bff40}
+html[data-reel] .pet-question{font-size:clamp(16px,1.3vw,21px)}
+html[data-reel] .pet-question .pet-choices button{font-size:19px}
+html[data-reel] .pet-question [role=status]{font-size:16px}
+html[data-reel] .pet-question button:disabled[aria-pressed=true]{opacity:1}
+html[data-reel] .book-holder .bs-choose{filter:drop-shadow(0 0 24px #619dff55)}
+@media(max-width:640px){
+ .pilot .reel-room{padding:12px}
+ .reel-room nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px}
+ .pilot .reel-room nav button{font-size:14px;gap:7px;padding:9px 5px}
+ .reel-room footer span:last-child{display:none}
+ .reel-banner{gap:5%}
+ .reel-art{height:min(36vw,170px)}
+ .pilot .reel-banner h2{font-size:clamp(24px,8vw,40px)}
+ .pilot .reel-banner p{font-size:14px;margin:6px 0 10px}
+ .reel-actions{gap:5px}
+ .pilot .reel-actions button{font-size:13px;padding:6px 9px}
+ .pilot .reel-controller{gap:0;padding:3px}
+ .pilot .reel-controller button{width:32px;height:36px}
+ .pilot .reel-controller .reel-label{min-width:0;gap:4px 8px;font-size:13px;padding:0 6px}
+ .pilot .reel-label time{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.reel-controller,.reel-eclipse{transition:none}}
+
+html[data-reel=board] .reader .board-window{max-height:calc(100dvh - 88px);top:10px!important}
+html[data-reel=journey] .reader .overlay[data-window=journey]{padding-bottom:65px;box-sizing:border-box}
+html[data-reel=journey] .reader .overlay[data-window=journey] .navigation-dialog{max-height:calc(100dvh - 92px)}
+html[data-reel=search] .bs-values span.is-focus{box-shadow:0 0 23px #ffd7729c}
+html[data-reel] .book-holder:has(.paper-ready){isolation:isolate}
+@media(max-height:430px) and (min-width:510px){
+ .pilot .reel-room{padding:8px 14px}
+ .pilot .reel-room .reel-banner{padding:0 0 6px;gap:1em}
+ .pilot .reel-room .reel-art{height:64px}
+ .pilot .reel-room .reel-banner>div:last-child{display:flex;align-items:center;gap:18px}
+ .pilot .reel-room .reel-banner h2{font-size:22px}
+ .pilot .reel-room .reel-banner p{display:none}
+ .pilot .reel-room nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+ .pilot .reel-room nav button{font-size:14px;padding:6px 4px}
+ .pilot .reel-room footer{margin-top:4px}
+}

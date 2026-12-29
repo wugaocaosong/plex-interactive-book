@@ -24,12 +24,15 @@ export function useToolbars(){
  }
  onMounted(()=>{
   try{fixedTools.value=localStorage.getItem(key())==='1'}catch{}
-  window.addEventListener('pointermove',hover,{passive:true})
+  // A pointer may already rest on an edge when the first painted page replaces the loader.
+  window.addEventListener('pointerover',hover,{capture:true,passive:true})
+  window.addEventListener('pointermove',hover,{capture:true,passive:true})
   window.addEventListener('pointerup',tap,{passive:true})
   window.addEventListener('keydown',keyboard,true)
  })
  onBeforeUnmount(()=>{
-  window.removeEventListener('pointermove',hover)
+  window.removeEventListener('pointerover',hover,true)
+  window.removeEventListener('pointermove',hover,true)
   window.removeEventListener('pointerup',tap)
   window.removeEventListener('keydown',keyboard,true)
  })

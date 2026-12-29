@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import OrbitLoader from "./OrbitLoader.vue";
+import "./paper/leaf-motion.css";
 import {useToolbars} from './edition/focus'
 import {launch as openDesk} from './fieldbook/hub'
 import {decoratePlate} from './fieldbook/plates'
@@ -37,7 +39,29 @@ async function present(id:number) {
   await currentLoadTask
   if(navigationFailure.value||error.value)throw Error('未能打开这一页，请重试。')
 }
-defineExpose({present})
+async function presentPet() {
+  if (loading.value) await currentLoadTask
+  if (!sections.value.length || loading.value) throw Error('书页还在准备，请稍后重试。')
+  closeOverlay()
+  boardOpen.value = padOpen.value = searchOpen.value = frameActive.value = false
+  requested.value = undefined
+  const id = 'chapter_searching/binary_search'
+  await nextTick()
+  await navigate(id, {sectionId:id,blockId:'bs-sky-left',offset:0})
+  await currentLoadTask
+  if (navigationFailure.value || error.value) throw Error('二分查找书页未能打开，请重试。')
+}
+async function presentTool(mode:'board'|'journey'|'close'){
+  await currentLoadTask
+  if(loading.value||error.value)throw Error('请等正文加载完成。')
+  await flushLearning()
+  closeOverlay()
+  padOpen.value=frameActive.value=searchOpen.value=false
+  boardOpen.value=false
+  if(mode==='board')await openBoard()
+  if(mode==='journey')await openMenu('journey')
+}
+defineExpose({present, presentPet, presentTool})
 import StarDust from './StarDust.vue'
 import {sound} from './reader-sound'
 import {predict} from './forecast'
@@ -143,22 +167,26 @@ const controlNotice=ref('');let noticeTimer:ReturnType<typeof setTimeout>|undefi
 function turnNotice(text:string){controlNotice.value=text;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>controlNotice.value='',2200);}
 const coachActive=ref(false)
 const paperExpanded = ref(false)
+function notifyControl(source:PageTurnCommand['source'],direction:PageTurnCommand['direction']){
+ window.dispatchEvent(new CustomEvent('plex-control-turn',{detail:{source,direction}}))
+}
 async function controlTurn(command:PageTurnCommand){
  if(projection.chapter>=0||projection.curtain||paperExpanded.value||coachActive.value)return
  const editing=(document.activeElement as HTMLElement)?.closest('input,textarea,select,[contenteditable=true],.cm-editor');
  const blocked=!!(frameActive.value||menu.value||searchOpen.value||panel.value||boardOpen.value||petOpen.value||selection.value||(loading.value&&!finishingFlip)||editing||!document.hasFocus()||document.hidden||!getSelection()?.isCollapsed||(flip&&flip.getState()!=='read'&&flip.getState()!=='flipping'));
  if(!turnGate.accept(command,performance.now(),blocked))return;
  if(preferences.value.mode==='study'&&!cover.value&&study.value){
-  const moved=await turnStudy(command.direction==='next'?1:-1);turnNotice(moved?'已滚动一屏':'已到阅读边界');return;
+  const moved=await turnStudy(command.direction==='next'?1:-1);if(moved)notifyControl(command.source,command.direction);turnNotice(moved?'已滚动一屏':'已到阅读边界');return;
  }
- if (queueDuringTurn(command.direction, true)) return;
- turnFromControl(command.direction);
+ if (queueDuringTurn(command.direction, command.source)) return;
+ turnFromControl(command.direction,command.source);
 }
-function turnFromControl(direction: PageTurnCommand['direction']) {
+function turnFromControl(direction: PageTurnCommand['direction'],source:PageTurnCommand['source']) {
  const previousDirection=direction==='previous';
  const available=previousDirection?(pageIndex.value>0||sectionIndex.value>0):(pageIndex.value+(desktop.value?2:1)<leaves.value.length||sectionIndex.value<sections.value.length-1);
  if(!available){turnNotice(previousDirection?'已到封面':'已到封底');return;}
  if(previousDirection)previous();else next();
+ notifyControl(source,direction)
  turnNotice(previousDirection?'上一页':'下一页');
 }
 import ChapterTermNote from "./ChapterTermNote.vue";
@@ -469,6 +497,7 @@ const systemDark = ref(false),
       preferences.value.theme === "dark" ||
       (preferences.value.theme === "system" && systemDark.value),
   );
+const termCard=ref<HTMLElement>()
 const glossary = ref<GlossaryEntry[]>([]),
   term = ref<GlossaryEntry>(),
   termHover = ref<{ entry: GlossaryEntry; x: number; y: number; below?: boolean }>();
@@ -492,16 +521,24 @@ function onBookMouseOver(event: MouseEvent) {
   termHoverTimer = setTimeout(() => {
     const rect = termEl.getBoundingClientRect();
     if (!rect.width) return;
-    const below = rect.top < 230;
+    const below = rect.top < 235 && innerHeight - rect.bottom > rect.top;
     termHover.value = {
       entry,
       below,
       x: Math.min(
-        Math.max(rect.left + rect.width / 2, 168),
-        window.innerWidth - 168,
+        Math.max(rect.left + rect.width / 2, Math.min(173,innerWidth/2)),
+        window.innerWidth - Math.min(173,innerWidth/2),
       ),
       y: below ? rect.bottom : rect.top,
     };
+    void nextTick(()=>{
+      const card=termCard.value, pos=termHover.value
+      if(!card || !pos || termEl!==termHoverTarget)return
+      const h=card.offsetHeight
+      const fitsAbove=rect.top>=h+24, fitsBelow=rect.bottom+h+28<=innerHeight
+      if(fitsAbove||fitsBelow)pos.below=!fitsAbove
+      pos.y=pos.below?Math.min(rect.bottom,innerHeight-h-28):Math.max(rect.top,h+24)
+    })
   }, 130);
 }
 function onBookMouseOut(event: MouseEvent) {
@@ -1203,8 +1240,8 @@ const leafSections = ref<string[]>([]),
 let finishingFlip = false;
 // Hold just the latest intentional input while a curl settles, including
 // the replacement of the adjacent chapter window. Never interrupt a drag.
-let queuedTurn: {direction: PageTurnCommand['direction']; notify: boolean} | undefined;
-function queueDuringTurn(direction: PageTurnCommand['direction'], notify = false) {
+let queuedTurn: {direction: PageTurnCommand['direction']; notify?: PageTurnCommand['source']} | undefined;
+function queueDuringTurn(direction: PageTurnCommand['direction'], notify?: PageTurnCommand['source']) {
   if (finishingFlip || flip?.getState() === 'flipping') {
     queuedTurn = {direction, notify};
     return true;
@@ -1217,7 +1254,7 @@ function flushQueuedTurn() {
   if (!turn || !mounted || loading.value || !flip || overlayOpen.value || boardOpen.value ||
     coachActive.value || paperExpanded.value || petOpen.value || frameActive.value || selection.value || document.hidden || !document.hasFocus() ||
     document.activeElement?.closest('input,textarea,select,[contenteditable=true],.cm-editor')) return;
-  if (turn.notify) turnFromControl(turn.direction);
+  if (turn.notify) turnFromControl(turn.direction,turn.notify);
   else if (turn.direction === 'next') next();
   else previous();
 }
@@ -1461,6 +1498,15 @@ async function turnStudy(direction:number){
  }
  return !!moved;
 }
+let lastFold = -Infinity
+function paceFlip() {
+  if (!flip) return
+  const now=performance.now()
+  const settings=flip.getSettings()
+  if(settings)settings.flippingTime=matchMedia('(prefers-reduced-motion: reduce)').matches?1:
+    (now-lastFold<840 ? 360 : desktop.value ? 650 : 560)
+  lastFold=now
+}
 function previous() {
   if (queueDuringTurn('previous')) return;
   if (preferences.value.mode === "study" && !cover.value && study.value) {
@@ -1468,7 +1514,7 @@ function previous() {
   }
   stopAnimation();
   if (pageIndex.value > 0) {
-    flip?.flipPrev();
+    paceFlip();flip?.flipPrev();
     return;
   }
   const entry = sections.value[sectionIndex.value - 1];
@@ -1483,13 +1529,72 @@ function next() {
   stopAnimation();
   const step = desktop.value ? 2 : 1;
   if (!cover.value && pageIndex.value + step < leaves.value.length) {
-    flip?.flipNext();
+    paceFlip();flip?.flipNext();
     return;
   }
   const entry = sections.value[sectionIndex.value + 1];
   if (entry) navigate(entry.id);
 }
 const pendingBookmark = ref<SavedBookmark>();
+const pagePreview=ref<{key:string;name:string;line:string;context:string}>();
+let previewTimer:ReturnType<typeof setTimeout>|undefined;
+let previewRequest=0;
+function leavePreview(){
+  clearTimeout(previewTimer);
+  ++previewRequest;
+  pagePreview.value=undefined;
+}
+watch(menu,leavePreview);
+onBeforeUnmount(leavePreview);
+function previewMark(mark:SavedBookmark){
+  if(pagePreview.value?.key===bookmarkKey(mark))return;
+  leavePreview();
+  if(!sections.value.some(s=>s.id===mark.sectionId))return;
+  const token=previewRequest;
+  previewTimer=setTimeout(async()=>{
+    try{
+      const page=await getPage(mark.sectionId);
+      if(previewRequest!==token)return;
+      const source=document.createElement("template");
+      source.innerHTML=page.html;
+      const block=source.content.querySelector<HTMLElement>('[data-block="'+CSS.escape(page.blockAliases?.[mark.blockId]||mark.blockId)+'"]');
+      if(!block)return;
+      const plain=(node:Element|null)=>(node?.textContent||"").replace(/\s+/g," ").trim();
+      const excerpt=plain(block).slice(Math.max(0,mark.offset),Math.max(0,mark.offset)+130);
+      const line=excerpt||mark.excerpt||"";
+      if(!line)return;
+      const context=plain(block.nextElementSibling).slice(0,72);
+      pagePreview.value={key:bookmarkKey(mark),name:page.title,line,context};
+    }catch{/* Keep the saved excerpt available when the chapter cannot load. */}
+  },240);
+}
+let jumpToken = 0;
+async function returnToRecord(place:ReadingLocator, annotation?:string) {
+  const token=++jumpToken;
+  closeOverlay();
+  await navigate(place.sectionId,place);
+  await nextTick();
+  await currentLoadTask;
+  if (token!==jumpToken || sectionId.value!==place.sectionId || error.value) return;
+  const resolved=resolvePlace(place)!;
+  const anchor='[data-block="'+CSS.escape(resolved.blockId)+'"]';
+  const note=annotation?'mark[data-annotation="'+CSS.escape(annotation)+'"]':'';
+  const context=':is(.book-host .book-leaf[aria-hidden=false] .leaf-content, .study-reader .study-article)[data-section="'+CSS.escape(place.sectionId)+'"] ';
+  const deadline=performance.now()+1400;
+  function locate(){
+    if(token!==jumpToken||sectionId.value!==place.sectionId)return;
+    const node=(note && document.querySelector<HTMLElement>(context+note))||document.querySelector<HTMLElement>(context+anchor);
+    if(!node?.getClientRects().length){
+      if(performance.now()<deadline)requestAnimationFrame(locate);
+      return;
+    }
+    // Keep the stored annotation and the book's offset calculations intact.
+    const text=node.matches('p,li,h1,h2,h3,h4,mark,blockquote')?node:node.querySelector('h1,h2,h3,h4,p')||node;
+    text.setAttribute('data-return-pulse',String(token));
+    setTimeout(()=>{if(text.getAttribute('data-return-pulse')===String(token))text.removeAttribute('data-return-pulse')},2000);
+  }
+  requestAnimationFrame(locate);
+}
 function bookmarkKey(mark: SavedBookmark) {
   return `${mark.sectionId}|${mark.blockId}|${mark.offset}`;
 }
@@ -1582,7 +1687,7 @@ const groupedBookmarks = computed(() => {
   return [...groups.entries()];
 });
 function sectionNotes(sectionId: string) {
-  return notes.value.filter((n) => n.sectionId === sectionId && (n.note || n.scaffold)).slice(0, 3);
+  return notes.value.filter((n) => n.sectionId === sectionId && (n.note || n.scaffold || n.exact)).slice(0, 3);
 }
 function removeBookmark(mark: SavedBookmark) {
   bookmarks.value = bookmarks.value.filter((b) => bookmarkKey(b) !== bookmarkKey(mark));
@@ -2102,7 +2207,15 @@ async function layout(place?: ReadingLocator) {
     disableFlipByClick: false,
   });
   flip.on("flip", (event) => {
-    if(own===serial&&!loading.value&&Number(event.data)!==pageIndex.value)sound('paper')
+    if(own===serial&&!loading.value&&Number(event.data)!==pageIndex.value){
+      sound('paper')
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        host.value?.closest('.book-holder')?.animate([
+          {translate:'0 0'},{translate:'0 1.2px',offset:.26},{translate:'0 -.4px',offset:.72},{translate:'0 0'}
+        ],{duration:210,easing:'ease-out'})
+      }
+      window.dispatchEvent(new CustomEvent('plex-leaf-turn',{detail:{direction:Number(event.data)>pageIndex.value?1:-1}}))
+    }
     pageIndex.value = Math.min(Number(event.data), leaves.value.length - 1);
     // The library dispatches "flip" before it resets the current animation.
     queueMicrotask(() => { if (own === serial) void finishFlip(); });
@@ -2193,6 +2306,7 @@ async function loadCurrent() {
   }
 }
 function resize() {
+  hideTermHover()
   widthViewport.value=window.innerWidth;
   desktop.value = window.innerWidth >= 1024 && actualReaderWidth.value >= 800;
   if (cover.value) return;
@@ -2288,7 +2402,7 @@ watch(sectionId, () => {
     currentLoadTask = loadCurrent();
   }
 });
-watch([sectionId,()=>current.value?.title,menu,panel,boardOpen],()=>{petHost.sectionId=sectionId.value;petHost.sectionTitle=current.value?.title||'星轨编程';petHost.suspended=!!menu.value||panel.value==='learning'||boardOpen.value;},{immediate:true});
+watch([sectionId,()=>current.value?.title,menu,panel,boardOpen,padOpen,cover,backCover],()=>{petHost.sectionId=sectionId.value;petHost.sectionTitle=current.value?.title||'星轨编程';petHost.suspended=!!menu.value||panel.value==='learning'||boardOpen.value||(padOpen.value&&!cover.value&&!backCover.value);},{immediate:true});
 onMounted(async () => {
   window.addEventListener('plex-pet-login',petLogin);
   mounted = true;
@@ -2609,6 +2723,7 @@ onBeforeUnmount(() => {
             class="book-host vp-raw"
             title="按住书页左右边缘，拖动翻页"
           />
+          <i class="folio-corner" aria-hidden="true"></i>
           <Teleport v-if="livePaper && paperSlot" :to="paperSlot">
             <PaperStage :kind="livePaper" :key="livePaper"
               :turn="paperTurn.amount.value" :moving="paperTurn.moving.value"
@@ -2626,15 +2741,7 @@ onBeforeUnmount(() => {
             <ChevronRight :size="24" />
           </button>
         </div>
-        <div v-if="loading" class="loading-label" role="status" aria-label="正在排版这一节">
-          <div class="reader-loading-indicator">
-            <div class="loader" aria-hidden="true">
-              <p class="loader-text">Loading...</p>
-              <span class="load"></span>
-            </div>
-            <span class="loading-caption">正在排版这一节…</span>
-          </div>
-        </div>
+        <OrbitLoader v-if="loading" class="loading-label" label="整理书页" />
         <div class="page-navigation">
           <button
             aria-label="上一节"
@@ -2662,15 +2769,7 @@ onBeforeUnmount(() => {
         </div>
 
       </section>
-      <div v-if="!ready" class="loading-label" role="status" aria-label="正在打开星轨编程">
-        <div class="reader-loading-indicator">
-          <div class="loader" aria-hidden="true">
-            <p class="loader-text">Loading...</p>
-            <span class="load"></span>
-          </div>
-          <span class="loading-caption">正在打开星轨编程…</span>
-        </div>
-      </div>
+      <OrbitLoader v-if="!ready" class="loading-label" label="翻开书页" />
     </main>
     <Transition name="graph-stage">
       <section v-if="panel === 'graph-experiment'" class="graph-experiment-stage" :class="{ 'book-concept-stage': conceptId !== 'graph', 'binary-spatial-stage': conceptId === 'binary' }" role="dialog" aria-modal="true" :aria-label="conceptId === 'graph' ? '星航配送实验舱 · 建图' : conceptTitles[conceptId]">
@@ -3059,10 +3158,10 @@ onBeforeUnmount(() => {
             </div>
           </div>
         </div>
-        <Journey v-if="menu==='journey'" :current="sectionId" @go="(id,blockId)=>navigate(id,{sectionId:id,blockId,offset:0})" @review="closeOverlay();openUnit('progress')" />
+        <Journey v-if="menu==='journey'" :current="sectionId" @experiment="id=>{closeOverlay();openVoyage(id)}" @go="(id,blockId)=>returnToRecord({sectionId:id,blockId,offset:0})" @review="closeOverlay();openUnit('progress')" />
         <LearningNotebook
           v-if="menu === 'notes'"
-          @navigate="(place) => navigate(place.sectionId, place)"
+          @navigate="returnToRecord"
           @changed="refreshNotes"
           @rebind="startRebind"
         />
@@ -3092,6 +3191,12 @@ onBeforeUnmount(() => {
               v-for="mark in marks"
               :key="bookmarkKey(mark)"
               class="bookmark-item"
+              @pointerenter="previewMark(mark)"
+              @pointerleave="leavePreview"
+              @focus="previewMark(mark)"
+              tabindex="0"
+              @keydown.enter.self.prevent="bookmarkOpenId=bookmarkOpenId===bookmarkKey(mark)?'':bookmarkKey(mark)"
+              @keydown.space.self.prevent="bookmarkOpenId=bookmarkOpenId===bookmarkKey(mark)?'':bookmarkKey(mark)"
               :class="{ open: bookmarkOpenId === bookmarkKey(mark) }"
               @click="bookmarkOpenId = bookmarkOpenId === bookmarkKey(mark) ? '' : bookmarkKey(mark)"
             >
@@ -3100,19 +3205,19 @@ onBeforeUnmount(() => {
               </div>
               <div class="bookmark-main">
                 <strong class="bookmark-title">{{ mark.title }}</strong>
-                <p class="bookmark-excerpt" v-if="mark.excerpt">{{ mark.excerpt }}</p>
+                <div class="book-sample" v-if="pagePreview && pagePreview.key===bookmarkKey(mark)">
+                  <b>{{pagePreview.name}}</b><p>{{pagePreview.line}}</p><p v-if="pagePreview.context">{{pagePreview.context}}</p>
+                </div>
+                <p class="bookmark-excerpt" v-else-if="mark.excerpt">{{ mark.excerpt }}</p>
                 <p class="bookmark-note" v-if="mark.note">{{ mark.note }}</p>
                 <small class="bookmark-meta">{{ relativeTime(mark.createdAt) }}</small>
                 <div class="bookmark-detail" v-if="bookmarkOpenId === bookmarkKey(mark)">
                   <div v-if="sectionNotes(mark.sectionId).length" class="bookmark-snippets">
-                    <p v-for="n in sectionNotes(mark.sectionId)" :key="n.id" class="bookmark-snippet">
-                      <template v-if="n.scaffold">
-                        <b v-for="f in SCAFFOLD_FIELDS" :key="f.key">{{ f.label }}：{{ n.scaffold[f.key] }} </b>
-                      </template>
-                      <template v-else>{{ n.note }}</template>
-                    </p>
+                    <button v-for="n in sectionNotes(mark.sectionId)" :key="n.id" class="bookmark-snippet bookmark-preview" @click.stop="returnToRecord(n.start,n.id)">
+                      {{scaffoldSummary(n.scaffold)||n.note||n.exact}} ↗
+                    </button>
                   </div>
-                  <button class="bookmark-go" @click.stop="closeOverlay(); navigate(mark.sectionId, mark)">回到原文 →</button>
+                  <button class="bookmark-go" @click.stop="returnToRecord(mark)">回到原文 →</button>
                   <button class="bookmark-go" @click.stop="removeBookmark(mark)">删除</button>
                 </div>
               </div>
@@ -3200,7 +3305,7 @@ onBeforeUnmount(() => {
 
     <div
       v-if="termHover && !panel && !menu"
-      class="term-pop"
+      ref="termCard" class="term-pop"
       :class="{ below: termHover.below }"
       :style="{ left: termHover.x + 'px', top: termHover.y + 'px' }"
       role="tooltip"
@@ -3213,7 +3318,7 @@ onBeforeUnmount(() => {
       <div v-if="termHover.entry.tip" class="term-pop-tip">
         {{ termHover.entry.tip }}
       </div>
-      <span class="term-pop-foot">点击术语以展开完整解释</span>
+
     </div>
     <Coach v-if="!cover" :section="sectionId" :sections="sections" :notes="notes" :place="locator"
       :blocked="overlayOpen || boardOpen || paperExpanded || frameActive || !!selection || searchOpen"

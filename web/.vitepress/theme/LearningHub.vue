@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import BottleWorld from './BottleWorld.vue'
+import MuseumVial from './MuseumVial.vue'
 import ExperimentArchive from './ExperimentArchive.vue'
 import {onMounted,onBeforeUnmount,ref,computed} from 'vue'
 import type {ExerciseDefinition} from './types'
@@ -90,7 +90,7 @@ onMounted(async()=>{
           <div class="orbit-navigation"><button aria-label="向前浏览章节" @click="slide(-1)">←</button><strong>章节实验</strong><button aria-label="向后浏览章节" @click="slide(1)">→</button></div>
           <nav ref="track" class="lab-canopy" aria-label="章节实验" @wheel="wheel">
             <button v-for="(n,i) in nodes" :key="n.name" :class="{here:i===current}" :aria-current="i===current?'location':undefined" @click="select(i)" :aria-label="'第'+i+'章 · '+n.name">
-              <b>CH　{{String(i).padStart(2,'0')}}</b><span :class="['ar-flask','f'+i%4]" :style="{'--phase':-(i*.52)+'s'}"><BottleWorld :index="i"/></span>{{n.name}}<small>{{missions[i].label}}</small></button>
+              <b>CH　{{String(i).padStart(2,'0')}}</b><MuseumVial :index="i"/>{{n.name}}<small>{{missions[i].label}}</small></button>
           </nav>
       </ExperimentArchive>
       <section v-else class="lab-shelf" :class="{working:exercise||algorithm}">

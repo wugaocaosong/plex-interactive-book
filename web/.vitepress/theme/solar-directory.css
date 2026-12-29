@@ -1,11 +1,82 @@
 .solar-directory{box-sizing:border-box;display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:20px;padding:24px;color:#eff3ed;background:radial-gradient(ellipse at 65% 45%,#18324788,transparent 65%),#07111f;border:1px solid #90e5ef30;border-radius:12px;min-height:660px}
 .solar-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:20px}.solar-heading small{font:10px 'JetBrains Mono',monospace;color:#90e5ef;letter-spacing:.16em}.solar-heading h2{color:#eff3ed!important;font-size:clamp(24px,2.6vw,38px)!important;margin:8px 0!important;letter-spacing:-.04em}.solar-caption{font-size:12px;color:#c4d8e1;max-width:320px}.solar-caption small{display:block;letter-spacing:0;color:#a1b8c5;font:11px 'Noto Sans SC',sans-serif;margin-top:6px}.solar-tools{display:flex;gap:8px;flex:none}.solar-directory button{font:inherit;cursor:pointer;color:#dcecf2;border:1px solid #90e5ef40;background:#102333;min-height:44px}.solar-tools button{font-size:11px;padding:8px 12px;border-radius:8px}.solar-tools button:hover{border-color:#90e5ef}
 .solar-stage{grid-column:2;grid-row:2;position:relative;min-height:450px;isolation:isolate;overflow:hidden;border:1px solid #90e5ef1c;border-radius:18px;background:radial-gradient(ellipse at center,#12263950,transparent 65%)}.solar-stage:after{content:'CHAPTER ORBITS';position:absolute;top:18px;left:20px;letter-spacing:.24em;font:10px 'JetBrains Mono',monospace;color:#b0d2dc;pointer-events:none}.solar-stage canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none}.solar-leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.solar-leaders line{stroke:#90e5ef55;stroke-width:.7;vector-effect:non-scaling-stroke}.solar-labels button{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;width:max-content;max-width:132px;min-height:44px;padding:7px 9px;border-radius:7px;background:#0a1828ed;font-size:10px;box-shadow:0 5px 18px #0005;z-index:2}.solar-labels b{color:#90e5ef;font:11px 'JetBrains Mono',monospace}.solar-labels span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.solar-labels button:hover,.solar-labels button:focus-visible{z-index:4;background:#214454;border-color:#b7f4f5}.solar-directory .is-current{border-color:#f4c68d;background:#3a302a}.solar-model-status{position:absolute;left:12px;right:12px;bottom:12px;margin:0;text-align:center;font-size:11px;letter-spacing:.08em;color:#c1d6df;pointer-events:none}.solar-loading{position:absolute;inset:0;background:#07111fe0;display:grid;place-items:center;color:#b9e1e5;z-index:5;font-size:13px}
-.solar-catalog{grid-column:1;grid-row:2;display:flex;flex-direction:column;min-height:0;border-right:1px solid #90e5ef24;padding-right:18px}.solar-catalog-heading{display:flex;justify-content:space-between;align-items:center;padding:0 0 14px;font-size:14px;letter-spacing:.1em}.solar-catalog-heading small{font:10px monospace;color:#aac6d2}.solar-filter{font-size:11px;color:#b9ccd6;display:grid;gap:7px}.solar-filter input{box-sizing:border-box;width:100%;min-height:40px;border:1px solid #90e5ef33;border-radius:7px;background:#112132;color:#eff3ed;font:12px inherit;padding:8px 10px}.solar-chapter-list{display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0;margin-top:12px;padding:3px;scroll-padding:8px;scrollbar-width:thin;scrollbar-color:#3e697c transparent}.solar-chapter-list button{display:grid;grid-template-columns:24px minmax(0,1fr) 14px;align-items:center;gap:7px;text-align:left;min-height:44px;padding:9px 8px;border:1px solid transparent;border-radius:6px;background:transparent;flex:none}.solar-chapter-list button:hover{background:#193141;border-color:#90e5ef50}.solar-chapter-list span{font:11px 'JetBrains Mono',monospace;color:#90e5ef}.solar-chapter-list strong{font-weight:500;font-size:12px;line-height:1.5}.solar-chapter-list small{color:#abc4cf;font-size:13px}.solar-catalog-foot{font-size:10px;line-height:1.8;color:#a0bac9;margin:14px 0 0}.solar-directory :focus-visible{outline:2px solid #f4c68d;outline-offset:3px}
-.solar-directory[data-simple=true]{grid-template-columns:1fr;grid-template-rows:auto 1fr}.solar-directory[data-simple=true] .solar-catalog{border:0;padding:0;grid-column:1/-1}.solar-directory[data-simple=true] .solar-chapter-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.solar-directory[data-simple=true] .solar-chapter-list button{background:#102333;border:1px solid #90e5ef30;min-height:64px}.solar-directory[data-simple=true] .solar-filter{max-width:360px}
-.solar-chapter-list .solar-opening-challenge{grid-template-columns:24px minmax(0,1fr) 14px;min-height:66px;margin-bottom:8px;padding:10px 8px;border:1px solid #eabf8059;background:linear-gradient(110deg,#28323a,#102333);box-shadow:inset 3px 0 #eabf80}.solar-opening-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.solar-chapter-list .solar-opening-copy strong{color:#fff0d8;font-weight:700}.solar-chapter-list .solar-opening-copy small{color:#bdd4dc;font-size:10px;line-height:1.45}.solar-chapter-list .solar-opening-challenge:hover{border-color:#f4c68d;background:#263b49}.solar-directory[data-simple=true] .solar-chapter-list .solar-opening-challenge{grid-column:1/-1;min-height:72px;background:linear-gradient(110deg,#28323a,#102333);border-color:#eabf8059}
-@media(max-width:1100px){.solar-directory{grid-template-columns:220px minmax(0,1fr);gap:14px;padding:18px}.solar-heading>.solar-caption{display:none}.solar-labels button{max-width:106px;font-size:10px}}
-@media(max-width:700px){.solar-directory{display:flex;flex-direction:column;padding:14px;gap:16px;min-height:0}.solar-heading{flex-wrap:wrap;gap:10px}.solar-heading h2{font-size:24px!important}.solar-heading small{font-size:9px}.solar-tools button{padding:7px 10px;font-size:11px}.solar-stage{flex:none;height:440px;min-height:440px;border-radius:12px}.solar-catalog{border:0;padding:0}.solar-chapter-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;overflow:visible}.solar-chapter-list button{background:#102333;border-color:#90e5ef20}.solar-chapter-list strong{font-size:11px}.solar-directory[data-simple=true] .solar-chapter-list{grid-template-columns:repeat(2,minmax(0,1fr))}.solar-model-status{font-size:10px}.solar-stage:after{font-size:8px}.solar-labels button{max-width:100px;padding:5px 7px;gap:4px}.solar-catalog-foot{margin-bottom:60px}}
+.solar-directory :focus-visible{outline:2px solid #f4c68d;outline-offset:3px}
+.solar-stage .solar-loading{pointer-events:none;display:grid;place-content:center;justify-items:center}
+.solar-catalog-slot{grid-column:1;grid-row:2;min-height:0;min-width:0;z-index:5;pointer-events:none}
+.solar-catalog{
+  box-sizing:border-box;display:flex;flex-direction:column;min-height:0;height:calc(100% - 44px);max-height:820px;
+  width:100%;padding:8px;pointer-events:auto;isolation:isolate;position:relative;
+  border:1px solid #86c8ff59;border-radius:20px;
+  background:radial-gradient(ellipse at 8% 0%,#2475cf42,transparent 50%),linear-gradient(160deg,#0e2342f7,#071328fa 65%,#0d2240f7);
+  box-shadow:inset 0 0 0 3px #07152980,0 18px 36px -18px #000b,0 0 32px -14px #3c8cff5c;
+}
+.solar-catalog.is-folded{width:max-content;height:auto}
+.solar-catalog.is-dragging{border-color:#99e1ff;box-shadow:0 0 26px #409cff4a,0 22px 42px #01071980;user-select:none}
+.solar-catalog-tools{display:flex;gap:2px;align-items:center}
+.solar-catalog-tools button{
+  display:grid;place-items:center;border-radius:10px;width:34px;min-height:40px;padding:0;flex:none;
+  color:#aad5ff;background:transparent;border:0;
+}
+.solar-catalog-tools button:hover{background:#498ee732;color:white}
+.solar-catalog-tools [data-catalog-grip]{cursor:grab;touch-action:none;user-select:none}
+.solar-catalog.is-dragging [data-catalog-grip]{cursor:grabbing}
+.solar-catalog .solar-filter{
+  display:flex;flex:1;min-width:0;align-items:center;gap:6px;padding:0 8px;color:#8eb8e3;
+  border-radius:10px;background:#041226bd;border:1px solid #76b2ee3d;
+}
+.solar-filter:focus-within{outline:2px solid #89cbff;outline-offset:1px}
+.solar-filter svg{flex:none}
+.solar-filter input{box-sizing:border-box;background:transparent;outline:none!important;min-height:38px;width:100%;min-width:0;color:#f5faff;border:none;padding:0;appearance:none;color-scheme:dark}
+.solar-filter input::placeholder{color:#aac4de}
+.solar-chapter-list{
+  display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:0;margin-top:6px;padding:4px;
+  scroll-padding:6px;scrollbar-width:thin;scrollbar-color:#386796 transparent;
+}
+.solar-chapter-list button{
+  display:grid;grid-template-columns:36px minmax(0,1fr) 16px;gap:10px;align-items:center;text-align:left;
+  flex:none;min-height:48px;padding:5px 9px;border:1px solid transparent;border-radius:12px;background:transparent;
+}
+.solar-chapter-list button>span:first-child{
+  display:grid;place-items:center;position:relative;width:32px;height:32px;border-radius:50%;
+  font:600 14px/1 ui-monospace,monospace;color:#c2e5ff;
+  background:radial-gradient(circle at 28% 15%,#3f76bc,#163467 55%,#09172d);border:1px solid #739ada94;
+}
+.solar-chapter-list button>span:first-child::after{
+  content:'';position:absolute;inset:8px -5px;border:1px solid #83c5ff9c;border-radius:50%;transform:rotate(-28deg);
+  clip-path:polygon(0 0,13% 0,13% 100%,87% 100%,87% 0,100% 0,100% 100%,0 100%);
+}
+.solar-chapter-list small{display:grid;place-items:center;color:#739fd1}
+.solar-directory .solar-chapter-list button:is(:hover,:focus-visible){
+  border-color:#66baff99;background:linear-gradient(110deg,#1555a79c,#347aff35);color:white;
+}
+.solar-chapter-list button:is(:hover,:focus-visible) small{transform:translateX(3px);color:#b1efff}
+.solar-chapter-list button:is(:hover,:focus-visible)>span:first-child{box-shadow:0 0 15px #359bffb0;border-color:#a3e4ff}
+.solar-chapter-list button:is(:hover,:focus-visible)>span:first-child::after{transform:rotate(-48deg);border-color:#d2edff}
+.solar-chapter-list .solar-opening-challenge{border-color:#a9d6ff42;background:linear-gradient(110deg,#2368c866,#2e76d22b)}
+.solar-chapter-list .is-current{border-color:#f1ce8d9c;background:#30283a;color:#ffe4b1}
+.solar-chapter-list .is-current>span:first-child,.solar-chapter-list .ow-restored>span:first-child{border-color:#ffdc99}
+.solar-directory[data-simple=true]{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+.solar-directory[data-simple=true] .solar-catalog-slot{grid-column:1/-1}
+.solar-directory[data-simple=true] .solar-catalog{height:100%}
+.solar-directory[data-simple=true] .solar-chapter-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.solar-directory[data-simple=true] .solar-filter{max-width:360px}
+@media(prefers-reduced-motion:no-preference){
+  .solar-chapter-list button,.solar-chapter-list small,.solar-chapter-list button>span:first-child::after{transition:transform .24s ease,border-color .18s ease,color .18s ease}
+}
+@media(max-width:1100px){
+  .solar-directory{grid-template-columns:242px minmax(0,1fr);gap:14px;padding:18px}
+  .solar-heading>.solar-caption{display:none}.solar-labels button{max-width:106px;font-size:10px}
+}
+@media(max-width:700px){
+  .solar-directory{display:flex;flex-direction:column;padding:14px;gap:16px;min-height:0}
+  .solar-heading{flex-wrap:wrap;gap:10px}.solar-heading h2{font-size:24px!important}.solar-heading small{font-size:9px}
+  .solar-tools button{padding:7px 10px;font-size:11px}.solar-stage{flex:none;height:440px;min-height:440px;border-radius:12px}
+  .solar-catalog-slot{height:clamp(320px,52dvh,470px)}
+  .solar-catalog{height:100%;width:min(100%,420px)}
+  .solar-directory[data-simple=true] .solar-chapter-list{grid-template-columns:1fr}
+  .solar-model-status{font-size:10px}.solar-stage:after{font-size:8px}.solar-labels button{max-width:100px;padding:5px 7px;gap:4px}
+}
 @media(max-width:700px){.solar-labels button{width:44px;height:44px;min-width:44px;border-radius:50%;justify-content:center;padding:0}.solar-labels button span{display:none}.solar-labels button b{font-size:12px}.solar-stage .solar-model-status{bottom:16px;font-size:9px}}
 
 .solar-stage{container-type:inline-size}

@@ -6,6 +6,8 @@ test('a quick reversal waits for the current turn and a burst does not skip page
   const host = page.locator('.book-host')
   const current = host.locator('.book-leaf[aria-hidden=false] .bs-sky-left')
   await expect(current).toBeVisible()
+  // The floating tools wake when the pointer enters the bottom margin.
+  await page.mouse.move(720,892)
   const buttons = page.locator('.bottom-navigation')
   await buttons.locator('[aria-label="下一页"]').click()
   await expect(host).toHaveClass(/is-page-turning/)
@@ -51,6 +53,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.mouse.up()
     await expect(host.locator('[aria-hidden=false] .bs-code-left')).toHaveCount(0)
     await expect(host).not.toHaveClass(/is-page-turning|is-dragging/)
+    await page.mouse.move(width/2,height-8)
     await page.locator('.bottom-navigation [aria-label="上一页"]').click()
     await expect(host.locator('[aria-hidden=false] .bs-code-left')).toBeVisible()
     await expect(host).not.toHaveClass(/is-page-turning/)

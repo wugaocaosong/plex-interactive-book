@@ -73,12 +73,15 @@ test('the two WebGL scenes remain operable without GPU and with motion reduced',
 
 test('the archive offers all four working openings on desktop and mobile',async({page})=>{
   await page.goto('/read/chapter_array_and_linkedlist/array')
+  await page.locator('.open-book-scene[aria-busy=false]').waitFor()
+  await page.mouse.move(page.viewportSize()!.width-10,350)
   await page.locator('.reader-rail-right button').filter({hasText:'实验舱'}).click()
   const tree=page.locator('.learning-tree-overlay')
   await expect(tree.locator('.ar-bottle:enabled')).toHaveCount(4)
   await tree.getByRole('button',{name:'立体实验 · 星际配送'}).click()
   await expect(page.locator('.dispatch-paper')).toBeVisible()
   await page.setViewportSize({width:390,height:844})
+  await page.mouse.move(180,838)
   await page.locator('.bottom-navigation [aria-label="设置"]').click()
   await page.getByRole('button',{name:'实验舱',exact:true}).click()
   await tree.getByRole('button',{name:'立体实验 · 三门问题'}).click()
@@ -94,8 +97,10 @@ test('reading the rules keeps the story button even with a Python page on the ri
   await expect(page).toHaveURL(/monty\/rules#blk-/)
   await expect(page.locator('.return-paper')).toBeVisible()
   await story.click()
-  await expect(page.locator('.monty-experience')).toBeVisible()
-  await page.locator('.monty-experience .monty-experience-close').click()
+  // The story link and the archive both open the same live paper spread.
+  await expect(page.locator('.doors-scene')).toBeVisible()
+  await page.locator('.paper-read').click()
+  await expect(story).toBeVisible()
   await page.locator('.return-paper').click()
   await expect(page.locator('.doors-scene')).toBeVisible()
 })

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {onPreview} from './reel-demo'
 import {logStep} from './coach'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ChevronLeft, RotateCcw, Play, Pause } from 'lucide-vue-next'
@@ -44,6 +45,21 @@ function scrub(n:number){
   targetAngle=fromAngle=angle=angleFor(active.value.focus)
   draw()
 }
+let beforeShow:{step:number;pick:number;seats:number[];every:number;message:string}|undefined
+onPreview('ring',n=>{
+  if(!beforeShow){
+    stop();closeClock()
+    beforeShow={step:step.value,pick:pick.value,seats:seats.value.slice(),every:every.value,message:message.value}
+    seats.value=crew.slice();every.value=3;scrub(0)
+  }
+  if(n!==step.value)change(n)
+},()=>{
+ if(!beforeShow)return
+ const prev=beforeShow
+ stop();closeClock()
+ seats.value=prev.seats;every.value=prev.every;scrub(prev.step);pick.value=prev.pick;message.value=prev.message
+ beforeShow=undefined;draw()
+})
 function closeClock(){
   if(!checkpoint)return
   const c=checkpoint;checkpoint=undefined;reel.value=undefined
@@ -83,7 +99,7 @@ const hint=computed(()=>{
   return '第 '+current+' 轮　·　还剩 '+active.value.alive.length+' 人'
 })
 function save(){
-  if(checkpoint)return
+  if(checkpoint||beforeShow)return
   try{localStorage.setItem(key,JSON.stringify({step:step.value,pick:pick.value,seats:seats.value,every:every.value}))}catch{/* optional */}
 }
 function stop(){playing.value=false;window.clearTimeout(timer)}
@@ -104,9 +120,10 @@ function change(n:number){
   step.value=n
   const after=active.value
   exit=n>prev && n%every.value===0?after.last:0
+  if(n===prev+1)window.dispatchEvent(new CustomEvent('plex-ring-count',{detail:{number:(n-1)%every.value+1,exit}}))
   message.value=''
-  if(exit)logStep('ring',pick.value?(pick.value===exit?'solve':'retry'):'observe',(pick.value?'预测 '+pick.value+' 号，':'')+'第 '+n/every.value+' 轮 '+exit+' 号登艇')
-  if(exit)window.dispatchEvent(new CustomEvent('plex-live-step',{detail:{
+  if(exit&&!beforeShow)logStep('ring',pick.value?(pick.value===exit?'solve':'retry'):'observe',(pick.value?'预测 '+pick.value+' 号，':'')+'第 '+n/every.value+' 轮 '+exit+' 号登艇')
+  if(exit&&!beforeShow)window.dispatchEvent(new CustomEvent('plex-live-step',{detail:{
     id:4,challenge:false,proactive:true,step:{
       state:{...after,count:n,step:n,seats:seats.value.slice(),every:every.value},
       outcome:after.finished||pick.value===exit?'success':pick.value?'mistake':'progress',

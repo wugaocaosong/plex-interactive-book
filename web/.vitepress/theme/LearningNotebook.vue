@@ -17,7 +17,7 @@ import { notesMarkdown } from "./annotations";
 import {localLearningKey} from './learning-scope';
 import {flushLearning} from './learning-flush';
 const emit = defineEmits<{
-  navigate: [place: ReadingLocator];
+  navigate: [place: ReadingLocator,id:string];
   changed: [];
   rebind: [note: AnnotationRecord];
 }>();
@@ -304,11 +304,11 @@ onMounted(() => {
       <textarea
         v-model="note.note"
         aria-label="编辑笔记"
-        placeholder="写下你的想法…（含「？」自动归为疑问，含「错/坑」归为易错，含「重点」归为重点）"
+        placeholder="写下你的想法…"
         @change="save(note)"
       />
       <div class="execution-actions">
-        <button @click="emit('navigate', note.start)">返回原文</button
+        <button @click="emit('navigate', note.start, note.id)">返回原文</button
         ><button @click="emit('rebind', note)">重新关联选区</button
         ><button @click="remove(note)">删除笔记</button>
       </div>

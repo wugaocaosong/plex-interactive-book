@@ -34,6 +34,16 @@ const completed=ref<number[]>([])
 const entering=ref<number>()
 const room=ref<HTMLDivElement>()
 let zoom:Animation|undefined
+function glint(event:PointerEvent){
+ const el=event.currentTarget as HTMLElement
+ if(event.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ if(event.type==='pointerleave'){el.style.removeProperty('--view-x');return}
+ const rect=el.getBoundingClientRect()
+ const x=(event.clientX-rect.left)/rect.width
+ el.style.setProperty('--view-x',((x-.5)*15)+'deg')
+ el.style.setProperty('--light-x',x*100+'%')
+ el.style.setProperty('--light-y',(event.clientY-rect.top)*100/rect.height+'%')
+}
 async function enter(index:number,event:MouseEvent){
   if(entering.value!==undefined)return
   const id=exhibits.value[index],extended=training.value
@@ -97,7 +107,7 @@ onBeforeUnmount(()=>{zoom?.cancel();window.removeEventListener('plex-voyage-pins
         :class="{approaching:entering===n}"
         :aria-label="'立体实验 · ' + (training?missions[id].title:missions[id].label)"
         :aria-describedby="'exhibit-'+id"
-        @click="enter(n,$event)"
+        @pointermove.passive="glint" @pointerleave="glint" @click="enter(n,$event)"
       >
         <MuseumVial :index="id"/>
         <span class="museum-plate" :class="{earned:!training&&medal(id)}">

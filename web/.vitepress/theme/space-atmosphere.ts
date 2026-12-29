@@ -24,18 +24,26 @@ vec3 tint=mix(vec3(.18,.29,.62),vec3(.48,.2,.59),smoothstep(-.3,.5,warp));gl_Fra
   const mesh=new T.Mesh(new T.PlaneGeometry(43,43),material);mesh.position.z=.4;mesh.raycast=()=>{};return mesh;
 }
 
-/** Official Three.js bloom, half-resolution on desktop. Never adds a renderer.
- * Mobile/automatic-low quality use the direct path; book covers stay unbloomed. */
+/** Keep additive layers in the same linear target through zoom, approach and
+ * quality changes. Dropping OutputPass changes the brightness of the whole sky. */
 export class SpacePost {
   private composer?:EffectComposer;private bloom?:UnrealBloomPass;private output?:OutputPass;private pass?:RenderPass;
-  private enabled=true;
   constructor(private renderer:T.WebGLRenderer,private scene:T.Scene,private camera:T.Camera,mobile:boolean){
     renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
     if(!mobile){this.composer=new EffectComposer(renderer);this.pass=new RenderPass(scene,camera);this.bloom=new UnrealBloomPass(new T.Vector2(256,256),.42,.65,1.05);this.output=new OutputPass();this.composer.addPass(this.pass);this.composer.addPass(this.bloom);this.composer.addPass(this.output);}
   }
   resize(w:number,h:number){this.composer?.setPixelRatio(Math.min(this.renderer.getPixelRatio(),1));this.composer?.setSize(w,h);}
-  simplify(){this.enabled=false;this.dispose();}
-  render(galaxy=true){if(galaxy&&this.enabled&&this.composer)this.composer.render();else this.renderer.render(this.scene,this.camera);}
+  simplify(){
+    if(!this.bloom || !this.composer)return;
+    this.composer.removePass(this.bloom);
+    this.bloom.dispose();
+    this.bloom=undefined;
+  }
+  render(galaxy=true){
+    if(!this.composer){this.renderer.render(this.scene,this.camera);return;}
+    if(this.bloom)this.bloom.enabled=galaxy;
+    this.composer.render();
+  }
   dispose(){this.bloom?.dispose();this.output?.dispose();this.pass?.dispose();this.composer?.dispose();this.bloom=undefined;this.output=undefined;this.pass=undefined;this.composer=undefined;}
 }
 

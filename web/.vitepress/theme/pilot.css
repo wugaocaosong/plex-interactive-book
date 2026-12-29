@@ -78,3 +78,66 @@
  .pilot-controls{margin-top:12px}.pilot-help{margin-top:4px}
 }
 @media(prefers-reduced-motion:reduce){.pilot-room,.pilot-print img{animation:none}.pilot *{transition:none!important}}
+
+/* Keep the pilot's companion controls in reach on both presentation views. */
+.pilot-pet{
+ display:grid;grid-template-columns:1.8fr repeat(6,1fr) repeat(3,1.3fr);align-items:stretch;
+ margin:0 0 17px;padding:5px;gap:3px;border-radius:13px;border:1px solid var(--line);
+ background:linear-gradient(108deg,#1a426d,#0e2340 49%,#0b203b);
+}
+.pilot .pilot-pet button{
+ background:transparent;flex-direction:column;gap:3px;padding:6px 2px;
+ min-height:54px;line-height:1.35;white-space:nowrap;border-radius:9px;
+ border-color:transparent;font-size:14px;color:#e2f0ff;
+}
+.pilot-pet button svg{color:#91d4ff;transition:transform .18s}
+.pilot-pet button[data-pilot-pet=visit] svg{color:#ffda93}
+.pilot-pet button:is([data-pilot-pet=lights],[data-pilot-pet=relay]) svg{color:#7ce2da}
+.pilot .pilot-pet .pilot-pet-play{flex-direction:row;gap:4px;background:linear-gradient(115deg,#205181,#173558);border-color:#8dccff6b;font-weight:700}
+.pilot-pet-play img{width:35px;height:44px;object-fit:contain}
+.pilot-pet-play svg{color:#ffe3a4}
+.pilot .pilot-pet button:enabled:hover{background:#275787;border-color:#7ecfff80;color:white}
+.pilot .pilot-pet button[aria-busy=true]{background:#275787;color:white;opacity:1}
+.pilot-room .pilot-pet + p{margin:-7px 0 12px;color:#f8da9b}
+@media(prefers-reduced-motion:no-preference){
+ .pilot-pet button:enabled:hover svg{transform:translateY(-2px) rotate(-8deg)}
+ .pilot-pet-play:hover img{animation:pilot-hop .75s ease-in-out infinite alternate}
+ @keyframes pilot-hop{to{transform:translateY(-3px) rotate(-9deg)}}
+}
+@media(min-width:681px) and (max-height:820px) {
+ .pilot .pilot-room{padding:16px 22px;max-height:calc(100dvh - 36px)}
+ .pilot .pilot-room header{margin-bottom:12px}
+ .pilot-pet{margin-bottom:14px}
+ .pilot .pilot-controls{margin-top:16px}
+ .pilot .pilot-help{margin-top:6px}
+}
+@media(max-width:805px) {
+ .pilot-pet{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .pilot .pilot-pet button{min-height:40px;flex-direction:row}
+ .pilot .pilot-pet-play{grid-column:1/-1}
+ .pilot-pet-play img{width:27px;height:30px}
+}
+@media(max-width:475px) {
+ .pilot .pilot-room>header{gap:5px;flex-wrap:nowrap}
+ .pilot .pilot-room>header>div span{display:none}
+ .pilot .pilot-room>header button{font-size:12px;white-space:nowrap;padding:5px}
+ .pilot .pilot-room>header .pilot-x{padding:3px}
+ .pilot .pilot-room>header .pilot-toggle{margin-left:0}
+ .pilot-pet{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pilot .pilot-pet .pilot-pet-play{grid-column:1/-1;gap:3px}
+ .pilot .pilot-pet button{font-size:13px;min-height:46px;gap:3px}
+ .pilot .pilot-pet button:not(.pilot-pet-play){flex-direction:column}
+ .pilot-pet-play svg{display:none}
+ .pilot-pet-play img{width:19px;height:25px}
+}
+
+.pilot .pilot-room header .pilot-reel{background:#ffe4ad;color:#0b2241;border-color:#ffe4ad;margin-left:auto;font-weight:700}
+.pilot .pilot-room header .pilot-reel:hover{background:#fff2d6}
+.pilot .pilot-room header .pilot-reel+.sp-switch{margin-left:0}
+@media(max-width:560px){
+ .pilot .pilot-room>header{flex-wrap:wrap;gap:5px}
+ .pilot .pilot-room>header>div{display:none}
+ .pilot .pilot-room header .pilot-reel{margin-left:0}
+ .pilot .pilot-room>header .pilot-x{margin-left:auto}
+}
+@media(max-width:355px){.pilot .pilot-room header .pilot-toggle{order:5}.pilot .pilot-room header .pilot-reel{margin-right:auto}}

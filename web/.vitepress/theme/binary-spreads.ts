@@ -123,7 +123,29 @@ export function withBinarySpreads(page: BookPage): BookPage {
 }
 
 
-function predict(sheet:HTMLElement, action:string) {
+// The pilot uses the live spread. Do not synthesize a student click or record
+// the demonstrated step as a learner's answer.
+export function startStarCue() {
+  const sheet=document.querySelector<HTMLElement>('.book-leaf[aria-hidden="false"] .bs-sky-right')
+  const box=sheet?.querySelector<HTMLElement>('.bs-choose')
+  if(!sheet || !box || !box.getClientRects().length)return
+  predict(sheet,'sky-reset')
+  box.classList.add('bs-awaiting-e')
+  box.querySelector('[role=status]')!.textContent=starValues[rounds[0].mid]+' < '+target
+  const finish=(advance:boolean)=>{
+    if(!box.classList.contains('bs-awaiting-e'))return
+    box.classList.remove('bs-awaiting-e')
+    if(box.isConnected && sheet.contains(box))predict(sheet,advance?'right':'sky-reset',advance)
+  }
+  return {release:()=>finish(false),advance:()=>finish(true)}
+}
+
+export function finishStarCue(){
+ const sheet=document.querySelector<HTMLElement>('.book-leaf[aria-hidden="false"] .bs-sky-right')
+ if(sheet?.querySelector('.bs-choose[data-step="1"]'))predict(sheet,'left',true)
+}
+
+function predict(sheet:HTMLElement, action:string, animate=false) {
   const box=sheet.querySelector<HTMLElement>('.bs-choose')!
   let step=Number(box.dataset.step||0)
   const status=box.querySelector('[role=status]')!
@@ -134,7 +156,13 @@ function predict(sheet:HTMLElement, action:string) {
     return
   }
   box.dataset.step=String(step)
-  box.querySelector('.bs-values')!.outerHTML=strip(step)
+  if(animate){
+    const frame=rounds[step]
+    box.querySelectorAll('.bs-values span').forEach((el,i)=>{
+      el.classList.toggle('is-focus',i===frame.mid)
+      el.classList.toggle('is-out',i<frame.left || i>frame.right)
+    })
+  }else box.querySelector('.bs-values')!.outerHTML=strip(step)
   status.textContent=['9 小于 11，接下来查哪边？','15 大于 11，接下来查哪边？','找到了！11 的下标是 4。'][step]
   box.querySelectorAll<HTMLButtonElement>('button:not(.bs-reset)').forEach(b=>b.disabled=step===2)
 }

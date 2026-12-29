@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import {ref,onMounted,onBeforeUnmount,nextTick} from 'vue'
+import type {PilotCue} from './pet-path'
+import {Armchair, Footprints, Rabbit, Mountain, Rocket, ArrowDownToDot, Sparkles, Stars, AudioLines} from 'lucide-vue-next'
 import {missions,preloadStages,classics as defaults,voyageURL} from './voyage/catalog'
 import {localLearningKey} from './learning-scope'
 import {restorePilot,download,getLearning} from './learning-store'
@@ -20,6 +22,7 @@ async function pinScenes(){
 import {computed,watch} from 'vue'
 import {projection,reducedMotion} from './paper/projection'
 import {useDirector} from './paper/director'
+import ReelDesk from './paper/ReelDesk.vue'
 import FilmCurtain from './paper/FilmCurtain.vue'
 import {Clapperboard, Aperture, Scan, Focus, Timer, RotateCw, Flag,Maximize,Minimize} from 'lucide-vue-next'
 import {audible,setSound} from './paper/sound'
@@ -31,7 +34,11 @@ import treePreview from './voyage/previews/show-7.jpg'
 import queenPreview from './voyage/previews/show-13.jpg'
 import cargoPreview from './voyage/previews/show-14.jpg'
 import ringPreview from './voyage/previews/show-4.jpg'
-const props=defineProps<{present:(id:number,url:string)=>Promise<void>}>()
+const props=defineProps<{
+ present:(id:number,url:string)=>Promise<void>
+ cueTools:(mode:'board'|'journey'|'close')=>Promise<void>
+ cuePet:(cue:PilotCue,url:string,signal:AbortSignal)=>Promise<void>
+}>()
 const emit=defineEmits<{room:[visible:boolean];tour:[active:boolean]}>()
 const route=useRoute()
 const showcase=[
@@ -48,6 +55,33 @@ const preview=ref(0)
 const focusItem=computed(()=>showcase[preview.value])
 const warmed=ref(false),tab=ref<HTMLButtonElement>(),tools=ref(false)
 const binary='/read/chapter_searching/binary_search#bs-sky-left@0'
+const petCues=[
+ ['walk','散步',Footprints],['run','奔跑',Rabbit],['climb','爬书',Mountain],['sit','坐书沿',Armchair],['fly','飞行',Rocket],['drop','落地',ArrowDownToDot],
+ ['visit','主动提问',Sparkles],['lights','点亮星图',Stars],['relay','星光接力',AudioLines]
+] as const
+const preparing=ref<PilotCue>()
+let pendingPet:AbortController|undefined
+function cancelCue(){
+ pendingPet?.abort()
+ pendingPet=undefined
+ preparing.value=undefined
+}
+function showPet(cue:PilotCue){
+ if(busy.value||classroomPaused.value)return
+ const request=new AbortController()
+ pendingPet=request
+ preparing.value=cue
+ return run(async()=>{
+   if(request.signal.aborted)return
+   leave()
+   if(!active.value)toggle()
+   await nextTick()
+   if(request.signal.aborted)return
+   await props.cuePet(cue,binary,request.signal)
+   if(!request.signal.aborted)open.value=false
+ }).finally(()=>{if(pendingPet===request)cancelCue()})
+}
+onBeforeUnmount(cancelCue)
 const scenes=[
  ['星轨书库','/'],['翻开教材','/read/cover'],['章节星系','/library/plex-programming/contents'],
  ['三门问题',voyageURL(0)],['星际配送',voyageURL(9)],['星舰分治',voyageURL(12)],
@@ -59,7 +93,20 @@ const {stage,onTour,anchor,idle:tourIdle,elapsed,intro,start,skip,to,stop,second
  authorize:run,present:props.present,room:v=>emit('room',v),active:v=>emit('tour',v),
  prepare:()=>{leave();open.value=false;if(!active.value)toggle()}
 })
-const sequence=ref(false)
+const sequence=ref(false),reel=ref(false)
+function openReel(){
+ if(busy.value||classroomPaused.value)return
+ void run(async()=>{
+   leave()
+   if(!active.value)toggle()
+   open.value=false
+   reel.value=true
+ })
+}
+async function access(){
+ if(!await authorized())throw Error('请使用已授权的汇报账号。')
+}
+watch(valid,v=>{if(!v)reel.value=false})
 const tips=showcase.map(x=>x.name+' · '+x.tip)
 watch(open,show=>{
  if(show){
@@ -71,6 +118,7 @@ watch(open,show=>{
  }
 })
 function close(){
+ cancelCue()
  open.value=false
  if(cinema.value){interact();document.querySelector<HTMLElement>('#plex-cinema .paper-spread')?.focus({preventScroll:true})}
  else tab.value?.focus({preventScroll:true})
@@ -111,7 +159,7 @@ function step(delta:number){
  void showLab(showcase[i].id)
 }
 function key(e:KeyboardEvent){
- if(!valid.value||e.defaultPrevented||e.repeat||e.isComposing)return
+ if(reel.value||!valid.value||e.defaultPrevented||e.repeat||e.isComposing||document.querySelector('dialog.pet-puzzle[open]'))return
  if(onTour.value){
    if(intro.value&&['Escape','Space','Enter'].includes(e.code)){
      e.preventDefault();e.stopImmediatePropagation();skip();return
@@ -181,6 +229,7 @@ async function warm(quiet=false){
   import('./fieldbook/Tutor.vue'),import('./fieldbook/Ledger.vue'),import('./studio/PythonStudio.vue'),
   import('./classroom/StudentRoom.vue'),import('./HandbookRobot.vue'),
   preloadStages(),import('./voyage/Voyage.vue'),import('./paper/Ring.vue'),import('./paper/ring-model'),
+  fetch('/book/pages/chapter_searching/binary_search.json').then(r=>{if(!r.ok)throw Error('二分查找未能预加载');return r.json()}),
   ...showcase.map(async x=>{
    const preview=new Image();preview.src=x.image
    const r=await fetch('/book/pages/'+missions[x.id].section+'.json')
@@ -248,7 +297,8 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',key,true))
     <button aria-label="播放片尾" title="播放片尾" @click="finish"><Flag/><span>片尾</span></button>
     <button aria-label="退出影院" title="退出影院 · Esc" @click="leave"><Minimize/><span>退出</span></button>
    </nav>
-   <button v-if="!onTour" ref="tab" class="pilot-tab" :aria-expanded="open" aria-controls="pilot-room" title="打开汇报台 · Alt + Shift + P" @click="open=!open">
+   <ReelDesk v-if="reel" :authorize="access" :cue-pet="cuePet" :cue-tools="cueTools" :present="present" :binary="binary" :preload="()=>warm(true)" @back="reel=false;open=$event"/>
+   <button v-if="!onTour&&!reel" ref="tab" class="pilot-tab" :aria-expanded="open" aria-controls="pilot-room" title="打开汇报台 · Alt + Shift + P" @click="open?close():open=true">
     <Orbit :size="15"/>{{active?'汇报中':'汇报台'}}<span v-if="active&&current>=0">{{current+1}}/5</span>
    </button>
    <template v-if="open">
@@ -256,10 +306,22 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',key,true))
     <section id="pilot-room" class="pilot-room" aria-label="汇报控制台" @keydown.stop :aria-busy="busy">
      <header>
       <div><strong>PLEX</strong><span>汇报台</span></div>
+      <button class="pilot-reel" data-reel-open :disabled="busy||classroomPaused" @click="openReel"><Play :size="13" fill="currentColor"/>作品精华</button>
       <button class="sp-switch" :disabled="busy" @click="sequence=!sequence">{{sequence?'精选实验':'八站演示'}}</button>
       <button v-if="!sequence" class="pilot-toggle" :aria-pressed="active" @click="toggle" :disabled="busy">{{active?'退出':'开启'}}演示模式</button>
       <button class="pilot-x" @click="close" aria-label="关闭汇报台"><X :size="18"/></button>
      </header>
+     <nav class="pilot-pet" aria-label="小 E 演示">
+      <button class="pilot-pet-play" data-pilot-pet="sequence" :disabled="busy||classroomPaused" @click="showPet('sequence')">
+       <img src="/brand/handbook-e/portrait.png" alt=""/><span>小 E 连演</span><Play :size="12" fill="currentColor"/>
+      </button>
+      <button v-for="[cue,label,icon] in petCues" :key="cue" :data-pilot-pet="cue" :disabled="busy||classroomPaused"
+       :aria-busy="preparing===cue" @click="showPet(cue)">
+       <component :is="icon" :size="18" aria-hidden="true"/>{{label}}
+      </button>
+     </nav>
+     <p v-if="preparing" class="pilot-pet-status" role="status">小 E 正在就位…</p>
+     <p v-else-if="note" role="status">{{note}}</p>
      <section v-if="sequence" class="sp-preview">
       <div class="sp-actions">
        <button @click="start" data-tour-start :disabled="busy||classroomPaused"><Play :size="17" fill="currentColor"/>开始演示</button>
@@ -313,7 +375,6 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',key,true))
       <button :aria-expanded="tools" @click="tools=!tools">{{tools?'收起':'更多'}}{{tools?' −':' ＋'}}</button>
      </div>
      </template>
-     <p role="status" v-if="note">{{note}}</p>
      <ul v-if="checks.length" class="sp-status"><li v-for="r in checks" :key="r.title" :class="{warn:r.ok===false}">{{r.title}}<b>{{r.status}}</b></li></ul>
      <div class="pilot-tools" v-if="!sequence&&tools">
       <nav aria-label="其他场景"><button v-for="([title],i) in scenes" :key="title" @click="launch(i)">{{title}}</button></nav>

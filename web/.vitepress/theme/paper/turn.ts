@@ -9,9 +9,12 @@ export function useTurn(){
   const moving=ref(false)
   let stations:HTMLElement[]=[]
   let frame=0
+  let holder:HTMLElement|null=null
   function reset(){
     cancelAnimationFrame(frame)
     for(const scene of stations)scene.style.removeProperty('--station-fold')
+    holder?.style.removeProperty('--fold-depth')
+    holder=null
     stations=[]
     moving.value=false
     amount.value=0
@@ -22,6 +25,7 @@ export function useTurn(){
     moving.value=true
     sound('page')
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      holder=book.getUI().getDistElement().closest('.book-holder')
       stations=Array.from(book.getUI().getDistElement().querySelectorAll<HTMLElement>('.book-leaf[aria-hidden=false] .atlas-chain'))
     }
     const sample=()=>{
@@ -29,6 +33,7 @@ export function useTurn(){
       if(calc){
         const n=calc.getFlippingProgress()
         if(Number.isFinite(n)) amount.value = Math.max(0,Math.min(1,n/100))
+        holder?.style.setProperty('--fold-depth',String(Math.sin(amount.value*Math.PI)))
         for(const scene of stations)scene.style.setProperty('--station-fold', Math.min(80,amount.value*175)+'deg')
       }
       if(moving.value)frame=requestAnimationFrame(sample)

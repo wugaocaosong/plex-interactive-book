@@ -1,17 +1,44 @@
 <script setup lang="ts">
 import {computed} from 'vue'
-import BottleWorld from './BottleWorld.vue'
+
 const props=defineProps<{index:number}>()
 // The sheet has one row of original dioramas and a second row of the new demonstration set.
 const sprites=[0,4,9,12,6,7,13,14]
 const cell=computed(()=>sprites.indexOf(props.index))
-const frame=computed(()=>Math.max(cell.value,0))
+const more=[1,2,3,5,8,10,11,15,16]
+const frame=computed(()=>cell.value<0?more.indexOf(props.index):cell.value)
+const coords=computed(()=>{
+  const columns=cell.value<0?3:4
+  return (frame.value%columns*100/(columns-1))+'% '+(Math.floor(frame.value/columns)*(columns===3?50:100))+'%'
+})
 </script>
 <template>
   <span class="museum-vial" :class="'exhibit-'+index" aria-hidden="true">
-    <span class="museum-sprite" :style="{backgroundPosition:(frame%4*100/3)+'% '+(frame>3?100:0)+'%'}"></span>
-    <span v-if="cell<0" class="museum-extra"><BottleWorld :index="index"/></span>
-    <svg v-else viewBox="0 0 384 512" class="museum-motion">
+    <span class="museum-sprite" :class="{'museum-next':cell<0}" :style="{backgroundPosition:coords}"></span>
+    <svg viewBox="0 0 384 512" class="museum-motion">
+      <g v-if="index===1">
+        <path class="museum-tail" d="M180 301 193 374 207 301Z"/>
+        <ellipse class="museum-beam" cx="192" cy="378" rx="99" ry="12" stroke="currentColor" fill="none" stroke-width="3"/>
+      </g>
+      <g v-if="index===2||index===8">
+        <path class="museum-pulse" opacity=".38" :d="index===8?'M161 231 226 108 301 171Z':'M287 191 340 145 349 193Z'"/>
+        <circle class="museum-flash" cx="260" cy="158" r="6"/>
+      </g>
+      <g v-if="index===3">
+        <path class="museum-ray" d="M137 253 170 211 181 219 209 182 222 191 247 160" stroke="currentColor" fill="none" stroke-width="4" stroke-dasharray="150"/>
+      </g>
+      <g v-if="index===5||index===11">
+        <rect v-for="j in 5" :key="j" class="crate-light" :style="{'--beat':j*.28+'s'}" :x="46+43*j" :y="index===5?360:385-32*j" width="25" height="6" rx="2"/>
+      </g>
+      <g v-if="index===10">
+        <path stroke="#addfff" fill="none" stroke-width="4" class="museum-pulse" d="M193 132 235 159 235 210 193 235 150 210 150 159Z"/>
+      </g>
+      <g v-if="index===15" fill="#bdf6ff">
+        <circle v-for="k in 4" :key="k" class="crate-light" :style="{'--beat':k*.21+'s'}" cx="160" :cy="226+k*14" r="5"/>
+      </g>
+      <g v-if="index===16">
+        <path class="museum-tail" d="M200 253 137 375 219 267Z M120 302 89 371 135 308Z M257 307 209 386 272 313Z"/>
+      </g>
       <g v-if="index===0">
         <path v-for="(p,n) in [[99,306],[196,288],[294,310]]" :key="n" :transform="'translate('+p.join(' ')+')'" :style="{'--beat':n*.7+'s'}" class="museum-flash" d="M0 -41 5 -5 29 0 5 5 0 41 -5 5 -29 0 -5 -5Z"/>
       </g>
@@ -54,8 +81,16 @@ const frame=computed(()=>Math.max(cell.value,0))
 .museum-sprite{background-image:url(./exhibits.webp);background-size:400% 200%}
 .museum-glint{position:absolute;inset:16% 11% 14%;overflow:hidden;border-radius:47% 47% 15% 15% / 31% 31% 11% 11%}
 .museum-glint:after{content:"";position:absolute;inset:0;background:linear-gradient(117deg,transparent 35%,#fff9d766 43%,transparent 47%,#fffac94a 49%,transparent 51%);transform:translateX(-110%)}
-.museum-extra{position:absolute;inset:21% 14% 15%;background:radial-gradient(circle at 50% 60%,#214279,#061731 70%);border-radius:46% 46% 12% 12%;box-shadow:inset 0 0 18px #c2e2ff99}
-.reader .ar-root .ar-bottle .museum-extra .bottle-world{width:69%;left:16%;top:26%;filter:sepia(.85) saturate(2)}
+.museum-next{background-image:url(./exhibits-next.webp);background-size:300% 300%}
+.reader .ar-catalog .lab-canopy .museum-vial{width:min(100%,29dvh);height:auto;flex:none;max-width:226px}
+.reader .ar-catalog .lab-canopy .museum-vial .museum-sprite{background-color:transparent}
+.reader .lab-canopy button:is(:focus-visible,:hover) .museum-motion{opacity:1}
+.reader .ar-catalog .lab-canopy button small{min-height:2.6em;line-height:1.3;text-align:center;text-wrap:balance;white-space:normal}
+.reader .ar-catalog .lab-canopy button{justify-content:flex-start}
+.reader .ar-display .ar-bottle{perspective:850px}
+.reader .ar-display .ar-bottle .museum-vial{rotate:y var(--view-x,0deg)}
+.reader .ar-display .museum-glint{background:radial-gradient(ellipse at var(--light-x,30%) var(--light-y,20%),#fff9dc49,transparent 32%);opacity:0;transition:opacity .32s}
+.reader .ar-display .ar-bottle:hover .museum-glint{opacity:1}
 .museum-motion{color:#fff6b5;fill:currentColor;opacity:.15;filter:drop-shadow(0 0 6px #ffbf39) drop-shadow(0 0 2px #ff9001);transition:opacity .35s}
 .ar-bottle:is(:hover,:focus-visible,.approaching) .museum-motion{opacity:1}
 .ar-bottle:is(:hover,:focus-visible,.approaching) .museum-vial{filter:drop-shadow(0 1px 14px #efae5077)}
@@ -71,7 +106,11 @@ const frame=computed(()=>Math.max(cell.value,0))
 .museum-motion .museum-fall{animation:mu-drift .8s linear infinite}
 .museum-motion .museum-beam{animation:mu-ring 1.45s infinite}
 .museum-motion .museum-ray{animation:mu-pulse 1.3s infinite alternate}
-.ar-bottle:not(:hover,:focus-visible,.approaching) .museum-motion *{animation-play-state:paused}
+.museum-motion .crate-light{animation:mu-beat 1s var(--beat) ease-out infinite alternate}
+.lab-canopy button:not(:hover,:focus-visible) .museum-motion *{animation-play-state:paused}
+.ar-bottle:not(:hover,:focus-visible,.approaching) .museum-motion *{animation-duration:4.8s}
+.ar-bottle:not(:hover,:focus-visible,.approaching) .museum-motion{opacity:.52}
+.lab-canopy button:is(:hover,:focus-visible) .museum-glint:after{animation:mu-reflect 1s ease-out}
 }
 @keyframes mu-reflect{to{transform:translateX(110%)}}
 @keyframes mu-beat{0%{scale:.38;opacity:.16}90%,100%{scale:1.1;opacity:1}}

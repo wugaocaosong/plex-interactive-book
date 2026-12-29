@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import {computed,ref} from 'vue'
 import {record} from './hub'
-const loc=ref([[12,41],[48,24],[84,41],[49,78]])
+import outpost from './outpost.webp'
+const loc=ref([[12,41],[48,26],[84,41],[49,78]])
 const links=ref([1,2,-1,-1])
 const tags=['A','B','C','D']
 const chosen=ref(0),target=ref(3),paper=ref<SVGSVGElement>()
@@ -22,7 +23,7 @@ function move(e:PointerEvent){
  const matrix=paper.value.getScreenCTM()
  if(matrix){
  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse())
- loc.value[held]=[Math.max(10,Math.min(90,p.x/5)),Math.max(17,Math.min(83,p.y/2.6))]
+ loc.value[held]=[Math.max(10,Math.min(90,p.x/5)),Math.max(26,Math.min(83,p.y/2.6))]
  message.value='位置改变了。沿着 next 走，顺序仍取决于引用。'
  }
 }
@@ -47,7 +48,7 @@ function reset(){links.value=[1,2,-1,-1];message.value='三座相连，D 在等�
 <g v-for="(p,i) in loc" :key="i" :transform="'translate('+p[0]*5+' '+p[1]*2.6+')'">
 <g v-if="links[i]>=0" :transform="'rotate('+180*Math.atan2((loc[links[i]][1]-p[1])*2.6,(loc[links[i]][0]-p[0])*5)/Math.PI+')'"><path :d="links[i]===i?'M -15 -19 C -48 -68 48 -68 15 -19':'M 23 0 H '+Math.max(23,Math.hypot((loc[links[i]][1]-p[1])*2.6,(loc[links[i]][0]-p[0])*5)-25)" stroke="#fed486" stroke-width="2" fill="none" marker-end="url(#fd-tip)"/></g></g>
 <g v-for="(p,i) in loc" :key="'s'+i" :transform="'translate('+p[0]*5+' '+p[1]*2.6+')'" @pointerdown="drag(i,$event)" style="cursor:grab">
-<ellipse rx="41" ry="10" cy="10" stroke="#e2bc7f" fill="none" transform="rotate(-15)"/><circle r="22" :fill="chosen===i?'#fad78b':'#ebf1f7'" stroke="#b38951" stroke-width="3"/><path d="M-15 -17 Q0 -31 15 -17" fill="#9eb1d6"/><text y="7" font-size="23" text-anchor="middle" fill="#112e56">{{tags[i]}}</text>
+<circle cy="12" r="21" :fill="chosen===i?'#fad78b':'#ebf1f7'" stroke="#b38951" stroke-width="2"/><image :href="outpost" x="-26" y="-66" width="52" height="62" pointer-events="none"/><text y="20" font-size="23" text-anchor="middle" fill="#112e56">{{tags[i]}}</text>
 </g></svg>
 <strong>{{order}}</strong>
 <div class="fd-row"><select v-model.number="chosen" aria-label="起点"><option v-for="(t,i) in tags" :key="t" :value="i">{{t}}.next</option></select> → <select v-model.number="target" aria-label="目标站"><option v-for="(t,i) in tags" :key="t" :value="i">{{t}}</option></select>

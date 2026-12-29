@@ -10,6 +10,7 @@ declare module 'page-flip' {
     turnToPage(index:number):void;
     flipNext():void;
     flipPrev():void;
+    getSettings():{flippingTime:number}|null;
     getCurrentPageIndex():number;
     getUI():{getDistElement():HTMLElement};
     getState():'read'|'user_fold'|'fold_corner'|'flipping';

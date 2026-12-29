@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from "vue";
+import { BookmarkPlus, Check, CornerUpLeft, DraftingCompass, GripVertical, Highlighter, NotebookPen, PencilLine, Presentation, Trash2, X } from 'lucide-vue-next';
+import { registerLearningFlush } from './learning-flush';
 import type { AnnotationRecord } from "./types";
 import { getLearning, putLearning } from "./learning-store";
 import { readStore, saveStore } from "./storage";
@@ -22,7 +24,23 @@ const text = ref("");
 const saved = ref("");
 const area = ref<HTMLTextAreaElement>();
 let timer: ReturnType<typeof setTimeout> | undefined;
-let loaded = false;
+const loaded = ref(false);
+let revision = 0;
+let dirty = false;
+let activeSection = "";
+const tabs = [
+  { id: 'write', label: '想法', icon: PencilLine },
+  { id: 'marks', label: '标记', icon: Highlighter },
+  { id: 'board', label: '小黑板', icon: Presentation },
+] as const;
+function switchTab(e: KeyboardEvent, i: number) {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const to = e.key === 'Home' ? 0 : e.key === 'End' ? 2 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+  tab.value = tabs[to].id;
+  rootEl.value?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[to]?.focus();
+}
 
 const colorName: Record<string, string> = {
   yellow: "重点",
@@ -34,39 +52,44 @@ const colorName: Record<string, string> = {
 
 const recent = computed(() =>
   [...props.notes]
-    .sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""))
-    .slice(0, 30),
+    .sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || "")),
 );
 
-async function load() {
-  loaded = false;
-  text.value = "";
-  saved.value = "";
+async function load(section: string) {
+  clearTimeout(timer);
+  void persist();
+  const token = ++revision;
+  activeSection = section;
+  loaded.value = false;
+  text.value = saved.value = "";
   try {
-    const doc = await getLearning<{ text?: string } | undefined>(
-      "quicknote:" + props.sectionId,
-      undefined,
-    );
-    text.value = doc?.text || "";
+    const doc = await getLearning<{ text?: string } | undefined>("quicknote:" + section, undefined);
+    if (token === revision) text.value = doc?.text || "";
   } catch {
-    /* 存储不可用时依旧可以写，只是不落盘 */
+    if (token === revision) saved.value = "未能读取本节记录";
   }
-  loaded = true;
+  if (token === revision) loaded.value = true;
 }
 async function persist() {
-  if (!loaded) return;
+  if (!dirty || !loaded.value) return;
+  dirty = false;
+  const token = revision;
   try {
-    await putLearning("quicknote:" + props.sectionId, {
-      text: text.value,
-      updatedAt: new Date().toISOString(),
+    await putLearning("quicknote:" + activeSection, {
+      text: text.value, updatedAt: new Date().toISOString(),
     });
-    saved.value = "已自动保存";
+    if (revision === token) saved.value = "已保存";
   } catch {
-    saved.value = "保存失败，请检查浏览器存储";
+    if (revision === token) {
+      dirty = true;
+      saved.value = "保存失败";
+    }
   }
 }
 function onInput() {
-  saved.value = "正在写…";
+  revision++;
+  dirty = true;
+  saved.value = "保存中…";
   clearTimeout(timer);
   timer = setTimeout(persist, 450);
 }
@@ -83,7 +106,9 @@ watch(tab, async (value) => {
     await persist();
   }
 });
+const unregister = registerLearningFlush(persist);
 onBeforeUnmount(() => {
+  unregister();
   clearTimeout(timer);
   void persist();
 });
@@ -125,7 +150,7 @@ function clamp(value: number, low: number, high: number) {
   return Math.min(Math.max(value, low), Math.max(low, high));
 }
 function onHeadDown(event: PointerEvent) {
-  if ((event.target as HTMLElement).closest(".qp-close")) return;
+  if (event.button !== 0 || (event.target as HTMLElement).closest("button")) return;
   const head = event.currentTarget as HTMLElement;
   if (!head) return;
   dragging = true;
@@ -159,22 +184,35 @@ function onHeadUp() {
 }
 function resetPos() {
   pos.value = null;
+  size.value = null;
+  saveStore("quickpad-size", null);
   saveStore("quickpad-pos", null);
 }
 
 /* ---------- 边缘拖拽调宽高：八个方向的隐形热区 ---------- */
 const RZ_DIRS = ["e", "s", "w", "n", "se", "sw", "ne", "nw"] as const;
 const MIN_PW = 300;
-const MIN_PH = 240;
+const MIN_PH = 336;
+function fit() {
+  if (!pos.value || !rootEl.value) return;
+  pos.value = {
+    x: clamp(pos.value.x, 8, window.innerWidth - rootEl.value.offsetWidth - 8),
+    y: clamp(pos.value.y, 8, window.innerHeight - rootEl.value.offsetHeight - 8),
+  };
+}
+onMounted(() => { fit(); window.addEventListener("resize", fit); });
+onBeforeUnmount(() => window.removeEventListener("resize", fit));
 let rz: { dir: string; x0: number; y0: number; rect: DOMRect } | null = null;
 function onRzDown(event: PointerEvent, dir: string) {
   const el = rootEl.value;
   if (!el) return;
+  const rect = el.getBoundingClientRect();
+  pos.value = { x: rect.left, y: rect.top };
   rz = {
     dir,
     x0: event.clientX,
     y0: event.clientY,
-    rect: el.getBoundingClientRect(),
+    rect,
   };
   (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
   event.preventDefault();
@@ -195,10 +233,10 @@ function onRzMove(event: PointerEvent) {
   if (rz.dir.includes("n")) height = rz.rect.height - dy;
   size.value = {
     w: touchW
-      ? Math.round(clamp(width, MIN_PW, window.innerWidth - 16))
+      ? Math.round(clamp(width, MIN_PW, rz.dir.includes("w") ? rz.rect.right - 8 : window.innerWidth - rz.rect.left - 8))
       : size.value?.w ?? Math.round(rz.rect.width),
     h: touchH
-      ? Math.round(clamp(height, MIN_PH, window.innerHeight - 16))
+      ? Math.round(clamp(height, MIN_PH, rz.dir.includes("n") ? rz.rect.bottom - 8 : window.innerHeight - rz.rect.top - 8))
       : size.value?.h ?? Math.round(rz.rect.height),
   };
   /* 从西/北边拖时保持对侧边不动（仅浮动状态） */
@@ -216,7 +254,7 @@ function onRzUp() {
 </script>
 
 <template>
-  <aside ref="rootEl" class="quickpad" :style="padStyle" aria-label="随手记与小工具">
+  <aside ref="rootEl" class="quickpad" :style="padStyle" aria-label="随手记与小工具" @keydown.esc.stop="emit('close')">
     <header
       class="qp-head"
       title="按住拖动面板 · 双击还原到右侧"
@@ -226,80 +264,58 @@ function onRzUp() {
       @pointercancel="onHeadUp"
       @dblclick="resetPos"
     >
-      <div>
-        <span class="qp-kicker"><i class="qp-grip" aria-hidden="true">⠿</i>随手记 · 可拖动</span>
-        <h3>{{ sectionTitle }}</h3>
+      <GripVertical class="qp-grip" :size="18" aria-hidden="true"/>
+      <div class="qp-title">
+        <strong>随手记</strong>
+        <span :title="sectionTitle">{{ sectionTitle }}</span>
       </div>
-      <button class="qp-close" aria-label="收起" @click="emit('close')">×</button>
+      <button class="qp-close" aria-label="收起" @click="emit('close')"><X :size="20"/></button>
     </header>
 
-    <nav class="qp-tabs" role="tablist">
-      <button
-        role="tab"
-        :aria-selected="tab === 'write'"
-        :class="{ on: tab === 'write' }"
-        @click="tab = 'write'"
-      >
-        写点想法
-      </button>
-      <button
-        role="tab"
-        :aria-selected="tab === 'marks'"
-        :class="{ on: tab === 'marks' }"
-        @click="tab = 'marks'"
-      >
-        本页标记 <b v-if="notes.length">{{ notes.length }}</b>
-      </button>
-      <button
-        role="tab"
-        :aria-selected="tab === 'board'"
-        :class="{ on: tab === 'board' }"
-        @click="tab = 'board'"
-      >
-        小黑板
+    <nav class="qp-tabs" role="tablist" aria-label="随手记">
+      <button v-for="(item,i) in tabs" :key="item.id" role="tab"
+        :id="'pad-' + item.id" aria-controls="pad-panel" :aria-selected="tab === item.id"
+        :tabindex="tab === item.id ? 0 : -1" @keydown="switchTab($event,i)" @click="tab = item.id">
+        <component :is="item.icon" :size="17" aria-hidden="true"/>{{ item.label }}
+        <b v-if="item.id === 'marks' && notes.length">{{ notes.length }}</b>
       </button>
     </nav>
 
-    <div v-if="tab === 'write'" class="qp-body">
-      <textarea
-        ref="area"
-        v-model="text"
-        class="qp-text"
-        placeholder="这一页让你想到什么？随便写，自动保存。&#10;也可以先选中正文里的一句话，直接上色或写想法。"
-        @input="onInput"
-      />
-      <div class="qp-saved">
-        <span>{{ saved }}</span>
-        <span class="qp-count">{{ text.length }} 字</span>
-      </div>
-      <div class="qp-actions">
-        <button class="qp-primary" @click="emit('bookmark')">收藏这一页</button>
-        <button class="qp-ghost" @click="tab = 'board'">画一画</button>
-      </div>
-      <p class="qp-hint">
-        选中正文 → 气泡里点色块即可标记，五种颜色各有含义：重点 / 懂了 / 存疑 / 易错 / 灵感。写错了 Ctrl+Z 就能撤回。
-      </p>
-    </div>
-
-    <div v-else-if="tab === 'marks'" class="qp-body">
-      <p v-if="!recent.length" class="qp-empty">
-        这一页还没有标记。选中一句话，点气泡里的色块，立刻就会出现在这里。
-      </p>
-      <article v-for="note in recent" :key="note.id" class="qp-mark">
-        <span class="qp-dot" :class="'qp-' + (note.color || 'yellow')" aria-hidden="true" />
-        <div class="qp-mark-main">
-          <p class="qp-mark-text">{{ note.exact.slice(0, 80) }}</p>
-          <p v-if="note.note" class="qp-mark-note">{{ note.note }}</p>
-          <small>{{ colorName[note.color || "yellow"] }} · {{ note.kind === "underline" ? "划线" : note.kind === "note" ? "批注" : "高亮" }}</small>
+    <section id="pad-panel" role="tabpanel" :aria-labelledby="'pad-' + tab" class="qp-body" :class="'qp-' + tab">
+      <template v-if="tab === 'write'">
+        <div class="qp-paper">
+          <textarea ref="area" v-model="text" class="qp-text" :readonly="!loaded"
+            aria-label="写点想法" placeholder="这一页让你想到了什么？" @input="onInput"/>
+          <div class="qp-saved">
+            <span role="status"><Check v-if="saved === '已保存'" :size="15"/>{{ saved }}</span>
+            <button v-if="saved === '保存失败'" @click="persist">重试</button>
+            <span class="qp-count">{{ text.length }} 字</span>
+          </div>
         </div>
-        <button class="qp-mark-jump" aria-label="回到原文" @click="emit('jump', note)">↩</button>
-        <button class="qp-mark-del" aria-label="删除标记" @click="emit('remove', note)">×</button>
-      </article>
-    </div>
-
-    <div v-else class="qp-body">
-      <Blackboard :section-id="sectionId" compact />
-    </div>
+        <div class="qp-actions">
+          <button class="qp-primary" @click="emit('bookmark')"><BookmarkPlus :size="18"/>收藏本页</button>
+          <button @click="tab = 'board'"><DraftingCompass :size="18"/>画一画</button>
+        </div>
+      </template>
+      <template v-else-if="tab === 'marks'">
+        <div v-if="!recent.length" class="qp-empty">
+          <div><NotebookPen :size="36" :stroke-width="1.5"/></div>
+          <strong>本页还没有标记</strong>
+          <span>选中正文，为关键句标上颜色</span>
+        </div>
+        <article v-for="note in recent" :key="note.id" class="qp-mark">
+          <header>
+            <i class="qp-dot" :data-tone="note.color || 'yellow'"></i>
+            {{ colorName[note.color || 'yellow'] }}
+            <button aria-label="回到原文" title="回到原文" @click="emit('jump', note)"><CornerUpLeft :size="17"/></button>
+            <button class="qp-remove" aria-label="删除标记" title="删除标记" @click="emit('remove', note)"><Trash2 :size="16"/></button>
+          </header>
+          <p>{{ note.exact }}</p>
+          <p v-if="note.note" class="qp-note">{{ note.note }}</p>
+        </article>
+      </template>
+      <Blackboard v-else :key="sectionId" :section-id="sectionId" compact />
+    </section>
 
     <!-- 边缘 / 角落拖拽热区：自由调整面板宽高 -->
     <div
@@ -314,3 +330,4 @@ function onRzUp() {
     />
   </aside>
 </template>
+<style src="./quickpad.css"/>

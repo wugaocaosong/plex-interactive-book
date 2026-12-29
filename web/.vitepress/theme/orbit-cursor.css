@@ -1,0 +1,17 @@
+/* Native cursor images keep the hot spot attached to the OS pointer even in a busy WebGL frame. */
+@media (hover:hover) and (pointer:fine) and (forced-colors:none) {
+  :root {
+    --plex-nav: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M2 2L24 15L14 16L9 26Z' fill='%2308193a' stroke='%2308193a' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M2 2L24 15L14 16L9 26Z' fill='%231879ed' stroke='white' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M4 4L14 15L9 23Z' fill='%2377f9ff'/%3E%3Cpath d='M21 18L22.8 22L27 23.5L22.8 25L21 29L19.2 25L15 23.5L19.2 22Z' fill='%2363faff' stroke='%23071945' stroke-width='1.3'/%3E%3C/svg%3E") 2 2, auto;
+    --plex-target: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cg stroke-linejoin='round'%3E%3Cpath d='M2 2L24 15L14 16L9 26Z' fill='%23091e45' stroke='%23091e45' stroke-width='3.5'/%3E%3Cpath d='M2 2L24 15L14 16L9 26Z' fill='%23f7feff' stroke='%2346eeff' stroke-width='1.8'/%3E%3Cpath d='M4 4L14 15L9 23Z' fill='%232d76ff'/%3E%3Cpath d='M22 16L24.4 20.8L30 23L24.4 25L22 31L19.8 25L14 23L19.8 20.8Z' fill='%23ffcf58' stroke='%23091e45' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E") 2 2, pointer;
+  }
+  html, body {cursor:var(--plex-nav)}
+  /* OrbitControls writes "auto" directly onto the WebGL canvas. */
+  .galaxy-library .galaxy-canvas, .solar-stage canvas {cursor:var(--plex-nav)!important}
+  .galaxy-library .galaxy-canvas[data-hit] {cursor:var(--plex-target)!important}
+  .galaxy-library canvas.galaxy-canvas:active,.solar-stage canvas:active {cursor:grabbing!important}
+  body :is(button:enabled, a[href], summary, [role="button"], [role="tab"], label[for]):not([aria-disabled="true"]):not(:active):not(:disabled):not([data-catalog-grip],.pad-fab,.pet-character,.pet-toggle,[role="slider"],[draggable="true"]) {
+    cursor:var(--plex-target);
+  }
+  body :is(textarea,input:not([type]),input:is([type="text"],[type="search"],[type="password"],[type="email"]),[contenteditable="true"]):not(:disabled) {cursor:text}
+  .quickpad .blackboard-canvas {cursor:crosshair}
+}

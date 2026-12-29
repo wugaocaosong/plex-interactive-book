@@ -2,7 +2,25 @@
 body:has(.galaxy-library) .fd-exterior {left:auto;bottom:auto;right:3.5vw;top:26px;z-index:32;
   background:transparent url("/images/library-ui/action.webp") center/100% 100% no-repeat;
   color:#fff;border:0;border-radius:0;padding:12px 22px;font:900 17px/1.2 "Microsoft YaHei",sans-serif;min-height:54px}
-body:has(.galaxy-library) .ebook-home-links :is(a,button){font-size:15px}
+.galaxy-library > canvas.star-dust {
+  position:absolute; inset:0; width:100%; height:100%; z-index:auto; pointer-events:none;
+}
+body:has(.galaxy-library) .ebook-home-links {
+  right:3.5vw; bottom:max(22px,env(safe-area-inset-bottom)); gap:6px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:has(.galaxy-library) .ebook-home-links :is(button,a),
+  .galaxy-library .panel-controls .panel-target {
+    transition:transform .18s ease,filter .18s ease;
+  }
+  body:has(.galaxy-library) .ebook-home-links :is(button,a):hover,
+  .galaxy-library .panel-controls .panel-target:hover {
+    transform:translateY(-3px); filter:brightness(1.16) drop-shadow(0 4px 7px #205cff77);
+  }
+  body:has(.galaxy-library) .ebook-home-links :is(button,a):active,
+  .galaxy-library .panel-controls .panel-target:active {transform:scale(.96)}
+}
+body:has(.galaxy-library[data-phase=opening],.galaxy-library[data-phase=approaching]) .ebook-home-links {visibility:hidden}
 body:has(.galaxy-library.is-book) .fd-exterior{display:none}
 .galaxy-library .panel-controls .edition-enter{color:#fff}
 .galaxy-library .panel-index summary::-webkit-details-marker{display:none}
@@ -11,7 +29,7 @@ body:has(.galaxy-library.is-book) .fd-exterior{display:none}
  .galaxy-library .blue-library-panel{left:12px;bottom:calc(58px + env(safe-area-inset-bottom))}
  .galaxy-library .panel-controls{gap:4px}
  body:has(.galaxy-library) .ebook-home-links{display:flex;gap:6px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom))}
- body:has(.galaxy-library) .ebook-home-links :is(a,button){padding:6px 8px;font-size:14px}
+ body:has(.galaxy-library) .ebook-home-links :is(a,button){min-height:46px;min-width:96px;padding:8px 16px;font-size:15px}
  body:has(.galaxy-library) .fd-exterior{right:10px;top:16px;font-size:15px;min-height:46px;padding:8px 15px}
  .galaxy-library.manga-library .panel-index ul{width:min(370px,calc(100vw - 24px));max-height:62dvh}
  .galaxy-library .panel-index{position:static}
@@ -57,6 +75,9 @@ body:has(.galaxy-library .panel-index[open]) .ebook-pet .pet-anchor{visibility:h
 }
 @media(max-height:520px) and (orientation:landscape){
  .galaxy-library.manga-library .blue-library-panel{bottom:14px;left:12px}
+ body:has(.galaxy-library) .ebook-home-links{bottom:14px;right:12px}
+ .galaxy-library.manga-library .blue-library-panel .panel-controls .panel-target.library-action,
+ body:has(.galaxy-library) .ebook-home-links :is(a,button){min-width:0;min-height:46px;padding:8px 2vw;font-size:clamp(13px,2.2vw,17px)}
  .galaxy-library.manga-library .galaxy-header{padding:10px 18px}
  body:has(.galaxy-library) .fd-exterior{top:8px}
  .galaxy-library.manga-library .static-book{height:55dvh}
@@ -70,3 +91,11 @@ body:has(.galaxy-library .panel-index[open]) .ebook-pet .pet-anchor{visibility:h
 }
 
 .solar-directory .solar-chapter-list .solar-opening-challenge{box-shadow:none}
+
+@media(max-height:520px) and (orientation:landscape) and (max-width:590px) {
+ .galaxy-library.manga-library .blue-library-panel {bottom:54px}
+ body:has(.galaxy-library) .ebook-home-links {bottom:6px}
+}
+@media(max-width:480px) and (orientation:portrait) {
+ body:has(.galaxy-library) .ebook-home-links :is(a,button){font-size:clamp(13px,3.7vw,16px);min-width:30vw}
+}

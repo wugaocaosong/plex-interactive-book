@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import OrbitLoader from "./OrbitLoader.vue";
 import {ref,onMounted} from 'vue';
 import {useRouter} from 'vitepress';
 import SolarDirectory from './SolarDirectory.vue';
@@ -12,7 +13,7 @@ onMounted(load);
 </script>
 <template><main class="solar-library"><header class="solar-library-header"><a href="/" class="comic-button">← 返回银河</a><button v-if="resume" class="comic-button resume-chapter" @click="navigate(resume.sectionId)">继续阅读 →</button></header>
  <div v-if="error" class="reader-error" role="alert">{{error}}<button @click="load">重新加载</button><a href="/">返回银河</a></div>
- <template v-else-if="manifest"><p v-if="storageNotice" role="status">{{storageNotice}}</p><SolarDirectory :sections="manifest.pages" :current="resume?.sectionId" :force-3d="force3d" @navigate="navigate"/><details class="solar-all-pages"><summary>全书目录</summary><a v-for="section in manifest.pages" :key="section.id" :href="section.route">{{section.title}}</a></details></template><p v-else role="status">正在载入目录…</p></main></template>
+ <template v-else-if="manifest"><p v-if="storageNotice" role="status">{{storageNotice}}</p><SolarDirectory :sections="manifest.pages" :current="resume?.sectionId" :force-3d="force3d" @navigate="navigate"/><details class="solar-all-pages"><summary>全书目录</summary><a v-for="section in manifest.pages" :key="section.id" :href="section.route">{{section.title}}</a></details></template><OrbitLoader v-else style="margin:auto" label="点亮星图"/></main></template>
 <style>
 .solar-library{--ink:#07111f;--paper:#eff3ed;position:fixed;inset:0;z-index:100;box-sizing:border-box;width:100%;height:100dvh;display:flex;flex-direction:column;color:#e5f5ff;background:#07111f;overflow:auto}
 .solar-library-header{flex:none;display:flex;gap:18px;align-items:center;padding:12px 28px;border-bottom:1px solid #90e5ef22;background:#08131f}.solar-library-header div{flex:1;font-weight:700;font-size:22px}.solar-library-header span{display:inline-block;margin-left:16px;font-size:12px;letter-spacing:.08em;color:#a6bfcc}.solar-library-header .comic-button{clip-path:none;cursor:pointer;background:transparent;color:#d9edf1;text-decoration:none;display:inline-flex;align-items:center;border:1px solid #90e5ef40;border-radius:8px;font-size:16px;min-height:42px;padding:8px 14px}.solar-library-header .comic-button:before,.solar-library-header .comic-button:after{display:none}

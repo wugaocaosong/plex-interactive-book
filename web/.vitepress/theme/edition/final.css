@@ -52,3 +52,15 @@
  .reader .paper-live .live-guide[data-lab-guide="7"] .guide-tutor{bottom:22%}
  .reader .paper-live:has(.live-guide[data-lab-guide="7"].has-cue) .w-record{visibility:hidden}
 }
+
+/* Keep the existing booklet, star map and ink controls. Share their focus and press feedback. */
+.reader.edition-reader :is(.reader-rail,.bottom-navigation,.navigation-dialog,.workbench-drop,.paper-bar,.lab-canopy) button:focus-visible,
+.pilot :is(.reel-room,.reel-controller,.pilot-pet) button:focus-visible{
+  outline:2px solid #fff0bc;outline-offset:-3px;box-shadow:0 0 0 2px #135bba
+}
+@media(prefers-reduced-motion:no-preference){
+ .reader.edition-reader :is(.reader-rail,.bottom-navigation,.navigation-dialog,.workbench-drop,.paper-bar) button:enabled:active,
+ .pilot :is(.reel-room,.reel-controller,.pilot-pet) button:enabled:active{scale:.96}
+ .reader.edition-reader .navigation-dialog>.dialog-header .dialog-close svg{transition:rotate .18s}
+ .reader.edition-reader .navigation-dialog>.dialog-header .dialog-close:is(:hover,:focus-visible) svg{rotate:90deg}
+}

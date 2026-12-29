@@ -1,17 +1,26 @@
 <script setup lang="ts">
-import {ref,computed,onMounted,onBeforeUnmount,nextTick,watch} from 'vue';
-import {Settings2,Maximize2,EyeOff,RotateCcw} from 'lucide-vue-next';
+import {ref,computed,onMounted,onBeforeUnmount,nextTick,watch,shallowRef} from 'vue';
+import {Settings2,Maximize2,EyeOff,RotateCcw,Gamepad2,Orbit,Footprints,Mountain,Sparkles} from 'lucide-vue-next';
+import {Armchair} from 'lucide-vue-next'
+import {usePetLife} from './pet-life'
+import PetPuzzle from './PetPuzzle.vue'
+import PetQuestion from './PetQuestion.vue'
+import {onPreview} from './paper/reel-demo'
+import {excursion,perchPath,fit,showPath,type PilotCue,type Point} from './pet-path'
+import {bookRect,findTopic,topicVisible,type PetVisit} from './pet-visit'
 import ChatOptions from './ChatOptions.vue'
 import {setLabProfile} from './voyage/profile'
 import {personalChat,loadPicture,type Profile} from './personal-chat'
 import {usePetMotion} from './pet-motion'
-import {fromSection} from './voyage/catalog'
+import {fromSection,missions} from './voyage/catalog'
 import {lastStep} from './fieldbook/tutoring'
 import {launch,remember,recollections} from './fieldbook/hub'
 import {petHost} from './pet-host';
 import {petAppearance,clampPet,nextIdle} from './space-model';
 import {readingMaterial,startFrame,offerQa} from './reading-context';
 import RobotRig from "./HandbookRobot.vue";
+import {starValues} from './binary-values'
+import {startStarCue,finishStarCue} from './binary-spreads'
 import {forecasts,lastPrediction} from './forecast'
 import {bookChat} from './ebook-chat';
 import ReadingPlan from "./ReadingPlan.vue";
@@ -38,7 +47,7 @@ function liveContext(){
  return step?'\n当前操作：'+step.text+' '+(step.reason||''):''
 }
 const localTask=computed(()=>forecasts.get(props.sectionId))
-const hintStep=ref(0),proactive=ref(true)
+const hintStep=ref(0),proactive=ref(false)
 const attempt=computed(()=>lastPrediction.value?.id===props.sectionId?lastPrediction.value:undefined)
 watch(()=>props.sectionId,()=>{hintStep.value=0})
 onMounted(async()=>{proactive.value=!await getLearning('prompt:disabled',false).catch(()=>false)})
@@ -48,7 +57,7 @@ onBeforeUnmount(()=>window.removeEventListener('plex-prompt-setting',syncQuestio
 function switchQuestions(){
  proactive.value=!proactive.value
  window.dispatchEvent(new CustomEvent('plex-prompt-setting',{detail:!proactive.value}))
- void putLearning('prompt:disabled',!proactive.value)
+ void putLearning('prompt:disabled',!proactive.value).catch(()=>{error.value='本次偏好仅临时生效。'})
  void putLearning('pet:questions',proactive.value).catch(()=>{error.value='本次偏好仅临时生效。'})
 }
 function predictionContext(){
@@ -78,16 +87,19 @@ const size=computed(()=>({width:108*appearance.value.scale,height:140*appearance
 // The reader reserves a fixed slot for small screens. The galaxy landing page
 // has no bottom bar and continues to use the draggable companion.
 const docked = computed(() => props.sectionId !== 'library' &&
-  (viewport.value.w < 960 || viewport.value.h < 540));
+  (viewport.value.w < 960 || viewport.value.h < 540 ||
+    ((viewport.value.w < 1120 || viewport.value.h < 712) &&
+      typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches)));
 function clearIdle(){clearTimeout(idleTimer);clearTimeout(idleEnd);idleAction.value='';}
-function scheduleIdle(){clearIdle();if(!ready.value||reduced.value||motionPaused.value||props.suspended||!appearance.value.visible||!appearance.value.idleMotion||busy.value||held.value||opened.value)return;idleTimer=setTimeout(()=>{idleAction.value=nextIdle(lastIdle,Math.random());lastIdle=idleAction.value;idleEnd=setTimeout(scheduleIdle,3200);},10000+Math.random()*15000);}
-function motionChange(){reduced.value=motionQuery.matches;scheduleIdle();}
+function scheduleIdle(){clearIdle();if(!ready.value||reduced.value||motionPaused.value||props.suspended||!appearance.value.visible||!appearance.value.idleMotion||busy.value||held.value||opened.value)return;idleTimer=setTimeout(()=>{idleAction.value=lastIdle!=='nap'&&Math.random()<.33?'nap':nextIdle(lastIdle,Math.random());lastIdle=idleAction.value;idleEnd=setTimeout(scheduleIdle,3200);},10000+Math.random()*15000);}
+function motionChange(){reduced.value=motionQuery.matches;if(reduced.value)resetTrip();scheduleIdle();}
 async function saveAppearance(){clearTimeout(prefTimer);if(!ready.value||!appearanceDirty)return;const saved={...appearance.value};try{await putLearning('pet:appearance',saved);if(JSON.stringify(saved)===JSON.stringify(appearance.value))appearanceDirty=false;}catch{error.value='小E外观保存失败，请重试。';}}
 function show(){appearance.value.visible=true;settingsOpen.value=false;clamp();scheduleIdle();}
 watch([ready,()=>appearance.value.visible],([initialized,visible])=>{
  petHost.ready=initialized;
  petHost.visible=initialized&&visible;
 },{immediate:true,flush:'sync'});
+watch(()=>appearance.value.idleMotion,v=>petHost.allowMotion=v,{immediate:true})
 function toggleVisibility(){if(appearance.value.visible)void hide();else show();}
 function coachChat(e:Event){
   const brief=String((e as CustomEvent).detail||'')
@@ -172,14 +184,197 @@ async function attach(){
  }catch(e){error.value='无法读取图片，请换一张图片。'}finally{scanning.value=false}
 }
 const motion=usePetMotion(position,floor,
- ()=>ready.value&&!docked.value&&!props.suspended&&!motionPaused.value&&!opened.value&&!held.value&&!settingsOpen.value&&!busy.value&&appearance.value.visible&&appearance.value.idleMotion&&!pet.value?.matches(':hover')&&!document.querySelector('.blackboard,.content-dialog,.navigation-dialog'),
- ()=>reduced.value,()=>{
-  landing.value=true;clearTimeout(landingTimer);landingTimer=setTimeout(()=>landing.value=false,350)
-  void putLearning('pet:position',position.value).catch(()=>error.value='位置保存失败')
+ ()=>reduced.value,(persist)=>{
+  landing.value=true;clearTimeout(landingTimer);landingTimer=setTimeout(()=>landing.value=false,550)
+  if(persist)void putLearning('pet:position',position.value).catch(()=>error.value='位置保存失败')
  },()=>profile.value)
-const {walking,greeting,falling}=motion
-watch(walking,v=>{if(!v&&ready.value)clamp()})
+const {gait,direction,greeting,falling}=motion
+const initialRelay=ref(false),puzzle=ref(false),visit=shallowRef<PetVisit>(),verdict=ref<boolean>()
+const reading=computed(()=>props.sectionId!=='library')
+// On the opening spread, use the visible stars instead of an unrelated sample array.
+const visitQuiz=computed(()=>{
+  if(visit.value && props.sectionId==='chapter_searching/binary_search' &&
+    document.querySelector('.book-leaf[aria-hidden="false"] .bs-choose')){
+    const mid=Math.floor((starValues.length-1)/2)
+    const value=starValues[mid]
+    return {
+      question:'要找星标 11。第一次看到 '+value+' 时，能一次排除几颗星？',
+      answer:mid+1,
+      hint:'数数 '+value+' 左边的星，别忘了 '+value+' 自己',
+      reason:starValues.slice(0,mid+1).join('、')+' 都比 11 小',
+    }
+  }
+  return localTask.value
+})
+const question=computed(()=>visitQuiz.value?.question ||
+  (chapter.value!=null && missions[chapter.value]?.section===props.sectionId ? missions[chapter.value].question : '') ||
+  '读到「'+(visit.value?.title||props.sectionTitle)+'」，你能举一个生活里的例子吗？')
+const questionPosition=computed(()=>{
+  if(docked.value)return {right:'12px',bottom:'90px'}
+  const {x,y}=position.value,{width,height}=size.value
+  const side=x+width*.5<viewport.value.w/2
+  const edge=visit.value?.point.x
+  const space=edge&&side===(edge<viewport.value.w/2)?(side?edge:viewport.value.w-edge):300
+  const cardWidth=fit(space-22,170,274)
+  const left=side?fit(x+width*.5-cardWidth/2,10,space-cardWidth-10):
+    fit(x+width*.5-cardWidth/2,Math.min(viewport.value.w-space+10,viewport.value.w-cardWidth-10),viewport.value.w-cardWidth-10)
+  const above=y>=viewport.value.h-y-height
+  return {width:cardWidth+'px',left:left+'px',top:above?undefined:(y+height+2)+'px',
+    bottom:above?(viewport.value.h-y+3)+'px':undefined,
+    maxHeight:Math.max(115,above?y-16:viewport.value.h-y-height-16)+'px'}
+})
+const tripBounds=()=>({left:8,top:Math.min(floor(),reading.value?72:16),right:innerWidth-size.value.width-12,bottom:floor()})
+let home:Point|undefined,inspection=0,relaxUntil=0,visitUntil=0,nextMove=0,previousWalk=false
+const seated=ref(false), seatSide=ref(1), seatScale=ref(1)
+const seatMargin=ref(false)
+let seatTimer=0,tripCount=0
+function sitOnBook(){
+  settingsOpen.value=false
+  clearIdle()
+  resetTrip()
+  motion.cancel()
+  const book=bookRect(), width=size.value.width, height=size.value.height
+  if(!book||reduced.value||docked.value)return false
+  const blocked=[]
+  // Reserve a small stretch of the actual top edge, clear of the reader tools.
+  for(const el of document.querySelectorAll<HTMLElement>('.reader-toolbar :is(button,a),.section-heading :is(button,input),.pilot-tab,.paper-bar')){
+    const r=el.getBoundingClientRect()
+    if(r.width&&r.height&&r.top<book.top&&r.bottom>0)blocked.push(r)
+  }
+  const route=perchPath(position.value,tripBounds(),book,width,height,blocked)
+  if(!route)return false
+  hasPosition=true;home={...position.value}
+  seatScale.value=route.scale;seatSide.value=route.side
+  seatMargin.value=route.seat.x+width/2<book.left+book.width*.31
+  const section=props.sectionId
+  motion.move(route.legs,route.bounds,()=>{
+    if(props.sectionId!==section||!bookRect()){resetTrip();return}
+    seated.value=true
+    seatTimer=window.setTimeout(()=>{
+      const destination=home
+      if(!seated.value||!destination)return
+      seated.value=false
+      motion.move([{gait:'fly',to:destination,duration:1250,arc:26}],route.bounds,()=>{
+        resetTrip();scheduleIdle()
+      })
+    },10000)
+  })
+  return true
+}
+const seen=new Set<string>()
+let stars:ReturnType<typeof startStarCue>
+onPreview('search',n=>{
+ if(n===1&&stars){stars.advance();dismissVisit()}
+ if(n===2)finishStarCue()
+},()=>{})
+function answerVisit(passed:boolean) {
+  verdict.value=passed
+  if (passed) stars?.advance()
+}
+function resetTrip(restore=true){
+  clearTimeout(seatTimer);seated.value=false;seatMargin.value=false;seatScale.value=1
+  clearLife()
+  stars?.release()
+  stars=undefined
+  if(gait.value)motion.cancel()
+  if(home&&restore)position.value=home
+  home=undefined
+  visit.value=undefined
+  verdict.value=undefined
+  clearInterval(inspection)
+  relaxUntil=performance.now()+12000
+}
+function dismissVisit(){
+  const start=home
+  resetTrip(false)
+  if(!start||docked.value)return
+  if(reduced.value||!appearance.value.idleMotion){position.value=start;return}
+  home=start
+  motion.move([{gait:'fly',to:start,duration:1120,arc:38}],tripBounds(),()=>{home=undefined})
+}
+function talkAbout(text:string){
+  resetTrip()
+  discuss(new CustomEvent('discuss',{detail:text}))
+}
+function startPuzzle(relay=false){
+  initialRelay.value=relay
+  resetTrip()
+  settingsOpen.value=false
+  close()
+  puzzle.value=true
+}
+function toggleSettings(){
+  if(opened.value)close()
+  settingsOpen.value=!settingsOpen.value
+}
+function finishPuzzle(){
+  puzzle.value=false
+  nextTick(()=>pet.value?.focus({preventScroll:true}))
+}
+function travel(kind:'walk'|'climb'|'fly'|'visit',manual=true,pilot?:'sequence'|'visit'){
+  const topic=kind==='visit'?findTopic(props.sectionId):undefined
+  if(kind==='visit'&&!manual&&!topic)return
+  settingsOpen.value=false
+  clearIdle()
+  resetTrip()
+  motion.cancel()
+  if(!docked.value)hasPosition=true
+  home={...position.value}
+  const section=props.sectionId, b=tripBounds()
+  const book=bookRect()
+  const path=excursion(kind,home,b,size.value.width,size.value.height,book,topic?.point)
+  const legs=pilot==='sequence'?showPath('sequence',home,b,path.at(-1)?.to,book,size.value.width):path
+  function arrive(){
+    if(kind!=='visit'){home=undefined;scheduleIdle();return}
+    if(section!==props.sectionId || (topic&&!topicVisible(topic))){resetTrip();return}
+    const anchor=topic??{node:pet.value!,title:props.sectionTitle,point:{x:0,y:0}}
+    if(pilot)stars=startStarCue()
+    seen.add(section)
+    visit.value=anchor
+    visitUntil=performance.now()+75000
+    const end=performance.now()+22000
+    inspection=window.setInterval(()=>{
+      if(topic&&!topicVisible(topic)){resetTrip();return}
+      if(!pilot&&performance.now()>end&&!document.querySelector('.pet-question:is(:hover,:focus-within)'))dismissVisit()
+    },300)
+  }
+  if(docked.value||reduced.value)arrive()
+  else motion.move(legs,b,arrive)
+}
+function wander(){
+  const now=performance.now()
+  if(seated.value||now<relaxUntil||now<nextMove||!ready.value||docked.value||props.suspended||motionPaused.value||
+    held.value||opened.value||settingsOpen.value||puzzle.value||busy.value||!appearance.value.visible||
+    !appearance.value.idleMotion||reduced.value||gait.value||greeting.value||falling.value||visit.value||
+    document.hidden||!document.hasFocus()||!getSelection()?.isCollapsed||
+    document.activeElement?.matches('input,textarea,[contenteditable=true]')||
+    document.querySelector('.pilot-room,.ebook-pet :hover,.blackboard,.content-dialog,.navigation-dialog,.quickpad,.paper-spread,.book-holder.loading,dialog[open],[aria-modal=true],.in-projection,.book-prompt,.guest-import,.panel-index[open]'))return
+  if(proactive.value&&reading.value&&now>=visitUntil&&!seen.has(props.sectionId)&&findTopic(props.sectionId)){
+    travel('visit',false)
+  }else{
+    if(reading.value&&++tripCount%4===2&&sitOnBook()){nextMove=now+25000;return}
+    const kind=previousWalk?(reading.value&&Math.random()<.6?'climb':'fly'):'walk'
+    previousWalk=!previousWalk
+    travel(kind,false)
+  }
+  nextMove=now+18000+Math.random()*9000
+}
+let stroll=0
+onMounted(()=>{
+  relaxUntil=performance.now()+12000
+  stroll=window.setInterval(wander,2400)
+  window.addEventListener('resize',resetAfterResize)
+})
+function resetAfterResize(){resetTrip();clamp()}
+onBeforeUnmount(()=>{clearTimeout(seatTimer);stars?.release();clearInterval(stroll);clearInterval(inspection);window.removeEventListener('resize',resetAfterResize)})
+watch([()=>props.sectionId,()=>props.suspended,()=>props.bottomInset,()=>appearance.value.scale,
+  ()=>appearance.value.visible,()=>appearance.value.idleMotion,motionPaused,opened,settingsOpen],()=>{
+  resetTrip()
+  if(props.suspended||!appearance.value.visible){puzzle.value=false;settingsOpen.value=false}
+},{flush:'sync'})
+watch(proactive,enabled=>{if(!enabled)resetTrip()})
 function summon(){
+ resetTrip()
  show()
  if(opened.value||greeting.value)return
  moved=false
@@ -201,16 +396,22 @@ const failurePose=ref(false);let failureTimer:ReturnType<typeof setTimeout>|unde
 watch(error,v=>{if(v){failurePose.value=true;clearTimeout(failureTimer);failureTimer=setTimeout(()=>failurePose.value=false,1800);}});
 const held=ref(false),landing=ref(false),answer=ref(false),swing=ref(0),includeOutput=ref(false),includeErrors=ref(false),selectionOnly=ref(false);
 const contextPreview=computed(()=>activeCodeProvider.value?.());
-const reaction=ref('')
-let reactionTimer=0
-function react(e:Event){
- const action=(e as CustomEvent).detail.action
- reaction.value=action==='solve'?'encourage':action==='retry'?'error':action==='observe'?'thinking':''
- clearTimeout(reactionTimer);reactionTimer=window.setTimeout(()=>reaction.value='',2400)
-}
-onMounted(()=>window.addEventListener('plex-coach-step',react))
-onBeforeUnmount(()=>{clearTimeout(reactionTimer);window.removeEventListener('plex-coach-step',react)})
-const actionState=computed(()=>held.value?'grabbed':landing.value?'landing':busy.value?'thinking':failurePose.value?'error':answer.value?'answer':reaction.value||'idle');
+const {assist,gaze,voiceLevel,reaction,side,words,clear:clearLife}=usePetLife({
+  enabled:()=>ready.value&&appearance.value.visible&&!props.suspended&&!motionPaused.value&&
+    !opened.value&&!puzzle.value&&!settingsOpen.value&&!visit.value&&!held.value&&!gait.value&&
+    !falling.value&&!reduced.value&&appearance.value.idleMotion,
+  canLook:()=>ready.value&&!docked.value&&appearance.value.visible&&!props.suspended&&
+    !opened.value&&!held.value&&!motionPaused.value&&appearance.value.idleMotion&&!reduced.value,
+  center:()=>({x:position.value.x+size.value.width*.5,y:position.value.y+size.value.height*.43}),
+  perched:()=>seated.value,section:()=>props.sectionId,
+  awake:()=>{if(idleAction.value==='nap')scheduleIdle()},
+})
+const actionState=computed(()=>held.value?'grabbed':gait.value||(falling.value?'falling':
+ seated.value?(reaction.value==='hop'?'hop':'seated'):
+ visit.value?(verdict.value===true?'celebrate':verdict.value===false?'thinking':'answer'):
+ landing.value?'landing':busy.value?'thinking':failurePose.value?'error':answer.value?'answer':
+ reaction.value||(idleAction.value==='nap'?'nap':'idle')))
+const displaySide=computed(()=>gait.value?direction.value:seated.value?seatSide.value:held.value?(swing.value<0?-1:1):side.value)
 let landingTimer:ReturnType<typeof setTimeout>|undefined,answerTimer:ReturnType<typeof setTimeout>|undefined;
 function openCode(){readingMaterial.value=null;show();opened.value=true;emit('open',true);includeOutput.value=false;includeErrors.value=false;selectionOnly.value=false;}
 const bubble=computed(()=>{
@@ -230,12 +431,12 @@ function clamp() {
   position.value = clampPet(x, y, appearance.value.scale, innerWidth, innerHeight - (props.bottomInset || 0));
 }
 watch(() => props.sectionId === 'library', () => { if (ready.value) clamp(); });
-function dragStart(e:PointerEvent){if(e.button!==0)return;motion.cancel();moved=false;if(docked.value)return;clearIdle();held.value=true;dragging={x:e.clientX,y:e.clientY,px:position.value.x,py:position.value.y};(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);}
+function dragStart(e:PointerEvent){if(e.button!==0)return;const wasSeated=seated.value;resetTrip(false);if(wasSeated)clamp();motion.cancel();moved=false;if(docked.value)return;clearIdle();held.value=true;dragging={x:e.clientX,y:e.clientY,px:position.value.x,py:position.value.y};(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);}
 function dragMove(e:PointerEvent){if(!dragging)return;const dx=e.clientX-dragging.x,dy=e.clientY-dragging.y;if(Math.hypot(dx,dy)>5)moved=true;if(!moved)return;hasPosition=true;swing.value=Math.max(-25,Math.min(25,dx/3));position.value={x:dragging.px+dx,y:dragging.py+dy};clamp();}
 function dragEnd(e:PointerEvent){if(!dragging)return;held.value=false;landing.value=false;dragging=undefined;const target=e.currentTarget as HTMLElement;if(target.hasPointerCapture(e.pointerId))target.releasePointerCapture(e.pointerId);if(moved)motion.fall();}
-function toggle(){clearIdle();if(moved){moved=false;return;}motion.cancel();opened.value=!opened.value;emit('open',opened.value);if(opened.value)nextTick(()=>input.value?.focus({preventScroll:true}));else{stopSpeech();cancel();pet.value?.focus({preventScroll:true});}}
+function toggle(){clearIdle();if(moved){moved=false;return;}motion.cancel();settingsOpen.value=false;opened.value=!opened.value;emit('open',opened.value);if(opened.value)nextTick(()=>input.value?.focus({preventScroll:true}));else{stopSpeech();cancel();pet.value?.focus({preventScroll:true});}}
 function close(){options.value=false;motion.cancel();if(opened.value){opened.value=false;emit('open',false);stopSpeech();cancel();pet.value?.focus({preventScroll:true});}}
-function petKey(e:KeyboardEvent){if(docked.value)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();hasPosition=true;position.value.x+=e.key==='ArrowLeft'?-16:e.key==='ArrowRight'?16:0;position.value.y+=e.key==='ArrowUp'?-16:e.key==='ArrowDown'?16:0;clamp();void putLearning('pet:position',position.value).catch(()=>{});}}
+function petKey(e:KeyboardEvent){if(e.key==='Escape'){dismissVisit();return}if(docked.value)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();resetTrip(false);motion.cancel();hasPosition=true;position.value.x+=e.key==='ArrowLeft'?-16:e.key==='ArrowRight'?16:0;position.value.y+=e.key==='ArrowUp'?-16:e.key==='ArrowDown'?16:0;clamp();void putLearning('pet:position',position.value).catch(()=>{});}}
 async function saveDraft(){clearTimeout(saveTimer);if(!ready.value)return;await putLearning('pet:draft',{text:draft.value}).catch(()=>error.value='草稿保存失败，关闭前请复制文字。');}
 watch(draft,()=>{clearTimeout(saveTimer);saveTimer=setTimeout(()=>void saveDraft(),500);});
 function cancel(){streamText.value='';const waiting=busy.value;serial++;request?.abort();busy.value=false;answer.value=false;if(waiting&&!disposed){failurePose.value=true;clearTimeout(failureTimer);failureTimer=setTimeout(()=>failurePose.value=false,1200);}}
@@ -287,26 +488,94 @@ watch(()=>props.topInset,(v,old)=>{
 function resetDialogue(){close();clearChat();draft.value='';readingMaterial.value=null;void saveDraft()}
 onMounted(()=>window.addEventListener('plex-reset-dialogue',resetDialogue))
 onBeforeUnmount(()=>window.removeEventListener('plex-reset-dialogue',resetDialogue))
-defineExpose({open:summon});
+// Only the entitled console receives a reference to this method. The same
+// motion controller, lesson question and games are used in normal reading.
+async function perform(cue:PilotCue, signal:AbortSignal){
+ if(signal.aborted)return
+ if(busy.value||scanning.value)throw Error('小 E 正在回复，请稍后再试。')
+ resetTrip()
+ close()
+ settingsOpen.value=false
+ if(cue==='lights'||cue==='relay'){
+   startPuzzle(cue==='relay')
+   return
+ }
+ const asks=cue==='sequence'||cue==='visit'
+ const still=reduced.value||docked.value
+ if(still&&!asks)throw Error(reduced.value?'系统已开启减少动态效果，可直接演示提问和小游戏。':'窗口较小，小 E 已停靠。放大窗口后可演示动作。')
+ show()
+ await nextTick()
+ // Let the panel disappear and the live book settle before the first step.
+ const limit=performance.now()+1800
+ while(!still && pet.value?.querySelector('[data-renderer="portrait"]') && performance.now()<limit && !signal.aborted){
+   await new Promise(resolve=>setTimeout(resolve,60))
+ }
+ await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))
+ if(signal.aborted || disposed)return
+ if(props.suspended || !ready.value)throw Error('小 E 暂时无法出现，请关闭其他工具后重试。')
+ if(!still){
+   hasPosition=true
+   const b=tripBounds()
+   position.value={x:b.right,y:b.bottom}
+   if(cue==='sit'){if(!sitOnBook())throw Error('书页上方没有足够空间，请稍微放大窗口。');return}
+   if(cue==='walk'||cue==='run'){
+     clearIdle()
+     motion.move(showPath(cue,position.value,b),b,scheduleIdle)
+     return
+   }
+   if(cue==='drop'){
+     position.value={x:b.right,y:b.top}
+     motion.fall(false)
+     return
+   }
+ }
+ if(asks)travel('visit',true,cue)
+ else if(cue==='climb'||cue==='fly')travel(cue)
+}
+defineExpose({open:summon,perform});
 </script>
 <template><div v-show="ready&&!suspended&&appearance.visible" class="ebook-pet" :class="{'motion-paused':motionPaused,docked}" :inert="suspended">
- <div class="pet-anchor" :class="{'tools-open':opened || settingsOpen,walking,falling,peeking:!!greeting}" :style="docked ? undefined : {left:position.x+'px',top:position.y+'px',width:size.width+'px'}">
+ <div class="pet-anchor" :class="{'tools-open':opened || settingsOpen,walking:gait==='walk'||gait==='run',falling,peeking:!!greeting,visiting:!!visit}" :data-escort="!!assist || undefined" :data-gait="gait" :data-perched="seated || undefined" :data-seat-gap="(seated||gait==='pull')&&seatMargin||undefined" :data-gesture="actionState" :style="docked ? undefined : {left:position.x+'px',top:position.y+'px',width:size.width+'px',...assist}">
+   <span v-if="words&&!assist&&!greeting&&!docked&&!seated&&!gait&&!held&&!opened&&!visit" class="pet-whisper" :class="{below:position.y<85}" aria-hidden="true">{{words}}</span>
    <div class="hello-signal" v-if="greeting" role="status">{{greeting}}</div>
    <button ref="pet" type="button" class="pet-character" :style="docked ? undefined : {width:size.width+'px',height:size.height+'px'}"
      :aria-label="docked ? '小艺阅读助手，点击聊天' : '小艺阅读助手，点击聊天，拖动移动'" :aria-expanded="opened"
      @pointerdown="dragStart" @pointermove="dragMove" @pointerup="dragEnd" @pointercancel="dragEnd" @click="toggle" @keydown.stop="petKey">
-     <RobotRig :paused="motionPaused || !appearance.idleMotion || suspended || !appearance.visible" :listening="listening"
-       :state="greeting||speaking?'answer':actionState"  :direction="swing" :idle="actionState==='idle'?idleAction:''" :style="docked ? undefined : {height:size.height+'px'}"/>
+     <RobotRig :paused="motionPaused || (!appearance.idleMotion&&!gait&&!seated&&!held&&!falling&&!landing) || suspended || !appearance.visible || puzzle" :listening="listening"
+       :state="greeting||speaking?'answer':actionState" :direction="assist?1:displaySide" :gaze="gaze" :level="listening?volume:voiceLevel" :idle="actionState==='idle'?idleAction:''" :style="docked ? undefined : {height:size.height+'px',scale:seatScale,transformOrigin:'50% 77%'}"/>
    </button>
-   <div class="pet-mini-tools" :style="docked ? undefined : {left:Math.max(8,Math.min(position.x+(size.width-138)/2,viewport.w-146))+'px',top:(position.y+size.height)+'px'}">
-     <button aria-label="小E外观设置" title="小E外观设置" :aria-expanded="settingsOpen" @click="settingsOpen=!settingsOpen"><Settings2 :size="15"/></button>
+   <div class="pet-mini-tools" v-show="!assist&&!visit&&!gait&&!seated&&!settingsOpen&&!opened" :style="docked ? undefined : {left:fit(position.x+(size.width-188)/2,8,viewport.w-196)+'px',top:(position.y+size.height)+'px'}">
+     <button aria-label="小E外观设置" title="小 E · 动作与外观" :aria-expanded="settingsOpen" @click="toggleSettings"><Orbit :size="19"/></button>
+     <button aria-label="益智游戏" title="益智游戏" :disabled="busy||scanning" @click="startPuzzle()"><Gamepad2 :size="19"/></button>
      <button v-if="!docked" role="slider" aria-label="调整小E大小" aria-valuemin="70" aria-valuemax="200" :aria-valuenow="Math.round(appearance.scale*100)" title="拖动缩放小E" @pointerdown="resizeStart" @pointermove="resizeMove" @pointerup="resizeEnd" @pointercancel="resizeEnd" @keydown.stop="resizeKey"><Maximize2 :size="15"/></button>
      <button aria-label="隐藏小E" title="隐藏小E" @click="hide"><EyeOff :size="15"/></button>
    </div>
  </div>
- <section v-if="settingsOpen" class="pet-settings" aria-label="小E外观设置" :style="docked ? undefined : {left:Math.max(8,Math.min(position.x,viewport.w-264))+'px',top:Math.max(8,Math.min(position.y-185,viewport.h-230))+'px'}" @keydown.esc.stop="settingsOpen=false"><strong>小E · 外观</strong><label>{{docked ? '桌面角色大小' : '角色大小'}} {{Math.round(appearance.scale*100)}}%<input aria-label="小E缩放比例" v-model.number="appearance.scale" type="range" min="0.7" max="2" step="0.01"/></label><label><input type="checkbox" v-model="appearance.idleMotion"/>随机小动作</label><button @click="resetAppearance"><RotateCcw :size="14"/>恢复默认大小</button><button @click="settingsOpen=false">完成</button></section>
+ <PetPuzzle v-if="puzzle" :initial-relay="initialRelay" @close="finishPuzzle"/>
+ <PetQuestion v-if="visit" :style="questionPosition" :topic="visit.title||sectionTitle" :quiz="visitQuiz" :question="question"
+   @dismiss="dismissVisit" @discuss="talkAbout" @answer="answerVisit"/>
+ <section v-if="settingsOpen" class="pet-settings" aria-label="小E外观设置" :style="docked ? undefined : {left:fit(position.x>=312?position.x-301:position.x+size.width+12,8,viewport.w-298)+'px',top:fit(position.y-100,8,viewport.h-328)+'px'}" @keydown.esc.stop="settingsOpen=false">
+   <header><strong>小 E</strong><button @click="settingsOpen=false">完成</button></header>
+   <div class="pet-trips">
+     <button v-if="!docked&&!reduced" @click="travel('walk')"><Footprints :size="19"/>散步</button>
+     <button v-if="!docked&&!reduced" @click="travel('fly')"><Orbit :size="19"/>飞一圈</button>
+     <button v-if="!docked&&!reduced&&reading" @click="travel('climb')"><Mountain :size="19"/>爬上书页</button>
+   </div>
+   <div class="pet-trips">
+     <button v-if="!docked&&!reduced&&reading" @click="sitOnBook"><Armchair :size="18"/>坐书沿</button>
+     <button v-if="reading" @click="travel('visit')"><Sparkles :size="18"/>考考我</button>
+     <button @click="startPuzzle()"><Gamepad2 :size="18"/>益智游戏</button>
+   </div>
+   <label>{{docked ? '桌面角色大小' : '角色大小'}} {{Math.round(appearance.scale*100)}}%
+     <input aria-label="小E缩放比例" v-model.number="appearance.scale" type="range" min="0.7" max="2" step="0.01"/>
+   </label>
+   <footer><label><input type="checkbox" v-model="appearance.idleMotion"/>自由活动</label>
+     <label><input type="checkbox" :checked="proactive" @change="switchQuestions"/>主动提问</label>
+     <button aria-label="恢复默认大小" title="恢复默认大小" @click="resetAppearance"><RotateCcw :size="15"/></button>
+   </footer>
+ </section>
  <section v-if="opened" class="pet-bubble" :style="docked ? undefined : bubble" role="dialog" aria-label="小 E 聊天" @keydown.esc.stop.prevent="close" @keydown.stop>
- <div class="pet-bubble-heading"><div><strong>小 E</strong><span v-if="profile.custom">{{profile.model}}</span></div><aside><button v-if="messages.length" :disabled="busy" @click="clearChat" aria-label="清空当前对话">清空</button><button aria-label="小 E 设置" :disabled="busy||scanning" @click="options=true"><Settings2 :size="16"/></button></aside><button aria-label="关闭聊天气泡" @click="close">×</button></div>
+ <div class="pet-bubble-heading"><div><strong>小 E</strong><span v-if="profile.custom">{{profile.model}}</span></div><aside><button aria-label="小 E 动作" title="小 E 动作" :disabled="busy||scanning" @click="toggleSettings"><Orbit :size="18"/></button><button aria-label="与小 E 玩益智游戏" title="益智游戏" :disabled="busy||scanning" @click="startPuzzle()"><Gamepad2 :size="18"/></button><button v-if="messages.length" :disabled="busy" @click="clearChat" aria-label="清空当前对话">清空</button><button aria-label="小 E 设置" :disabled="busy||scanning" @click="options=true"><Settings2 :size="16"/></button></aside><button aria-label="关闭聊天气泡" @click="close">×</button></div>
  <ChatOptions v-if="options" :profile="profile" @apply="applyProfile" @close="options=false"/><p class="pet-context">{{sectionTitle}} <button v-if="!account()" @click="close();emit('login')">登录 PLEX</button></p>
  <details v-if="readingMaterial" :open="readingMaterial.block_id==='upload'" class="pet-code-preview"><summary>{{readingMaterial.block_id==='upload'?'图片附件':'阅读选区'}}</summary><img v-if="readingMaterial.image" :src="readingMaterial.image" alt="选区预览" style="max-width:100%;max-height:160px"/><textarea v-if="readingMaterial.block_id==='upload'&&!profile.custom" aria-label="识别文字" placeholder="校对或补充图片文字" v-model="readingMaterial.text" maxlength="1700"/><pre v-else>{{readingMaterial.text}}</pre><pre>{{readingMaterial.latex}}</pre><button v-for="prompt in ['解释这里','讲解图示','推导公式','给个例子']" @click="draft=prompt">{{prompt}}</button><button @click="readingMaterial=null">移除选区</button></details><details v-if="contextPreview&&!readingMaterial" class="pet-code-preview"><summary>待发送：{{contextPreview.file}} · {{contextPreview.language}}</summary><p>{{contextPreview.source==='history'?'将发送历史版本。':'将发送当前代码。'}}</p><label><input type="checkbox" v-model="selectionOnly"/>仅发送选中片段</label><label><input type="checkbox" v-model="includeOutput"/>附带输出</label><label><input type="checkbox" v-model="includeErrors"/>附带错误</label><pre>{{selectionOnly?contextPreview.selection:contextPreview.code}}</pre><button @click="activeCodeProvider=null">移除代码上下文</button></details>
  <div ref="log" class="pet-messages" role="log" aria-label="小 E 对话记录" aria-live="polite"><ReadingPlan :section="sectionId"/><button v-if="chapter!=null" class="pet-walk" @click="tutor">带我走一遍　↗</button>
@@ -365,4 +634,51 @@ defineExpose({open:summon});
 .ebook-pet .pet-bubble .ask-row{display:flex;gap:5px;padding:4px 12px;flex-wrap:wrap}
 .ebook-pet .pet-bubble .pet-compose textarea{min-height:56px}
 .ebook-pet .pet-bubble .pet-context{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.ebook-pet:not(.docked) .pet-mini-tools{width:188px;gap:4px}
+body:has(.ebook-pet:not([inert])) .reader .field-sheet.bs-sky-right::after{background-image:none}
+.ebook-pet .pet-mini-tools button{border:1px solid #8fcbff66;background:#0a203cf5;box-shadow:inset 0 2px 6px #5489bc29,0 4px 12px #020b2380}
+.ebook-pet .pet-mini-tools button:hover{background:#193e72;color:white}
+.ebook-pet .pet-settings{box-sizing:border-box;width:min(290px,100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:14px 17px;background:radial-gradient(ellipse at top right,#15437b,#081930 80%);border:1px solid #8fcaff70;border-radius:20px;font:500 14px/1.5 'Noto Sans SC',sans-serif;box-shadow:0 16px 50px #0007}
+.ebook-pet .pet-settings :is(header,footer,.pet-trips){display:flex;align-items:center;gap:6px;justify-content:space-between}
+.ebook-pet .pet-settings header{margin-bottom:12px;font-size:20px}
+.ebook-pet .pet-settings .pet-trips{margin-top:6px}
+.ebook-pet .pet-settings .pet-trips button{flex:1;flex-direction:column;gap:4px;padding:9px 2px}
+.ebook-pet .pet-settings button{display:flex;align-items:center;justify-content:center;border-radius:12px;padding:6px 10px;background:#20446aaa;border-color:#77beff54;font:500 14px/1.55 'Noto Sans SC',sans-serif;margin:0}
+.ebook-pet .pet-settings button:hover{background:#265989}
+.ebook-pet .pet-settings svg{margin:0;color:#a5e8ff}
+.ebook-pet .pet-settings input{accent-color:#84eaff;vertical-align:middle;cursor:pointer}
+.ebook-pet .pet-settings input[type=checkbox]{margin-right:5px}
+.ebook-pet .pet-settings input[type=range]{margin:9px 0 0}
+.ebook-pet .pet-settings footer label{margin:0;cursor:pointer}
+.ebook-pet .pet-bubble-heading>div{min-width:0}
+.ebook-pet .pet-bubble-heading span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ebook-pet .pet-bubble-heading aside{flex-shrink:0}
+@media(prefers-reduced-motion:no-preference) {
+  .pet-anchor[data-gait=fly] .pet-character::after{content:'';position:absolute;top:83%;left:32%;width:36%;height:31%;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse at 50% 0%,#d4ffff 2%,#51dcff96 23%,transparent 71%);filter:blur(2px);animation:pet-jet .16s infinite alternate}
+  .pet-anchor[data-gait=climb] .pet-character{animation:pet-reach .62s ease-in-out infinite}
+  .pet-anchor.visiting .pet-character{animation:pet-look .56s ease-out}
+}
+@keyframes pet-jet{to{transform:scale(.8,1.2);opacity:.7}}
+@keyframes pet-reach{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes pet-look{35%{transform:translateY(-6px) rotate(7deg)}70%{transform:rotate(-3deg)}}
+</style>
+<style>
+@media(min-width:960px){
+  body:has(.pet-anchor[data-seat-gap=true]) .reader .section-heading>span{margin-inline-start:clamp(110px,13vw,220px)}
+}
+.pet-anchor[data-escort=true] *{pointer-events:none!important}
+.pet-anchor[data-perched=true] .handbook-robot{filter:drop-shadow(0 2px 2px #070a2175)}
+.pet-whisper {position:absolute;left:50%;bottom:98%;transform:translateX(-50%);white-space:nowrap;border:1px solid #ffdb8cb8;border-radius:1em 1em 1em .26em;background:#102747;color:#fce4b4;font:600 16px/1.25 'Noto Sans SC',sans-serif;box-shadow:0 4px 18px #03102666;padding:.4em .68em;pointer-events:none}
+.pet-whisper.below {bottom:auto;top:100%}
+@media (prefers-reduced-motion:no-preference){
+  .pet-anchor .handbook-robot{transition:scale .32s ease}
+  .pet-anchor[data-gesture=landing] .handbook-robot{animation:e-settle .54s ease-out}
+  .pet-anchor[data-gesture=hop] .handbook-robot,.pet-anchor[data-gesture=celebrate] .handbook-robot{animation:e-bounce .76s ease-in-out}
+  .pet-anchor[data-gesture=nap] .handbook-robot{animation:e-rest 3.3s ease-in-out infinite alternate}
+  .pet-anchor[data-gesture=nap] .pet-character:after{content:"z z";position:absolute;top:0;right:2%;font:italic bold 16px Georgia,serif;letter-spacing:.1em;color:#a8eeff;text-shadow:0 1px 6px #071932;animation:e-zzz 1.7s ease-in-out infinite}
+}
+@keyframes e-settle{0%,100%{transform:none}28%{transform:translateY(6%) scale(1.035,.9)}64%{transform:translateY(-2%) rotate(3deg)}}
+@keyframes e-bounce{0%,100%{transform:none}15%{transform:translateY(4%)}47%{transform:translateY(-17%) rotate(-4deg)}86%{transform:translateY(2%)}}
+@keyframes e-rest{to{transform:translateY(4%) rotate(4deg)}}
+@keyframes e-zzz{0%,100%{opacity:0}30%{opacity:1}100%{transform:translate(7px,-12px) scale(1.16)}}
 </style>

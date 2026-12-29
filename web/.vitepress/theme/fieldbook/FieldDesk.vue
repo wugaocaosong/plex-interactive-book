@@ -4,6 +4,8 @@ import {Settings2,FlaskConical,Shapes,X,ArrowLeft,ArrowUpRight,Orbit,Scan,Notebo
 import {missions,fromSection} from '../voyage/catalog'
 import {liveLabs} from '../paper/projection'
 import {plate,specimen} from './plates'
+import {practice} from './practice'
+import {advance,guess,stationAction,watchBerth} from './micro'
 import {lens,scene,snapshots,launch,studios,close,record,remember,depth,levels,savePrefs,light,recommend,notice,recollections,reviseRecall,type Tool} from './hub'
 import {updateLearning} from '../learning-store'
 import {watchSteps,lastStep} from './tutoring'
@@ -42,23 +44,23 @@ function change(id:number,which:Tool='desk'){
 }
 function open(e:Event){
  if(lens.value)return
- const btn=(e.target as HTMLElement)?.closest?.<HTMLButtonElement>('button[data-predict],button[data-rewire]')
+ const btn=(e.target as HTMLElement)?.closest?.<HTMLButtonElement>('button[data-op],button[data-predict],button[data-rewire],button[data-berth],button[data-moment]')
  const leaf=btn?.closest<HTMLElement>('.ink-leaf')
  if(btn&&leaf){
   e.stopImmediatePropagation();e.preventDefault()
-  if(btn.dataset.rewire){
-   const mode=btn.dataset.rewire
-   leaf.dataset.chain=mode
-   for(const b of leaf.querySelectorAll<HTMLElement>('[data-rewire]'))b.setAttribute('aria-pressed',String(b===btn))
-   if(mode!=='initial')void record('链表改线',mode==='inserted'?'A → D → B → C':'A → None',undefined,4,'chapter_array_and_linkedlist/linked_list')
-   return
+  if(btn.dataset.suppress)return
+  if(btn.dataset.op){
+    practice(leaf,btn.dataset.op,()=>advance(leaf,leaf.querySelector<HTMLElement>('[data-moment="0"]')!))
+    return
   }
+  if(btn.hasAttribute('data-moment')){advance(leaf,btn);return}
+  if(btn.dataset.rewire||btn.hasAttribute('data-berth')){stationAction(leaf,btn);return}
   const name=btn.dataset.section||'',id=fromSection(name)??0
   const task=specimen(name,id),choice=Number(btn.dataset.predict)
   const target=leaf.querySelector('output')
   if(!target||btn.getAttribute('aria-pressed')==='true')return
   for(const b of leaf.querySelectorAll<HTMLElement>('[data-predict]'))b.setAttribute('aria-pressed',String(b===btn))
-  target.textContent=choice===task.key?'判断正确':'再想一想'
+  guess(leaf,task,choice===task.key)
   void record('页边预测',task.q+'　我选了'+task.choices[choice],choice===task.key,id,name)
   return
  }
@@ -82,14 +84,15 @@ async function saveCode(item:{chapter:number;title:string;code:string;output:str
  }catch{notice.value='作品写入失败，请先复制代码。'}
 }
 async function prefs(){await savePrefs().catch(()=>{notice.value='阅读偏好未保存。'})}
-let stop:()=>void
+let stop:()=>void,releaseBerth:()=>void
 onMounted(()=>{
+ releaseBerth=watchBerth()
  document.addEventListener('click',open,true)
  window.addEventListener('plex-tutor',showTutor)
  window.addEventListener('keydown',key,true)
  stop=watchSteps()
 })
-onBeforeUnmount(()=>{stop?.();document.removeEventListener('click',open,true);window.removeEventListener('plex-tutor',showTutor);window.removeEventListener('keydown',key,true)})
+onBeforeUnmount(()=>{releaseBerth?.();stop?.();document.removeEventListener('click',open,true);window.removeEventListener('plex-tutor',showTutor);window.removeEventListener('keydown',key,true)})
 watch(lens,async()=>{
  await nextTick()
  if(dlg.value){if(!dlg.value.open)dlg.value.showModal();dlg.value.scrollTop=0;dlg.value.querySelector<HTMLButtonElement>('header button')?.focus({preventScroll:true})}

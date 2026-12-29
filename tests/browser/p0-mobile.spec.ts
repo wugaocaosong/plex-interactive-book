@@ -55,7 +55,7 @@ for (const [width, height, route] of [
     await expect(page.locator('.quickpad')).toBeVisible()
     await page.locator('.qp-close').tap()
     await pet.tap()
-    await expect(page.getByRole('dialog', {name: '小艺聊天气泡'})).toBeInViewport({ratio: 1})
+    await expect(page.getByRole('dialog', {name: '小 E 聊天'})).toBeInViewport({ratio: 1})
     await expect(page.locator('.pet-actions button').last()).toBeInViewport({ratio: 1})
     await page.getByRole('button', {name: '关闭聊天气泡'}).tap()
     await expect(page.locator('.pet-bubble')).toHaveCount(0)

@@ -74,6 +74,9 @@
 .bs-window {flex:1 1 auto;min-height:22cqh}
 .bs-passage {display:flex;flex-direction:column;min-height:31%;gap:1.35cqh;justify-content:space-evenly}
 .bs-choose .bs-values {margin-bottom:1cqh}
+.bs-choose.bs-awaiting-e .bs-actions {visibility:hidden}
+.bs-choose.bs-awaiting-e .bs-prompt {font:600 clamp(24px,6cqh,38px)/1.2 Georgia,serif;letter-spacing:.08em}
+@media(prefers-reduced-motion:reduce){.bs-choose .bs-values span{transition:none}}
 .bs-choose .bs-values .is-focus {position:relative}
 .bs-choose .bs-values .is-focus::after {
   content:'';width:0;height:0;border:6px solid transparent;border-bottom-color:var(--bs-blue);

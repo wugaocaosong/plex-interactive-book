@@ -4,6 +4,8 @@ import {mini} from './examples'
 import {extra} from './examples2'
 import {depth} from './hub'
 import './plates.css'
+import {tool} from './practice'
+import {setupStation,setupTimeline} from './micro'
 export const typeNames=['航行故事','机械图解','分步推演','方案对照','自由发现','手写推理']
 const samples={...mini,...extra}
 const fallback=['rules','what_is_dsa','time_complexity','number_encoding','linked_list','deque','hash_collision','avl_tree','top_k','graph_traversal','binary_search_edge','selection_sort','hanota_problem','n_queens_problem','knapsack_problem','greedy_algorithm','terminology']
@@ -25,9 +27,10 @@ export function specimen(section:string,id:number){
  const standalone=section==='chapter_reference/index'?'reference':section==='chapter_hello_algo/index'?'hello':token
  const index=token==='summary'?chapters.length-1:token==='exercises'?Math.floor(chapters.length/2):token==='index'?0:-1
  const part=chapters[index]?.id.split('/').pop()||''
- const sample=samples[standalone]||samples[part]||samples[fallback[id]]||samples.rules
+ const example=[standalone,part,fallback[id]].find(t=>samples[t])||'rules'
+ const sample=samples[example]
  const [a,b,c,q,x,y,key,why,challenge]=sample.split('|')
- return {steps:[a,b,c],q,choices:[x,y],key:Number(key),why,challenge,variant,title:chapters[prefix]?.title||({hello:"序",reference:"参考文献",summary:"章节小结",exercises:"章节练习"} as Record<string,string>)[standalone]||missions[id].label,token}
+ return {example,steps:[a,b,c],q,choices:[x,y],key:Number(key),why,challenge,variant,title:chapters[prefix]?.title||({hello:"序",reference:"参考文献",summary:"章节小结",exercises:"章节练习"} as Record<string,string>)[standalone]||missions[id].label,token}
 }
 export function decoratePlate(root:HTMLElement,section:string,title:string){
  const id=fromSection(section)
@@ -39,22 +42,21 @@ export function decoratePlate(root:HTMLElement,section:string,title:string){
  el.className='ink-leaf ink-'+s.variant
  el.dataset.block='fieldbook-'+s.token
  el.dataset.textIgnore=''
+ el.dataset.lesson=section
+ el.dataset.chapter=String(id)
+ el.dataset.example=s.example
  el.style.setProperty('--plate-pos',plate(id)['--plate-pos'])
  const b=document.createElement('button')
  b.type='button';b.dataset.miniature=section
- b.innerHTML='<i aria-hidden="true"></i><span><strong></strong><em></em></span>'
+ b.innerHTML='<span><strong></strong><em></em></span>'
  b.querySelector('strong')!.textContent=s.token==='linked_list'?'怎样让 D 接在 A 后面？':s.token==='installation'?'输出与预期不符，先查哪一步？':s.q
  b.querySelector('em')!.textContent=s.token==='linked_list'?'拆接空间站　↗':depth.value===2?'写出推理　↗':['续写故事','拆开图解','逐步推演','比较方案','动手验证','手写推理'][s.variant]+'　↗'
  b.setAttribute('aria-label',title+' · '+s.q)
  el.append(b)
  if(s.token==='linked_list'){
-  // Rebuilt with each leaf, so the controls work in study and paged layouts.
-  el.dataset.chain='initial'
-  const map=document.createElement('section')
-  map.className='ink-chain'
-  map.innerHTML='<div role="status" aria-live="polite"><b>A</b><i>→</i><b class="link-d">D</b><i class="link-d">→</i><b>B</b><i>→</i><b>C</b></div><div><button type="button" data-rewire="inserted">插入 D</button><button type="button" data-rewire="broken">断开 A</button><button type="button" data-rewire="initial">复原</button></div>'
-  el.append(map)
+  setupStation(el)
  }else{
+  setupTimeline(el,s)
   const panel=document.createElement('div')
   panel.className='ink-prediction'
   for(const [index,text] of s.choices.entries()){
@@ -69,6 +71,7 @@ export function decoratePlate(root:HTMLElement,section:string,title:string){
   result.setAttribute('aria-live','polite')
   panel.append(result)
   el.append(panel)
+  tool(el)
  }
  // Insert between source blocks. Existing anchors and text stay byte-for-byte intact.
  const parts=Array.from(body.children)

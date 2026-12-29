@@ -13,13 +13,13 @@
 }
 
 /* ---------- 作用域重置：零圆角、零渐变、水平正文 ---------- */
-:is(.mark-bubble, .bookmark-picker, .scaffold-note, .quickpad, .notebook, .bookmark-panel, .block-tag-menu, .reader-toast, .pad-fab),
-:is(.mark-bubble, .bookmark-picker, .scaffold-note, .quickpad, .notebook, .bookmark-panel, .block-tag-menu, .reader-toast, .pad-fab) * {
+:is(.mark-bubble, .bookmark-picker, .scaffold-note, .notebook, .bookmark-panel, .block-tag-menu, .reader-toast, .pad-fab),
+:is(.mark-bubble, .bookmark-picker, .scaffold-note, .notebook, .bookmark-panel, .block-tag-menu, .reader-toast, .pad-fab) * {
   border-radius: 0 !important;
   background-image: none !important;
 }
 
-:is(.mark-bubble, .bookmark-picker, .scaffold-note, .quickpad, .notebook, .bookmark-panel, .block-tag-menu, .reader-toast, .pad-fab) {
+:is(.mark-bubble, .bookmark-picker, .scaffold-note, .notebook, .bookmark-panel, .block-tag-menu, .reader-toast, .pad-fab) {
   font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
   color: var(--punk-white);
 }
@@ -68,7 +68,7 @@
 }
 
 /* ---------- 勒索信式标题 ---------- */
-:is(.bp-kicker, .sn-kicker, .mb-note-kicker, .qp-kicker, .btm-head span) {
+:is(.bp-kicker, .sn-kicker, .mb-note-kicker, .btm-head span) {
   display: inline-block;
   width: fit-content;
   margin: 0 0 6px;
@@ -85,7 +85,7 @@
   clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 }
 
-:is(.bookmark-picker h3, .scaffold-note h3, .qp-head h3, .mb-note-kicker) {
+:is(.bookmark-picker h3, .scaffold-note h3, .mb-note-kicker) {
   font-family: Impact, "Arial Black", "Noto Sans SC", sans-serif !important;
   font-weight: 900 !important;
   color: var(--punk-white) !important;
@@ -95,14 +95,14 @@
   text-shadow: 3px 3px 0 var(--punk-blue);
 }
 
-:is(.bookmark-picker h3, .scaffold-note h3, .qp-head h3)::first-letter {
+:is(.bookmark-picker h3, .scaffold-note h3)::first-letter {
   font-size: 1.28em;
   color: var(--punk-blue);
   text-shadow: 2px 2px 0 var(--punk-white);
 }
 
 /* ---------- 通用按钮 ---------- */
-:is(.mb-save, .bp-save, .sn-save, .qp-primary, .bookmark-go, .bookmark-clear, .backup-preview button) {
+:is(.mb-save, .bp-save, .sn-save, .bookmark-go, .bookmark-clear, .backup-preview button) {
   border: 2px solid var(--punk-white) !important;
   background: var(--punk-blue) !important;
   color: var(--punk-white) !important;
@@ -113,18 +113,18 @@
   transition: transform .12s ease, background .12s ease, color .12s ease;
 }
 
-:is(.mb-save, .bp-save, .sn-save, .qp-primary, .bookmark-go, .bookmark-clear, .backup-preview button):hover:not(:disabled) {
+:is(.mb-save, .bp-save, .sn-save, .bookmark-go, .bookmark-clear, .backup-preview button):hover:not(:disabled) {
   background: var(--punk-white) !important;
   color: var(--punk-black) !important;
   transform: translate(-1px, -1px) skew(-2deg);
 }
 
-:is(.mb-save, .bp-save, .sn-save, .qp-primary, .bookmark-go, .bookmark-clear):disabled {
+:is(.mb-save, .bp-save, .sn-save, .bookmark-go, .bookmark-clear):disabled {
   opacity: .38;
   filter: none;
 }
 
-:is(.mb-cancel, .bp-cancel, .sn-cancel, .qp-ghost, .bookmark-filters button, .nb-tag, .nb-color, .execution-actions button, .execution-actions label, .qb-btn, .qb-add, .qb-del, .qb-tab) {
+:is(.mb-cancel, .bp-cancel, .sn-cancel, .bookmark-filters button, .nb-tag, .nb-color, .execution-actions button, .execution-actions label, .qb-btn, .qb-add, .qb-del, .qb-tab) {
   border: 2px solid var(--punk-white) !important;
   background: var(--punk-black) !important;
   color: var(--punk-white) !important;
@@ -132,14 +132,14 @@
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
 }
 
-:is(.mb-cancel, .bp-cancel, .sn-cancel, .qp-ghost, .bookmark-filters button, .nb-tag, .nb-color, .execution-actions button, .execution-actions label, .qb-btn, .qb-add, .qb-del, .qb-tab):hover {
+:is(.mb-cancel, .bp-cancel, .sn-cancel, .bookmark-filters button, .nb-tag, .nb-color, .execution-actions button, .execution-actions label, .qb-btn, .qb-add, .qb-del, .qb-tab):hover {
   background: var(--punk-blue) !important;
   color: var(--punk-white) !important;
   transform: skew(-3deg);
 }
 
 /* ---------- 输入区：保持水平易读 ---------- */
-:is(.mb-input, .bp-note, .sn-field textarea, .qp-text, .notebook textarea, .notebook-tools input, .bookmark-tools input, .btm-note) {
+:is(.mb-input, .bp-note, .sn-field textarea, .notebook textarea, .notebook-tools input, .bookmark-tools input, .btm-note) {
   background: var(--punk-deep) !important;
   border: 2px solid var(--punk-white) !important;
   color: var(--punk-white) !important;
@@ -148,13 +148,13 @@
   outline: none;
 }
 
-:is(.mb-input, .bp-note, .sn-field textarea, .qp-text, .notebook textarea, .notebook-tools input, .bookmark-tools input, .btm-note):focus {
+:is(.mb-input, .bp-note, .sn-field textarea, .notebook textarea, .notebook-tools input, .bookmark-tools input, .btm-note):focus {
   border-color: var(--punk-blue) !important;
   outline: 3px solid var(--punk-blue) !important;
   outline-offset: 2px;
 }
 
-:is(.mb-input, .bp-note, .qp-text, .notebook textarea, .bookmark-tools input, .btm-note)::placeholder,
+:is(.mb-input, .bp-note, .notebook textarea, .bookmark-tools input, .btm-note)::placeholder,
 :is(.sn-field textarea)::placeholder {
   color: #8f8f88 !important;
 }
@@ -202,11 +202,11 @@
 }
 
 /* 五色仅作为功能色保留，但改为高饱和平涂 */
-.mb-yellow, .qp-yellow, .dot-yellow { background: #ffd400 !important; }
-.mb-green, .qp-green, .dot-green { background: #22c55e !important; }
-.mb-blue, .qp-blue, .dot-blue { background: #168cff !important; }
-.mb-pink, .qp-pink, .dot-pink { background: #ff3fa4 !important; }
-.mb-violet, .qp-violet, .dot-violet { background: #8b5cf6 !important; }
+.mb-yellow, .dot-yellow { background: #ffd400 !important; }
+.mb-green, .dot-green { background: #22c55e !important; }
+.mb-blue, .dot-blue { background: #168cff !important; }
+.mb-pink, .dot-pink { background: #ff3fa4 !important; }
+.mb-violet, .dot-violet { background: #8b5cf6 !important; }
 
 .mb-tool {
   width: 28px !important;
@@ -229,7 +229,7 @@
 }
 
 .mb-note-close,
-:is(.bp-close, .sn-close, .qp-close, .btm-close) {
+:is(.bp-close, .sn-close, .btm-close) {
   min-width: 26px;
   height: 26px;
   padding: 0 6px !important;
@@ -243,7 +243,7 @@
 }
 
 .mb-note-close:hover,
-:is(.bp-close, .sn-close, .qp-close, .btm-close):hover {
+:is(.bp-close, .sn-close, .btm-close):hover {
   background: var(--punk-white) !important;
   color: var(--punk-black) !important;
 }
@@ -366,155 +366,6 @@
   color: var(--punk-gray) !important;
   font-size: 10px !important;
 }
-
-/* ============================================================
-   随手记抽屉
-   ============================================================ */
-.quickpad {
-  background: var(--punk-black) !important;
-  border-left: 5px solid var(--punk-white) !important;
-  box-shadow: -10px 0 0 var(--punk-blue) !important;
-}
-
-.qp-head {
-  position: relative;
-  margin: 0 0 4px;
-  padding: 20px 20px 17px !important;
-  background: var(--punk-blue) !important;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
-}
-
-.qp-head::after {
-  content: "";
-  position: absolute;
-  right: 34px;
-  top: 12px;
-  width: 26px;
-  height: 9px;
-  background: var(--punk-white);
-  transform: rotate(-28deg);
-  clip-path: polygon(0 0, 100% 20%, 80% 100%, 10% 80%);
-}
-
-.qp-kicker {
-  color: var(--punk-white) !important;
-  background: var(--punk-black) !important;
-}
-
-.qp-head h3 {
-  max-width: calc(100% - 20px);
-  text-shadow: 3px 3px 0 var(--punk-black) !important;
-}
-
-.qp-head h3::first-letter {
-  color: var(--punk-white) !important;
-  text-shadow: 2px 2px 0 var(--punk-black) !important;
-}
-
-.qp-grip {
-  color: var(--punk-white) !important;
-}
-
-.qp-close {
-  position: relative;
-  z-index: 2;
-}
-
-.qp-tabs {
-  gap: 6px !important;
-  padding: 0 14px !important;
-  border-bottom: 3px solid var(--punk-white) !important;
-  background: var(--punk-black) !important;
-}
-
-.qp-tabs button {
-  flex: 1;
-  padding: 10px 4px 12px !important;
-  border: 0 !important;
-  border-bottom: 5px solid transparent !important;
-  background: transparent !important;
-  color: var(--punk-gray) !important;
-  font-weight: 800;
-}
-
-.qp-tabs button.on {
-  border-bottom-color: var(--punk-blue) !important;
-  background: var(--punk-deep) !important;
-  color: var(--punk-white) !important;
-  transform: skew(-4deg);
-}
-
-.qp-tabs b {
-  display: inline-block;
-  min-width: 17px;
-  margin-left: 3px;
-  padding: 0 4px;
-  background: var(--punk-blue);
-  color: var(--punk-white) !important;
-  font-weight: 900;
-}
-
-.qp-body {
-  padding: 18px 18px 26px !important;
-  background: var(--punk-black) !important;
-}
-
-.qp-text {
-  min-height: 220px !important;
-  line-height: 1.95 !important;
-}
-
-.qp-saved,
-.qp-hint,
-.qp-empty,
-.qp-mark-main small {
-  color: var(--punk-gray) !important;
-}
-
-.qp-actions {
-  gap: 10px !important;
-}
-
-.qp-mark {
-  position: relative;
-  gap: 10px !important;
-  margin: 0 0 12px;
-  padding: 12px 12px 12px 15px !important;
-  border: 2px solid var(--punk-white) !important;
-  background: var(--punk-deep) !important;
-  box-shadow: 4px 4px 0 var(--punk-blue);
-  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
-}
-
-.qp-mark:nth-child(odd) { transform: rotate(-.35deg); }
-.qp-mark:nth-child(even) { transform: rotate(.35deg); }
-
-.qp-dot {
-  width: 11px !important;
-  height: 11px !important;
-  border: 2px solid var(--punk-white);
-  clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%);
-}
-
-.qp-mark-text {
-  color: var(--punk-white) !important;
-  font-weight: 600;
-}
-
-.qp-mark-note {
-  color: #d6e6ff !important;
-}
-
-.qp-mark-jump,
-.qp-mark-del {
-  border: 2px solid var(--punk-white) !important;
-  background: var(--punk-black) !important;
-  color: var(--punk-white) !important;
-  font-weight: 900;
-}
-
-.qp-mark-jump:hover { background: var(--punk-blue) !important; }
-.qp-mark-del:hover { background: var(--punk-white) !important; color: var(--punk-black) !important; }
 
 /* 小黑板跟随同一套语言 */
 .qb-tools, .qb-boards { gap: 7px !important; }
@@ -993,9 +844,6 @@
     font-size: 9px !important;
   }
 
-  .qp-head {
-    padding: 18px 16px 15px !important;
-  }
 
   .pad-fab {
     right: 12px !important;
@@ -1010,8 +858,8 @@
 
 /* ---------- 减少动态效果 ---------- */
 @media (prefers-reduced-motion: reduce) {
-  :is(.mark-bubble, .bookmark-picker, .scaffold-note, .quickpad, .notebook, .bookmark-panel, .block-tag-menu, .reader-toast, .pad-fab),
-  :is(.mark-bubble, .bookmark-picker, .scaffold-note, .quickpad, .notebook, .bookmark-panel, .block-tag-menu, .reader-toast, .pad-fab) * {
+  :is(.mark-bubble, .bookmark-picker, .scaffold-note, .notebook, .bookmark-panel, .block-tag-menu, .reader-toast, .pad-fab),
+  :is(.mark-bubble, .bookmark-picker, .scaffold-note, .notebook, .bookmark-panel, .block-tag-menu, .reader-toast, .pad-fab) * {
     animation: none !important;
     transition: none !important;
   }
