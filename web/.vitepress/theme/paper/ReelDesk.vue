@@ -99,7 +99,7 @@ async function scene(i:number,signal:AbortSignal,from:number){
  if(from===8||from===9||document.querySelector('.board-window,.navigation-dialog,.content-dialog'))await props.cueTools('close')
  signal.throwIfAborted()
  if(key==='library'){
-   await router.go('/')
+   await router.go('/library/')
    await waitFor('.galaxy-canvas[data-surfaces=ready],.edition-cover:enabled,.static-book',signal)
  }else if(key==='book'){
    await router.go('/read/cover')

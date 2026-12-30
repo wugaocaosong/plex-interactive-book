@@ -31,7 +31,7 @@ try {
   const go = async path => page.goto(path, { waitUntil: 'domcontentloaded' })
   const error = page.locator('form [role=alert]')
   const toggle = page.locator('form button.link')
-  const cover = page.locator('.edition-cover:enabled').first()
+  const cover = page.locator('.pulian-universe .destination.book').first()
   const logout = page.getByRole('button', { name: '退出账号', exact: true })
   const sessionCookie = async () => (await page.context().cookies(base))
     .find(c => c.name === 'plex_book_session')
@@ -63,15 +63,16 @@ try {
   }
   async function exitAndVerify() {
     const [result] = await Promise.all([
-      page.waitForResponse(base + '/__plex/logout'), logout.click()
+      page.waitForResponse(base + '/__plex/logout'), page.locator('.pid-open').click().then(()=>logout.click())
     ])
     assert.equal(result.status(), 200)
     await page.waitForURL(url => url.pathname === '/sign-in', { waitUntil: 'domcontentloaded' })
     assert.ok(!await sessionCookie())
     await go('/')
+    await page.locator('.pid-open').click()
     await toggle.waitFor()
     assert.equal(new URL(page.url()).pathname, '/sign-in')
-    assert.equal(await cover.count(), 0)
+    assert.equal(await page.locator('.pid-open').innerText(),'登录')
   }
   console.log('Auth QA target', base, 'temporary username', username)
   await go('/sign-in')
@@ -80,10 +81,15 @@ try {
   const uid = await submit('register', password, [200, 201])
   assert.ok(uid)
   console.log('PASS registration and automatic student sign-in')
+  step = 'personal growth map'
+  await page.getByRole('button',{name:'成长星图'}).click()
+  await page.getByText('显示当前账号保存在此浏览器中的书库记录。').waitFor()
+  assert.equal(await page.locator('.growth [role=alert]').count(),0)
+  await page.getByRole('button',{name:'宇宙全景'}).click()
   step = 'refresh session'
   await page.reload({ waitUntil: 'domcontentloaded' })
   await cover.waitFor()
-  await logout.waitFor()
+  await page.locator('.pid-open').waitFor()
   step = 'student management restriction'
   const management = await page.request.get(base + '/manage', { maxRedirects: 0 })
   assert.equal(management.status(), 403)

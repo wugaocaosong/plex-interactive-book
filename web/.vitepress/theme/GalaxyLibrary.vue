@@ -55,7 +55,7 @@ onBeforeUnmount(()=>{disposed=true;clearTimeout(arrivalTimer);clearTimeout(timer
  <div v-else class="galaxy-static" aria-hidden="true"><div class="static-arm"/><div v-if="phase==='galaxy'" class="static-worlds"><i v-for="(entry,i) in library.books" :key="entry.id" :style="{...labelStyle(entry.id,i),'--world':entry.color,'--surface':`url(/space/surfaces/2k_${['earth_daymap','saturn','neptune','sun','mars','neptune','moon'][i]}.jpg)`}" :class="{'static-main':i===0}"/></div></div>
  <StarDust v-if="!initializing && phase==='galaxy' && !reduced" :paused="!active" meteors shelf />
  <div class="galaxy-vignette" aria-hidden="true"/>
- <header class="galaxy-header"><div class="galaxy-brand"><span class="plex-sticker">PLEX Genius</span><h1 aria-label="星轨书库"><span v-for="letter in '星轨书库'" :key="letter" aria-hidden="true">{{letter}}</span></h1></div></header>
+ <header class="galaxy-header"><div class="galaxy-brand"><a v-if="phase==='galaxy'" class="plex-sticker universe-return" href="/">← 谱联宇宙</a><span v-else class="plex-sticker">PLEX Genius</span><h1 aria-label="星轨书库"><span v-for="letter in '星轨书库'" :key="letter" aria-hidden="true">{{letter}}</span></h1></div></header>
  <template v-if="phase==='galaxy'||phase==='approaching'">
   <nav class="planet-labels" data-shelf="genius" aria-label="书籍星域"><template v-for="(entry,i) in library.books" :key="entry.id"><button v-if="i===0" class="planet-0 planet-title edition-cover" @pointerenter="hover(entry.id)" @pointerleave="hover('')" @focus="hover(entry.id)" @blur="hover('')" :class="{'is-orbit-target':highlight===entry.id}" :style="labelStyle(entry.id,i)" :disabled="initializing||phase==='approaching'" @click="choose(entry.id)"><strong>{{entry.title}}</strong><small>{{entry.subtitle}}</small><span class="planet-pointer" aria-hidden="true"/></button><button v-else class="distant-label" @focus="hover(entry.id)" @blur="hover('')" @pointerenter="hover(entry.id)" @pointerleave="hover('')" :class="{'is-orbit-target':highlight===entry.id}" :style="labelStyle(entry.id,i)" :aria-label="`${entry.title} · ${entry.subtitle}，未开放`" @click="choose(entry.id)"><i :style="{'--ink-star':entry.color}">✦</i>{{entry.title}}<small>{{entry.subtitle}}</small></button></template></nav>
   <div v-if="phase==='approaching'" class="approach-flare" aria-hidden="true"><i v-for="n in 28" :key="n" :style="{'--ray':n}" /></div>
@@ -84,5 +84,7 @@ onBeforeUnmount(()=>{disposed=true;clearTimeout(arrivalTimer);clearTimeout(timer
 <style src="./edition/arrival.css"/>
 
 <style scoped>
+.galaxy-brand .universe-return{display:inline-flex;align-items:center;min-height:36px;text-decoration:none;letter-spacing:.06em}
+.universe-return:is(:focus-visible,:hover){color:white;text-decoration:underline}
 .shelf-orbit{position:absolute;inset:0;z-index:100;pointer-events:auto;cursor:progress;align-content:center;background:radial-gradient(ellipse at 50% 52%,#102952,#050d22 44%,#020613)}
 </style>

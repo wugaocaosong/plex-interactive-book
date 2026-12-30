@@ -5,7 +5,7 @@ const contents='/library/plex-programming/contents';
 const chapter='/read/chapter_divide_and_conquer/index';
 
 test('bounded click particles recycle; dragging does not enter; unavailable system responds',async({page})=>{
- await page.goto('/');const canvas=page.locator('.galaxy-canvas');await expect(canvas).toHaveAttribute('data-particles',/\d+/);
+ await page.goto('/library/');const canvas=page.locator('.galaxy-canvas');await expect(canvas).toHaveAttribute('data-particles',/\d+/);
  await page.mouse.move(2,2);await canvas.click({position:{x:80,y:500}});await expect.poll(async()=>Number(await canvas.getAttribute('data-particles'))).toBeGreaterThan(100);
  await page.waitForTimeout(2300);expect(Number(await canvas.getAttribute('data-particles'))).toBeLessThan(200);
  await page.mouse.move(100,500);await page.mouse.down();await page.mouse.move(220,530,{steps:12});await page.mouse.up();await expect(page.locator('main')).toHaveAttribute('data-phase','galaxy');

@@ -11,8 +11,8 @@ async function load(){error.value='';try{const r=await fetch('/book/manifest.jso
 function navigate(id:string){const section=manifest.value?.pages.find(s=>s.id===(id==='unit/monty/start'?'unit/monty/rules':id));if(section)void router.go(section.route);}
 onMounted(load);
 </script>
-<template><main class="solar-library"><header class="solar-library-header"><a href="/" class="comic-button">← 返回银河</a><button v-if="resume" class="comic-button resume-chapter" @click="navigate(resume.sectionId)">继续阅读 →</button></header>
- <div v-if="error" class="reader-error" role="alert">{{error}}<button @click="load">重新加载</button><a href="/">返回银河</a></div>
+<template><main class="solar-library"><header class="solar-library-header"><a href="/library/" class="comic-button">← 返回银河</a><button v-if="resume" class="comic-button resume-chapter" @click="navigate(resume.sectionId)">继续阅读 →</button></header>
+ <div v-if="error" class="reader-error" role="alert">{{error}}<button @click="load">重新加载</button><a href="/library/">返回银河</a></div>
  <template v-else-if="manifest"><p v-if="storageNotice" role="status">{{storageNotice}}</p><SolarDirectory :sections="manifest.pages" :current="resume?.sectionId" :force-3d="force3d" @navigate="navigate"/><details class="solar-all-pages"><summary>全书目录</summary><a v-for="section in manifest.pages" :key="section.id" :href="section.route">{{section.title}}</a></details></template><OrbitLoader v-else style="margin:auto" label="点亮星图"/></main></template>
 <style>
 .solar-library{--ink:#07111f;--paper:#eff3ed;position:fixed;inset:0;z-index:100;box-sizing:border-box;width:100%;height:100dvh;display:flex;flex-direction:column;color:#e5f5ff;background:#07111f;overflow:auto}

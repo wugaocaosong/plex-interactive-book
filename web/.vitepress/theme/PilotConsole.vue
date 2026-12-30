@@ -83,7 +83,7 @@ function showPet(cue:PilotCue){
 }
 onBeforeUnmount(cancelCue)
 const scenes=[
- ['星轨书库','/'],['翻开教材','/read/cover'],['章节星系','/library/plex-programming/contents'],
+ ['星轨书库','/library/'],['翻开教材','/read/cover'],['章节星系','/library/plex-programming/contents'],
  ['三门问题',voyageURL(0)],['星际配送',voyageURL(9)],['星舰分治',voyageURL(12)],
  ['小 E 答疑',binary,'7'],['学习档案',binary,'8']
 ]

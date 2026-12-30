@@ -1,4 +1,8 @@
-# PLEX · 星轨编程
+# 谱联宇宙 · 星轨书库
+
+**2026-12-30　四星系入口**　[打开谱联宇宙](https://genius.wuyeni.cn/) · [进入星轨书库](https://genius.wuyeni.cn/library/) · [本次技术总结](docs/2026-12-30-pulian-universe.md) · [本机 PID 联调](scripts/pid-local/README.md)
+
+官网沿用星轨书库账号。成长星图展示当前浏览器中本账号的书库作品。四项目账号关联和跨星系作品连线目前在本机联调环境开放。
 
 **Genius 算法 P64**　[访问官网](https://genius.wuyeni.cn/) · [P55–P64 技术总结与现场彩排](docs/P55-P64-现场彩排与更新记录.md) · [实机图集](docs/p55-64/README.md) · [小 E 与设备交互](docs/P57-P62-companion-input.md)
 

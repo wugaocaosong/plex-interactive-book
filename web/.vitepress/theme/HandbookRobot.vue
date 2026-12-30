@@ -3,14 +3,17 @@ import {ref,onMounted,onBeforeUnmount,watch} from 'vue';
 import {AnimationMixer,AnimationAction,Scene,OrthographicCamera,DirectionalLight,HemisphereLight,WebGLRenderer,Mesh,Clock,Object3D,SRGBColorSpace} from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {petClip,gestureClip,isGesture} from './pet-poses'
+import {glovePose} from './little-e'
 import type {Gait} from './pet-path'
-const props=defineProps<{state:string;idle?:string;listening?:boolean;paused?:boolean;direction?:number;gaze?:{x:number;y:number};level?:number}>();
+const props=defineProps<{state:string;idle?:string;listening?:boolean;paused?:boolean;direction?:number;gaze?:{x:number;y:number};level?:number;portal?:boolean}>();
 const surface=ref<HTMLCanvasElement>(),ready=ref(false);let renderer:WebGLRenderer|undefined,model:Object3D|undefined,mixer:AnimationMixer|undefined,action:AnimationAction|undefined;
 const clips=new Map<string,AnimationAction>(),clock=new Clock(),scene=new Scene(),camera=new OrthographicCamera(-1.04,1.04,1.25,-1.25,.01,20);
 let disposed=false,frame=0,visible=true,observer:IntersectionObserver|undefined,query:MediaQueryList;
 let skull:Object3D|undefined,lookX=0,lookY=0
 let priorPose: Object3D['quaternion']|undefined
+let hands:ReturnType<typeof glovePose>,poseStart=0
 function choose(){
+ poseStart=performance.now()
  if(!mixer)return
  const state=props.state,side=(props.direction??1)<0?-1:1
  const travel=['run','walk','fly','climb'].includes(state)
@@ -29,8 +32,9 @@ function choose(){
 function animate(){
  cancelAnimationFrame(frame)
  if(disposed||!ready.value||!visible||document.hidden)return
+ const frameDelta=Math.min(clock.getDelta(),.08)
  if(!props.paused&&!query.matches){
-   const dt=Math.min(clock.getDelta(),.08)
+   const dt=frameDelta
    if(skull&&priorPose)skull.quaternion.copy(priorPose)
    mixer?.update(dt)
    if(skull){
@@ -43,17 +47,29 @@ function animate(){
      lookX+=((follow?props.gaze?.x??0:0)-lookX)*gain
      lookY+=((follow?props.gaze?.y??0:0)-lookY)*gain
      skull.rotateY(lookX*.41);skull.rotateX(lookY*.27);skull.rotateZ(-lookX*.1)
+     if(props.portal&&props.state==='error')skull.rotateZ(.22)
    }
    frame=requestAnimationFrame(animate)
+ }
+ if(props.portal&&model){
+   const age=(performance.now()-poseStart)*.001
+   const cover=hands?.(props.state,query.matches?1:frameDelta)||0
+   const spin=props.state==='celebrate'&&!query.matches?2*Math.PI*(.5-.5*Math.cos(Math.PI*Math.min(1,age/.85))):0
+   model.rotation.y=spin+.12*(1-cover)
+   if(props.state==='idle'||props.state==='cover'){
+     const screen=model.getObjectByName('ExpressionScreen')
+     if(screen)screen.visible=cover>.78
+   }
  }
  renderer?.render(scene,camera)
 }
 function disposeModel(root:Object3D){root.traverse(o=>{const m=o as Mesh;if(m.isMesh){m.geometry.dispose();for(const mat of [m.material].flat())mat.dispose();}});}
 watch(()=>[props.state,props.idle,props.listening,props.paused,Math.sign(props.direction??0)],()=>{choose();animate();});
 onMounted(async()=>{query=matchMedia('(prefers-reduced-motion: reduce)');try{
- renderer=new WebGLRenderer({canvas:surface.value,alpha:true,antialias:true,powerPreference:'low-power'});renderer.setClearColor(0x000000,0);renderer.setSize(160,192,false);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=SRGBColorSpace;
- camera.position.set(.62,1.43,5);camera.lookAt(0,1.22,0);scene.add(new HemisphereLight(0xfffcf3,0xa4afba,1.65));const light=new DirectionalLight(0xfff3dd,1.75);light.position.set(-2,4,4);scene.add(light);
- const gltf=await new GLTFLoader().loadAsync('/brand/handbook-e/xiao-e.glb');if(disposed){disposeModel(gltf.scene);return;}model=gltf.scene;skull=model.getObjectByName("Head");scene.add(model);mixer=new AnimationMixer(model);for(const c of gltf.animations)clips.set(c.name,mixer.clipAction(c));ready.value=true;choose();animate();
+ renderer=new WebGLRenderer({canvas:surface.value,alpha:true,antialias:true,powerPreference:'low-power'});renderer.setClearColor(0x000000,0);renderer.setSize(props.portal?(surface.value!.closest('.greeter')?760:260):160,props.portal?(surface.value!.closest('.greeter')?760:260):192,false);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=SRGBColorSpace;
+ if(props.portal){camera.left=-1.45;camera.right=1.45;camera.top=1.45;camera.bottom=-1.45;camera.updateProjectionMatrix()}
+ camera.position.set(props.portal?0:.62,props.portal?1.22:1.43,5);camera.lookAt(0,1.22,0);scene.add(new HemisphereLight(0xfffcf3,0xa4afba,1.65));const light=new DirectionalLight(0xfff3dd,1.75);light.position.set(-2,4,4);scene.add(light);
+ const gltf=await new GLTFLoader().loadAsync('/brand/handbook-e/xiao-e.glb');if(disposed){disposeModel(gltf.scene);return;}model=gltf.scene;if(props.portal)hands=glovePose(model);skull=model.getObjectByName("Head");scene.add(model);mixer=new AnimationMixer(model);for(const c of gltf.animations)clips.set(c.name,mixer.clipAction(c));ready.value=true;choose();animate();
  observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;animate();});observer.observe(surface.value!);query.addEventListener('change',animate);document.addEventListener('visibilitychange',animate);
  }catch{ready.value=false;}});
 onBeforeUnmount(()=>{disposed=true;cancelAnimationFrame(frame);observer?.disconnect();query?.removeEventListener('change',animate);document.removeEventListener('visibilitychange',animate);mixer?.stopAllAction();if(model){mixer?.uncacheRoot(model);disposeModel(model);}renderer?.dispose();});
@@ -61,7 +77,7 @@ onBeforeUnmount(()=>{disposed=true;cancelAnimationFrame(frame);observer?.disconn
 <template>
   <span class="handbook-robot robot-rig" :class="{'at-rest':state==='idle' && !listening && !paused}" :data-state="state" :data-idle="idle || 'none'" :data-renderer="ready?'glb':'portrait'">
     <i v-if="level && level>0.003 && !paused" class="e-pickup" aria-hidden="true" :style="{opacity:Math.min(1,.18+level*8),'--e-db':1+Math.min(1.3,level*7)}"></i>
-    <img v-show="!ready" src="/brand/handbook-e/portrait.png" alt="" draggable="false"/>
+    <img v-show="!ready" :src="portal&&state==='cover'?'/brand/handbook-e/cover.webp':'/brand/handbook-e/portrait.png'" alt="" draggable="false"/>
     <canvas ref="surface" v-show="ready" aria-hidden="true" @webglcontextlost.prevent="ready=false"/>
   </span>
 </template>

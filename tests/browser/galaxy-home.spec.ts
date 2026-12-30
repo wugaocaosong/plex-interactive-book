@@ -1,10 +1,10 @@
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-async function book(page:any){await page.goto('/');await expect(page.locator('.planet-0')).toBeEnabled();await page.locator('.planet-0').click();await expect(page.locator('.enter-book')).toBeEnabled();}
+async function book(page:any){await page.goto('/library/');await expect(page.locator('.planet-0')).toBeEnabled();await page.locator('.planet-0').click();await expect(page.locator('.enter-book')).toBeEnabled();}
 for(const width of [390,820,1440])test(`manga galaxy and physical book at ${width}`,async({page})=>{
  await page.setViewportSize({width,height:900});const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith('http://127.0.0.1:'))external.push(r.url());});
- await page.goto('/');await expect(page.locator('.planet-0')).toBeEnabled();await expect(page.locator('.galaxy-canvas')).toBeVisible();await page.locator('.library-index summary').click();await expect(page.locator('.library-index button:disabled')).toHaveCount(6);await page.locator('.library-index summary').click();
+ await page.goto('/library/');await expect(page.locator('.planet-0')).toBeEnabled();await expect(page.locator('.galaxy-canvas')).toBeVisible();await page.locator('.library-index summary').click();await expect(page.locator('.library-index button:disabled')).toHaveCount(6);await page.locator('.library-index summary').click();
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();await page.screenshot({path:`output/validation/galaxy-home-${width}.png`});
  await page.locator('.planet-0').click();await expect(page.locator('.enter-book')).toBeEnabled();const canvas=page.locator('canvas');const initial=await canvas.getAttribute('data-rotation');const box=(await canvas.boundingBox())!;
  await page.mouse.move(box.width*.5,box.height*.5);await page.mouse.down();await page.mouse.move(box.width*.5+80,box.height*.5+25,{steps:12});await page.mouse.up();await expect(canvas).not.toHaveAttribute('data-rotation',initial!);await expect(page.locator('main')).toHaveAttribute('data-phase','book');await expect(page).toHaveURL(/\/$/);
@@ -21,7 +21,7 @@ test('return restores galaxy, repeated selection and skip stay single navigation
 });
 
 test('reduced motion defaults to static and keyboard can enter',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');await expect(page.locator('.galaxy-static')).toBeVisible();await page.locator('.planet-0').focus();await page.keyboard.press('Enter');await expect(page.locator('main')).toHaveAttribute('data-phase','book');await page.locator('.enter-book').press('Enter');await expect(page).toHaveURL(/\/library\/plex-programming\/contents/);await expect(page.locator('.entry-veil')).toHaveCount(0,{timeout:25000});
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/library/');await expect(page.locator('.galaxy-static')).toBeVisible();await page.locator('.planet-0').focus();await page.keyboard.press('Enter');await expect(page.locator('main')).toHaveAttribute('data-phase','book');await page.locator('.enter-book').press('Enter');await expect(page).toHaveURL(/\/library\/plex-programming\/contents/);await expect(page.locator('.entry-veil')).toHaveCount(0,{timeout:25000});
 });
 
 test('WebGL unavailable falls back without trapping the reader',async({page})=>{
@@ -29,7 +29,7 @@ test('WebGL unavailable falls back without trapping the reader',async({page})=>{
 });
 
 test('manga navigation passes automated accessibility in static mode',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');await expect(page.locator('.planet-0')).toBeEnabled();await page.locator('.library-index summary').click();const audit=await new AxeBuilder({page}).include('.manga-library').analyze();expect(audit.violations).toEqual([]);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/library/');await expect(page.locator('.planet-0')).toBeEnabled();await page.locator('.library-index summary').click();const audit=await new AxeBuilder({page}).include('.manga-library').analyze();expect(audit.violations).toEqual([]);
 });
 
 test('failed reading load offers retry and galaxy return',async({page})=>{
@@ -42,5 +42,5 @@ test('retry after transient content error really reloads and opens book',async({
 });
 
 test('continue exploration returns directly to the saved section',async({page})=>{
- const route='/read/chapter_divide_and_conquer/divide_and_conquer';await page.goto(route);await expect(page.locator('.book-holder')).not.toHaveClass(/loading/);await page.waitForTimeout(500);await page.goto('/');const resume=page.getByRole('link',{name:/继续探索/});await expect(resume).toHaveAttribute('href',new RegExp(route));await resume.click();await expect(page).toHaveURL(new RegExp(route));await expect(page.locator('.entry-veil')).toHaveCount(0);await expect(page.locator('.galaxy-canvas')).toHaveCount(0);
+ const route='/read/chapter_divide_and_conquer/divide_and_conquer';await page.goto(route);await expect(page.locator('.book-holder')).not.toHaveClass(/loading/);await page.waitForTimeout(500);await page.goto('/library/');const resume=page.getByRole('link',{name:/继续探索/});await expect(resume).toHaveAttribute('href',new RegExp(route));await resume.click();await expect(page).toHaveURL(new RegExp(route));await expect(page.locator('.entry-veil')).toHaveCount(0);await expect(page.locator('.galaxy-canvas')).toHaveCount(0);
 });

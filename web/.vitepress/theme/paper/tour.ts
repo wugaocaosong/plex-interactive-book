@@ -64,7 +64,7 @@ export function useTour(opts:{
    await flushLearning()
    await nextTick()
    if(stage.value!==i)return
-   if(i===0)await router.go('/')
+   if(i===0)await router.go('/library/')
    else if(i===1||i===3)await opts.present(i===1?4:6,voyageURL(i===1?4:6))
    else if(i===2)launch('plate',4,null,0,false,'chapter_array_and_linkedlist/linked_list')
    else if(i===4)launch('python',11)
