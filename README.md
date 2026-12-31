@@ -1,5 +1,7 @@
 # 谱联宇宙 · 星轨书库
 
+**2026-12-31　七星系设计评审**　[技术总结与八张效果图](docs/2026-12-31-pulian-seven-galaxies.md) · 设计预览，官网仍为四星系。
+
 **2026-12-30　四星系入口**　[打开谱联宇宙](https://genius.wuyeni.cn/) · [进入星轨书库](https://genius.wuyeni.cn/library/) · [本次技术总结](docs/2026-12-30-pulian-universe.md) · [本机 PID 联调](scripts/pid-local/README.md)
 
 官网沿用星轨书库账号。成长星图展示当前浏览器中本账号的书库作品。四项目账号关联和跨星系作品连线目前在本机联调环境开放。
